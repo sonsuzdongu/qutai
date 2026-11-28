@@ -1163,6 +1163,7 @@ Moved to Details (ids retired, not reused): `ACC-9`, `ACC-12`, `ACC-16`, `ACC-21
 | `CRED-51` | A reservation is a 60 s lease renewed every 20 s while the request runs (cap: longest request); a dead server's hold goes back within 60 s; the app waits up to 70 s on `task_active`. | Owner | 2026-11-26 |
 | `CRED-52` | The balance is forgotten only when the signed-in account really changes; fresh details for the same user never wipe it (the "Balance not known yet" row in Settings › Account). | Default | 2026-11-26 |
 | `CRED-53` | Qutai Credits run on a pool of Anthropic keys (panel › Keys, encrypted, last 4 shown): one key per user, spread evenly; a key that is deleted, paused, failing or over its own limit hands its users to the rest; failover before the answer starts; per-key limits and reports; the old single secret only while the pool is empty. | Owner | 2026-11-28 |
+| `CRED-54` | The free introduction's key can be set, replaced and removed in the panel (Keys › Introduction key; encrypted, last 4 shown, audited); one key apart from the pool, no failover; the `ANTHROPIC_INTRO_API_KEY` secret serves while none is set. | Owner | 2026-11-28 |
 
 Moved to Details (ids retired, not reused): `CRED-20`, `CRED-21`
 
