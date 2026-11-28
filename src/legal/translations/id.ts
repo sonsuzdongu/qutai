@@ -332,7 +332,8 @@ export const id: LegalTranslation = {
             'acak, bukan pengenal ponsel Anda); dan kredit Anda: saldo, pembelian dan kredit yang ditambahkan, serta ' +
             'untuk setiap permintaan asisten, model, jumlah token, biayanya, dan waktunya. Server tidak menyimpan ' +
             'pesan, halaman, atau jawaban Anda.' +
-            ' Server juga menyimpan negara tempat Anda terakhir terhubung: kode negara dua huruf yang ditentukan Cloudflare dari alamat IP Anda saat aplikasi memperbarui sesi masuk Anda. Alamat IP itu sendiri tidak disimpan.',
+            ' Server juga menyimpan negara tempat Anda terakhir terhubung: kode negara dua huruf yang ditentukan Cloudflare dari alamat IP Anda saat aplikasi memperbarui sesi masuk Anda. Alamat IP itu sendiri tidak disimpan.' +
+            ' Server juga menyimpan jenis perangkat yang terakhir Anda gunakan untuk terhubung, seperti yang dilaporkan aplikasi: {{ios:iPhone, iPad, atau Mac|android:ponsel atau tablet}}. Nama model dan versi sistem tidak disimpan.',
         },
         {
           heading: 'Cadangan di akun Qutai Anda',

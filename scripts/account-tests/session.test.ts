@@ -3,6 +3,7 @@
  * Run: npm run test:account (Node's built-in test runner; see README.md in this folder).
  */
 import assert from 'node:assert/strict';
+import { DEVICE_KINDS, DEVICE_KIND_MIN_LEGAL_VERSION, deviceKindOf, deviceKindToSend } from '../../src/device/deviceKind.ts';
 import { createHash, randomBytes } from 'node:crypto';
 import { describe, it } from 'node:test';
 import { AccountApiError, createApi, type Fetch } from '../../src/account/api.ts';
@@ -147,6 +148,53 @@ describe('session', () => {
       await session.refreshUser();
     }
     assert.deepEqual(bodies, [{ refreshToken: 'r0' }, { refreshToken: 'r0', legalVersion: 9 }]);
+  });
+
+  it('sends the kind of device with a renewal only once the accepted policy describes it (ACC-58)', async () => {
+    const now = 1_000_000;
+    const bodies: Record<string, unknown>[] = [];
+    let accepted = 0;
+    for (const version of [0, 9, 10, 11]) {
+      accepted = version;
+      const { fetchImpl } = fakeServer({
+        'POST /auth/refresh': (body) => {
+          bodies.push(body);
+          return { status: 200, body: { accessToken: 'a1', accessTokenExpiresIn: 900, refreshToken: 'r1', refreshTokenExpiresAt: now + 1e9 } };
+        },
+        'GET /me': () => ({ status: 200, body: USER }),
+      });
+      const mem = memoryStorage(stored(now, now + 10_000));
+      const session = new AccountSession(createApi('https://api.test', fetchImpl), mem.storage, () => now, undefined, undefined, undefined, () => accepted, () =>
+        deviceKindToSend('ipad', accepted),
+      );
+      await session.load();
+      await session.refreshUser();
+    }
+    assert.deepEqual(bodies, [
+      { refreshToken: 'r0' },
+      { refreshToken: 'r0', legalVersion: 9 },
+      { refreshToken: 'r0', legalVersion: 10, deviceKind: 'ipad' },
+      { refreshToken: 'r0', legalVersion: 11, deviceKind: 'ipad' },
+    ]);
+  });
+
+  it('tells iPhone, iPad, Mac, Android phone and Android tablet apart, and says nothing elsewhere (ACC-58)', () => {
+    const kind = (os: string, o: { isMac?: boolean; isPad?: boolean; dp?: number } = {}) =>
+      deviceKindOf({ os, isMac: o.isMac ?? false, isPad: o.isPad ?? false, shorterSideDp: o.dp ?? 390 });
+    assert.equal(kind('ios'), 'iphone');
+    assert.equal(kind('ios', { isPad: true, dp: 820 }), 'ipad');
+    // An iOS build on a Mac reports itself as an iPad to iOS: it is a Mac.
+    assert.equal(kind('ios', { isMac: true, isPad: true, dp: 900 }), 'mac');
+    assert.equal(kind('ios', { isMac: true }), 'mac');
+    // A large iPhone is not an iPad, whatever its screen.
+    assert.equal(kind('ios', { dp: 440 }), 'iphone');
+    assert.equal(kind('android', { dp: 411 }), 'android_phone');
+    assert.equal(kind('android', { dp: 599.9 }), 'android_phone');
+    assert.equal(kind('android', { dp: 600 }), 'android_tablet');
+    assert.equal(kind('android', { dp: 800 }), 'android_tablet');
+    assert.equal(kind('web', { dp: 1200 }), undefined);
+    assert.deepEqual([...DEVICE_KINDS], ['iphone', 'ipad', 'mac', 'android_phone', 'android_tablet']);
+    assert.equal(DEVICE_KIND_MIN_LEGAL_VERSION, 10);
   });
 
   it('refreshes once and retries when the server rejects the access token', async () => {

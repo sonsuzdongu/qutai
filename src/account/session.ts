@@ -96,6 +96,11 @@ export class AccountSession {
      * (`ACC-57`).
      */
     private readonly legalVersion: () => number = () => 0,
+    /**
+     * The kind of device (`iphone`, `ipad`, `mac`, `android_phone`, `android_tablet`), sent with each renewal once the
+     * user accepted the policy version that describes it; undefined: nothing is sent (`ACC-58`).
+     */
+    private readonly deviceKind: () => string | undefined = () => undefined,
   ) {}
 
   /** A session the storage refused: saved again before the next request, until it works or another replaces it. */
@@ -481,7 +486,11 @@ export class AccountSession {
       pair = await this.api.request<TokenPair>({
         method: 'POST',
         path: '/auth/refresh',
-        body: { refreshToken: session.refreshToken, ...(this.legalVersion() > 0 ? { legalVersion: this.legalVersion() } : {}) },
+        body: {
+          refreshToken: session.refreshToken,
+          ...(this.legalVersion() > 0 ? { legalVersion: this.legalVersion() } : {}),
+          ...(this.deviceKind() ? { deviceKind: this.deviceKind() } : {}),
+        },
       });
     } catch (e) {
       if (generation === this.generation && e instanceof AccountApiError) {

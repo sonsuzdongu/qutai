@@ -39,8 +39,12 @@ const OPEN_SOURCE_LEGAL_VERSION = 5;
  * 9: the server keeps the country the account last connected from (a two-letter code Cloudflare works out from the IP
  *    address when the app renews the sign-in; the IP address is not kept), so the IP address is no longer used "only"
  *    to limit requests (28 Nov 2026; `ACC-57`). The server records it only for an app that says this version was accepted.
+ * 10: the server also keeps the kind of device the account last connected from, as the app reports it (iPhone, iPad,
+ *    Mac, Android phone or tablet; no model name or system version). A new version, not an edit of 9, because 0.1.38
+ *    with version 9 was already in the stores (28 Nov 2026; `ACC-58`). Must equal DEVICE_KIND_MIN_LEGAL_VERSION
+ *    (src/device/deviceKind.ts and the server's).
  */
-const PRO_LEGAL_VERSION = 9;
+const PRO_LEGAL_VERSION = 10;
 export const LEGAL_VERSION = accountsEnabled ? PRO_LEGAL_VERSION : OPEN_SOURCE_LEGAL_VERSION;
 export const LEGAL_UPDATED = accountsEnabled ? PRO_LEGAL_UPDATED : '2026-11-21';
 

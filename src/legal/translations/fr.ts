@@ -350,7 +350,8 @@ export const fr: LegalTranslation = {
             'd’appareil aléatoire, et non les identifiants de votre téléphone) ; et vos crédits : le solde, les ' +
             'achats et les crédits ajoutés, ainsi que, pour chaque requête à l’assistant, le modèle, le nombre de ' +
             'tokens, ce qu’elle a coûté et sa date. Il ne conserve pas vos messages, vos pages ni vos réponses.' +
-            ' Il conserve aussi le pays depuis lequel vous vous êtes connecté en dernier : un code pays à deux lettres que Cloudflare déduit de votre adresse IP lorsque l’application renouvelle votre connexion. L’adresse IP elle-même n’est pas conservée.',
+            ' Il conserve aussi le pays depuis lequel vous vous êtes connecté en dernier : un code pays à deux lettres que Cloudflare déduit de votre adresse IP lorsque l’application renouvelle votre connexion. L’adresse IP elle-même n’est pas conservée.' +
+            ' Il conserve aussi le type d’appareil depuis lequel vous vous êtes connecté en dernier, tel que l’application l’indique : {{ios:iPhone, iPad ou Mac|android:téléphone ou tablette}}. Ni le nom du modèle ni la version du système ne sont conservés.',
         },
         {
           heading: 'Sauvegardes dans votre compte Qutai',

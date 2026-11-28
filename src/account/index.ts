@@ -8,6 +8,8 @@ import { SignInFailed } from './providers';
 import { AccountSession, type AccountState } from './session';
 import { securePendingEmailStorage, secureSessionStorage } from './storage';
 import { reportStorageFailure } from '../storage/failures';
+import { deviceKindToSend } from '../device/deviceKind';
+import { currentDeviceKind } from '../device/deviceKindNow';
 import { acceptedLegalVersion } from '../legal/accepted';
 
 export { accountErrorDetails } from './errorDetails';
@@ -35,6 +37,8 @@ export function accountSession(): AccountSession | null {
       undefined,
       // The accepted privacy policy version goes with each renewal of the sign-in (ACC-57).
       acceptedLegalVersion,
+      // The kind of device too, once the accepted policy describes it (ACC-58).
+      () => deviceKindToSend(currentDeviceKind(), acceptedLegalVersion()),
     );
     instance.load();
   }
