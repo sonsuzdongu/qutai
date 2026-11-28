@@ -336,7 +336,8 @@ export const de: LegalTranslation = {
             'Relay-Adresse sein); wann das Konto erstellt und zuletzt verwendet wurde; Ihre angemeldeten Geräte ' +
             '(eine zufällige Geräte-ID, nicht die Kennungen Ihres Telefons); und Ihre Credits: das Guthaben, Käufe ' +
             'und gutgeschriebene Credits sowie für jede Anfrage an den Assistenten das Modell, die Anzahl der ' +
-            'Tokens, die Kosten und den Zeitpunkt. Ihre Nachrichten, Seiten oder Antworten speichert er nicht.',
+            'Tokens, die Kosten und den Zeitpunkt. Ihre Nachrichten, Seiten oder Antworten speichert er nicht.' +
+            ' Er speichert außerdem das Land, aus dem Sie sich zuletzt verbunden haben: einen zweistelligen Ländercode, den Cloudflare aus Ihrer IP-Adresse ermittelt, wenn die App Ihre Anmeldung erneuert. Die IP-Adresse selbst wird nicht gespeichert.',
         },
         {
           heading: 'Backups in Ihrem Qutai-Konto',
@@ -368,7 +369,7 @@ export const de: LegalTranslation = {
           body:
             'Qutais Server läuft auf Cloudflare, wo auch die Backups gespeichert werden. Wie jeder Server sieht er ' +
             'bei jeder Anfrage Ihre IP-Adresse; er verwendet sie nur, um zu begrenzen, wie viele Anfragen gestellt ' +
-            'werden können, und Qutais eigene Protokolle enthalten nie Ihre IP-Adresse, E-Mail-Adresse, ' +
+            'werden können, und um das oben beschriebene Land zu bestimmen, und Qutais eigene Protokolle enthalten nie Ihre IP-Adresse, E-Mail-Adresse, ' +
             'Nachrichten, Seiten oder Anmelde-Tokens (sie enthalten eine Anfrage-ID, Ihre Kontonummer, was ' +
             'angefordert wurde, wie lange es gedauert hat und, bei Anfragen an den Assistenten, das Modell, die ' +
             'Tokens und die Kosten). Die Unternehmen, die Daten für Qutai verarbeiten, ' +

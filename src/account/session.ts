@@ -90,6 +90,12 @@ export class AccountSession {
     private readonly onStorageProblem: (kind: 'save' | 'clear', error: unknown) => void = () => {},
     /** Waits between save attempts (tests pass one that doesn't wait). */
     private readonly pause: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    /**
+     * The privacy policy version the user accepted on this phone (0: not known yet), sent with each renewal of the
+     * sign-in: the server keeps the country the account last connected from only for a version that describes it
+     * (`ACC-57`).
+     */
+    private readonly legalVersion: () => number = () => 0,
   ) {}
 
   /** A session the storage refused: saved again before the next request, until it works or another replaces it. */
@@ -475,7 +481,7 @@ export class AccountSession {
       pair = await this.api.request<TokenPair>({
         method: 'POST',
         path: '/auth/refresh',
-        body: { refreshToken: session.refreshToken },
+        body: { refreshToken: session.refreshToken, ...(this.legalVersion() > 0 ? { legalVersion: this.legalVersion() } : {}) },
       });
     } catch (e) {
       if (generation === this.generation && e instanceof AccountApiError) {

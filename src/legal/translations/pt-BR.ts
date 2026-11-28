@@ -347,7 +347,8 @@ export const ptBR: LegalTranslation = {
             'quando a conta foi criada e usada pela última vez; seus dispositivos conectados (um identificador ' +
             'aleatório do dispositivo, não os identificadores do seu celular); e seus créditos: o saldo, as compras ' +
             'e os créditos adicionados e, para cada solicitação ao assistente, o modelo, o número de tokens, quanto ' +
-            'custou e quando. Ele não guarda suas mensagens, páginas nem respostas.',
+            'custou e quando. Ele não guarda suas mensagens, páginas nem respostas.' +
+            ' Ele também guarda o país de onde você se conectou pela última vez: um código de país de duas letras que a Cloudflare determina a partir do seu endereço IP quando o app renova seu login. O endereço IP em si não é guardado.',
         },
         {
           heading: 'Backups na sua conta Qutai',
@@ -376,7 +377,7 @@ export const ptBR: LegalTranslation = {
           body:
             'O servidor do Qutai roda na Cloudflare, que também armazena os backups. Como qualquer servidor, ele vê ' +
             'seu endereço IP a cada solicitação; ele o usa somente para limitar quantas solicitações podem ser ' +
-            'feitas, e os próprios registros (logs) do Qutai nunca contêm seu endereço IP, endereço de e-mail, ' +
+            'feitas e para determinar o país descrito acima, e os próprios registros (logs) do Qutai nunca contêm seu endereço IP, endereço de e-mail, ' +
             'mensagens, páginas ou tokens de login (eles guardam um identificador da solicitação, o número da sua ' +
             'conta, o que foi pedido, quanto tempo levou e, para solicitações ao assistente, o modelo, os tokens e o ' +
             'custo). As empresas que tratam dados para o Qutai, cada uma sob sua própria política de ' +

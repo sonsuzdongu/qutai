@@ -6,7 +6,7 @@ import type { LegalDocument, LegalKind, LegalLanguage } from './documents';
  * (README.md › Accounts, › Qutai Credits; backend/README.md › Purchases); have them checked by a lawyer before the
  * store release (TODO.md › Legal).
  */
-export const PRO_LEGAL_UPDATED = '2026-11-22';
+export const PRO_LEGAL_UPDATED = '2026-11-28';
 
 export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocument>> = {
   en: {
@@ -73,7 +73,8 @@ export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocumen
             'this can be a private relay address); when the account was created and last used; your signed-in devices ' +
             '(a random device id, not your phone’s identifiers); and your credits: the balance, purchases and credits ' +
             'added, and for each assistant request the model, the number of tokens, what it cost and when. It does ' +
-            'not keep your messages, pages or answers.',
+            'not keep your messages, pages or answers.' +
+            ' It also keeps the country you last connected from: a two-letter country code that Cloudflare works out from your IP address when the app renews your sign-in. The IP address itself is not kept.',
         },
         {
           heading: 'Backups in your Qutai account',
@@ -100,7 +101,7 @@ export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocumen
           heading: 'Qutai’s server and who else processes data',
           body:
             'Qutai’s server runs on Cloudflare, which also stores the backups. Like any server, it sees your IP ' +
-            'address with each request; it uses it only to limit how many requests can be made, and Qutai’s own logs ' +
+            'address with each request; it uses it only to limit how many requests can be made and to work out the country described above, and Qutai’s own logs ' +
             'never contain your IP address, email address, messages, pages or sign-in tokens (they hold a request id, your ' +
             'account number, what was asked for, how long it took and, for assistant requests, the model, tokens and ' +
             'cost). The companies that process data for Qutai, each under its own privacy policy, are: Cloudflare ' +
@@ -425,7 +426,8 @@ export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocumen
             'bir yönlendirme adresi olabilir); hesabın oluşturulma ve son kullanılma zamanı; oturum açtığınız ' +
             'cihazlar (telefonunuzun kimlikleri değil, rastgele bir cihaz numarası); ve kredileriniz: bakiye, satın ' +
             'almalar ve eklenen krediler, her asistan isteği için model, token sayısı, maliyet ve zaman. ' +
-            'Mesajlarınızı, sayfaları veya yanıtları saklamaz.',
+            'Mesajlarınızı, sayfaları veya yanıtları saklamaz.' +
+            ' Ayrıca en son bağlandığınız ülkeyi de saklar: uygulama oturumunuzu yenilerken Cloudflare’ın IP adresinizden çıkardığı iki harfli ülke kodu. IP adresinin kendisi saklanmaz.',
         },
         {
           heading: 'Qutai hesabınızdaki yedekler',
@@ -452,7 +454,7 @@ export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocumen
           heading: 'Qutai’ın sunucusu ve verileri işleyen diğerleri',
           body:
             'Qutai’ın sunucusu Cloudflare üzerinde çalışır; yedekler de orada saklanır. Her sunucu gibi o da her ' +
-            'istekte IP adresinizi görür; bunu yalnızca istek sayısını sınırlamak için kullanır ve Qutai’ın kendi ' +
+            'istekte IP adresinizi görür; bunu yalnızca istek sayısını sınırlamak ve yukarıda anlatılan ülkeyi belirlemek için kullanır ve Qutai’ın kendi ' +
             'kayıtlarında IP adresiniz, e-posta adresiniz, mesajlarınız, sayfalar veya oturum anahtarları asla ' +
             'bulunmaz (kayıtlarda bir istek numarası, hesap numaranız, istenen işlem, ne kadar sürdüğü ve asistan ' +
             'isteklerinde model, token ve maliyet bulunur). Qutai için veri işleyen şirketler, her biri kendi ' +

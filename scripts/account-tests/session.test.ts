@@ -127,6 +127,28 @@ describe('session', () => {
     assert.equal(session.refreshInFlight, false);
   });
 
+  it('sends the accepted privacy policy version with each renewal of the sign-in, and nothing while it is unknown (ACC-57)', async () => {
+    const now = 1_000_000;
+    const bodies: Record<string, unknown>[] = [];
+    const server = () =>
+      fakeServer({
+        'POST /auth/refresh': (body) => {
+          bodies.push(body);
+          return { status: 200, body: { accessToken: 'a1', accessTokenExpiresIn: 900, refreshToken: 'r1', refreshTokenExpiresAt: now + 1e9 } };
+        },
+        'GET /me': () => ({ status: 200, body: USER }),
+      });
+    let accepted = 0;
+    for (const version of [0, 9]) {
+      accepted = version;
+      const mem = memoryStorage(stored(now, now + 10_000));
+      const session = new AccountSession(createApi('https://api.test', server().fetchImpl), mem.storage, () => now, undefined, undefined, undefined, () => accepted);
+      await session.load();
+      await session.refreshUser();
+    }
+    assert.deepEqual(bodies, [{ refreshToken: 'r0' }, { refreshToken: 'r0', legalVersion: 9 }]);
+  });
+
   it('refreshes once and retries when the server rejects the access token', async () => {
     const now = 1_000_000;
     const mem = memoryStorage(stored(now, now + 600_000));

@@ -8,6 +8,7 @@ import { SignInFailed } from './providers';
 import { AccountSession, type AccountState } from './session';
 import { securePendingEmailStorage, secureSessionStorage } from './storage';
 import { reportStorageFailure } from '../storage/failures';
+import { acceptedLegalVersion } from '../legal/accepted';
 
 export { accountErrorDetails } from './errorDetails';
 
@@ -25,8 +26,15 @@ export function accountSession(): AccountSession | null {
   if (!instance) {
     // The interface language goes with every sign-in: the server writes its mails in it.
     // A sign-in the phone couldn't save (or a sign-out it couldn't remove) is told to the user once.
-    instance = new AccountSession(createApi(features.apiUrl, fetch, deviceProof), secureSessionStorage, Date.now, getLocale, (kind, error) =>
-      reportStorageFailure('account.session', error, 'user', kind === 'save' ? 'account.saveFailed' : 'account.clearFailed'),
+    instance = new AccountSession(
+      createApi(features.apiUrl, fetch, deviceProof),
+      secureSessionStorage,
+      Date.now,
+      getLocale,
+      (kind, error) => reportStorageFailure('account.session', error, 'user', kind === 'save' ? 'account.saveFailed' : 'account.clearFailed'),
+      undefined,
+      // The accepted privacy policy version goes with each renewal of the sign-in (ACC-57).
+      acceptedLegalVersion,
     );
     instance.load();
   }

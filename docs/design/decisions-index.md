@@ -1105,6 +1105,7 @@ Moved to Details (ids retired, not reused): `PERF-1`, `PERF-2`, `PERF-9`
 | `ACC-54` | A store-review account signs in by email with a fixed code while the server's review_login switch is on (off by default; sign-in only… | Owner | changed 2026-11-26 |
 | `ACC-55` | Settings › Account has no "Add a sign-in method"; a second way in comes from Combine with another account. | Owner | 2026-11-24 |
 | `ACC-56` | Combine with another account adds a sign-in that has no Qutai account yet to this one (server, one step); another account's still needs the combine confirmation. | Owner | 2026-11-24 |
+| `ACC-57` | The server keeps the country an account last connected from (Cloudflare's two-letter code at each sign-in renewal; no IP address, no history), only for users who accepted pro policy version 9. | Owner | 2026-11-28 |
 
 Moved to Details (ids retired, not reused): `ACC-9`, `ACC-12`, `ACC-16`, `ACC-21`, `ACC-38`, `ACC-44`
 
@@ -1370,6 +1371,7 @@ Moved to Details (ids retired, not reused): `BUILD-1`, `BUILD-3`, `BUILD-6`, `BU
 | `LEGAL-28` | Each legal text names only its platform's store and services (`{{ios:…\|android:…\|web:…}}`); the website copy names both; no legal bump. | Owner | 2026-11-22 |
 | `LEGAL-29` | The pro privacy policy describes analytics and device verification in ten languages; pro legal version 8 (2026-11-22), open source stays 5. | Owner | 2026-11-22 |
 | `LEGAL-30` | No person is named in the legal texts: "Qutai is developed as open source"; the Qutai team is responsible for the data; legal version not raised. | Owner | 2026-11-23 |
+| `LEGAL-31` | The pro privacy policy (ten languages) says the server keeps the last connection's country and what the IP address is used for; pro legal version 8 → 9. | Owner | 2026-11-28 |
 | `LEGAL-18` | Qutai's code is Apache-2.0. The licence does not cover the Qutai name, logo or icons, and trademark… | Default |  |
 
 Moved to Details (ids retired, not reused): `LEGAL-16`, `LEGAL-17`

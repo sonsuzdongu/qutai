@@ -355,7 +355,8 @@ export const es: LegalTranslation = {
             'dispositivos con sesión iniciada (un identificador de dispositivo aleatorio, no los identificadores de ' +
             'su teléfono); y sus créditos: el saldo, las compras y los créditos agregados y, para cada solicitud al ' +
             'asistente, el modelo, el número de tokens, lo que costó y cuándo. No guarda sus mensajes, páginas ni ' +
-            'respuestas.',
+            'respuestas.' +
+            ' También guarda el país desde el que se conectó por última vez: un código de país de dos letras que Cloudflare deduce de su dirección IP cuando la aplicación renueva su inicio de sesión. La dirección IP en sí no se guarda.',
         },
         {
           heading: 'Copias de seguridad en su cuenta de Qutai',
@@ -385,7 +386,7 @@ export const es: LegalTranslation = {
           body:
             'El servidor de Qutai funciona en Cloudflare, que también almacena las copias de seguridad. Como ' +
             'cualquier servidor, ve su dirección IP con cada solicitud; la usa solo para limitar cuántas solicitudes ' +
-            'se pueden hacer, y los registros propios de Qutai nunca contienen su dirección IP, su dirección de ' +
+            'se pueden hacer y para determinar el país descrito arriba, y los registros propios de Qutai nunca contienen su dirección IP, su dirección de ' +
             'correo electrónico, sus mensajes, páginas ni tokens de inicio de sesión (contienen un identificador de ' +
             'solicitud, su número de cuenta, lo que se solicitó, cuánto tardó y, para las solicitudes al asistente, ' +
             'el modelo, los tokens y el costo). Las empresas que tratan datos por cuenta de Qutai, ' +

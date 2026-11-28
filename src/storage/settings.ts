@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { noteAcceptedLegalVersion } from '../legal/accepted';
 import { cleanCustomHeaders, CustomHeader, MAX_CUSTOM_HEADERS } from '../ai/customHeaders';
 import { PROVIDER_ORDER, PROVIDERS } from '../ai/providers';
 import type { ProviderId } from '../ai/types';
@@ -472,6 +473,7 @@ export async function loadSettings(): Promise<Settings> {
     onboarded: onboarded === 'true',
     legalAcceptedVersion: Math.max(0, Math.floor(Number(legalAcceptedVersion) || 0)),
   };
+  noteAcceptedLegalVersion(settings.legalAcceptedVersion);
   PROVIDER_ORDER.forEach((id, i) => {
     settings.apiKeys[id] = (perProvider[i * 2] as string | null) ?? '';
     settings.models[id] = (perProvider[i * 2 + 1] as string | null) || DEFAULT_SETTINGS.models[id];
@@ -541,6 +543,7 @@ async function protectStoredSecrets(get: (key: string) => Promise<string | null>
 }
 
 export async function saveSettings(settings: Settings): Promise<void> {
+  noteAcceptedLegalVersion(settings.legalAcceptedVersion);
   const set = (key: string, value: string) =>
     value ? SecureStore.setItemAsync(key, value) : SecureStore.deleteItemAsync(key);
   const setSecret = (key: string, value: string) =>

@@ -36,8 +36,11 @@ const OPEN_SOURCE_LEGAL_VERSION = 5;
  *    terms that Qutai Credits do not expire (21 Nov 2026).
  * 8: the consented anonymous usage statistics and the device verification and abuse checks (what goes to Apple and
  *    Google, what the server keeps), and the intro no longer says there are no analytics (22 Nov 2026).
+ * 9: the server keeps the country the account last connected from (a two-letter code Cloudflare works out from the IP
+ *    address when the app renews the sign-in; the IP address is not kept), so the IP address is no longer used "only"
+ *    to limit requests (28 Nov 2026; `ACC-57`). The server records it only for an app that says this version was accepted.
  */
-const PRO_LEGAL_VERSION = 8;
+const PRO_LEGAL_VERSION = 9;
 export const LEGAL_VERSION = accountsEnabled ? PRO_LEGAL_VERSION : OPEN_SOURCE_LEGAL_VERSION;
 export const LEGAL_UPDATED = accountsEnabled ? PRO_LEGAL_UPDATED : '2026-11-21';
 

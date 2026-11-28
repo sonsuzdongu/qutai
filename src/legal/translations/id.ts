@@ -331,7 +331,8 @@ export const id: LegalTranslation = {
             'pribadi); kapan akun dibuat dan terakhir digunakan; perangkat Anda yang sedang masuk (ID perangkat ' +
             'acak, bukan pengenal ponsel Anda); dan kredit Anda: saldo, pembelian dan kredit yang ditambahkan, serta ' +
             'untuk setiap permintaan asisten, model, jumlah token, biayanya, dan waktunya. Server tidak menyimpan ' +
-            'pesan, halaman, atau jawaban Anda.',
+            'pesan, halaman, atau jawaban Anda.' +
+            ' Server juga menyimpan negara tempat Anda terakhir terhubung: kode negara dua huruf yang ditentukan Cloudflare dari alamat IP Anda saat aplikasi memperbarui sesi masuk Anda. Alamat IP itu sendiri tidak disimpan.',
         },
         {
           heading: 'Cadangan di akun Qutai Anda',
@@ -361,7 +362,7 @@ export const id: LegalTranslation = {
           body:
             'Server Qutai berjalan di Cloudflare, yang juga menyimpan cadangan. Seperti server mana pun, server ini ' +
             'melihat alamat IP Anda pada setiap permintaan; server hanya menggunakannya untuk membatasi berapa ' +
-            'banyak permintaan yang dapat dibuat, dan log milik Qutai sendiri tidak pernah berisi alamat IP, alamat ' +
+            'banyak permintaan yang dapat dibuat dan untuk menentukan negara yang dijelaskan di atas, dan log milik Qutai sendiri tidak pernah berisi alamat IP, alamat ' +
             'email, pesan, halaman, atau token masuk Anda (log tersebut berisi ID permintaan, nomor akun Anda, apa ' +
             'yang diminta, berapa lama prosesnya, dan, untuk permintaan asisten, model, token, dan biaya). ' +
             'Perusahaan yang memproses data untuk Qutai, masing-masing berdasarkan ' +

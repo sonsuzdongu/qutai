@@ -349,7 +349,8 @@ export const fr: LegalTranslation = {
             'le compte a été créé et celle de sa dernière utilisation ; vos appareils connectés (un identifiant ' +
             'd’appareil aléatoire, et non les identifiants de votre téléphone) ; et vos crédits : le solde, les ' +
             'achats et les crédits ajoutés, ainsi que, pour chaque requête à l’assistant, le modèle, le nombre de ' +
-            'tokens, ce qu’elle a coûté et sa date. Il ne conserve pas vos messages, vos pages ni vos réponses.',
+            'tokens, ce qu’elle a coûté et sa date. Il ne conserve pas vos messages, vos pages ni vos réponses.' +
+            ' Il conserve aussi le pays depuis lequel vous vous êtes connecté en dernier : un code pays à deux lettres que Cloudflare déduit de votre adresse IP lorsque l’application renouvelle votre connexion. L’adresse IP elle-même n’est pas conservée.',
         },
         {
           heading: 'Sauvegardes dans votre compte Qutai',
@@ -380,7 +381,7 @@ export const fr: LegalTranslation = {
           body:
             'Le serveur de Qutai fonctionne sur Cloudflare, qui stocke également les sauvegardes. Comme tout ' +
             'serveur, il voit votre adresse IP à chaque requête ; il ne l’utilise que pour limiter le nombre de ' +
-            'requêtes pouvant être effectuées, et les journaux propres de Qutai ne contiennent jamais votre adresse ' +
+            'requêtes pouvant être effectuées et déterminer le pays décrit ci-dessus, et les journaux propres de Qutai ne contiennent jamais votre adresse ' +
             'IP, votre adresse e-mail, vos messages, vos pages ni vos jetons de connexion (ils contiennent un ' +
             'identifiant de requête, votre numéro de compte, ce qui a été demandé, la durée du traitement et, pour ' +
             'les requêtes à l’assistant, le modèle, les tokens et le coût). Les sociétés qui traitent des données ' +
