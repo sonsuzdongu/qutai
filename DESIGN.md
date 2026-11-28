@@ -14,11 +14,12 @@ for the map, then only the area files you need; never load all of them at once.
 
 ## Changelog
 
-Last updated: 2026-11-26
+Last updated: 2026-11-28
 
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-11-28:** Qutai Credits run on a pool of Anthropic keys from several accounts instead of one: keys are added, paused, limited and deleted in the admin panel (encrypted, only the last four characters shown), each user is tied to one key and users are spread evenly, a failing key's requests go to the next key without the user seeing an error, each key can have its own monthly limit, and the panel reports spend per key. Server and panel only; the single `ANTHROPIC_API_KEY` secret is used only while the pool is empty (`CRED-53`; owner's five decisions of 28 Nov).
 - **2026-11-26:** Settings › Account no longer shows "Balance not known yet" over a balance that was just read: the app forgets the balance only when the signed-in account really changes (`CRED-52`; owner's report).
 - **2026-11-26:** The sign-in mail's link is set up as an App Link / Universal Link for the owner's store packages from 0.1.36: the website serves the two `.well-known` files (its deploy script passes the values from a git-ignored file on every deploy) and store builds read the link's host from `.build.local.env` (`BUILD-15`; owner).
 - **2026-11-26:** The website's brand line and page title are now "Qutai: Agentic AI Browser" in both languages, with the footer line and the social preview images to match (`WEB-9`; owner: "site başlığını Qutai: Agentic AI Browser yapalım").
