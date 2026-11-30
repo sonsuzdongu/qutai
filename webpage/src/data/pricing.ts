@@ -131,7 +131,7 @@ export const FAQ: { q: Text; a: Text }[] = [
     q: t('What about refunds?', 'İade nasıl oluyor?'),
     a: t(
       'Refunds follow the store’s own rules and the law. A refunded purchase takes its credits back. Credits have no cash value, can’t be transferred, and are lost if you delete your account.',
-      'İadeler mağazanın kendi kurallarına ve yasaya göre yapılır; iade edilen bir satın almanın kredileri hesaptan geri alınır. Kredilerin nakit karşılığı yoktur, başkasına aktarılamaz ve hesabınızı silerseniz kaybolur.',
+      'İadeler mağazanın kendi kurallarına ve yasaya göre yapılır. Bir satın alma iade edilirse onunla gelen krediler hesabınızdan geri alınır. Kredilerin nakit karşılığı yoktur, başkasına aktarılamaz ve hesabınızı silerseniz kaybolur.',
     ),
   },
   {

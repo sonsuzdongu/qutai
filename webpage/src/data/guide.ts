@@ -15,7 +15,7 @@ export const GUIDE = {
   title: t('What is an agentic browser?', 'Agentic tarayıcı nedir?'),
   lede: t(
     'Short answers to the questions people ask about AI browsers and agentic browsers on Android and iPhone, from the team that makes Qutai, an open-source agentic AI browser.',
-    'Android ve iPhone’da yapay zekâlı tarayıcılar ve agentic tarayıcılar hakkında en çok sorulanlara kısa cevaplar. Açık kaynak, agentic bir yapay zekâ tarayıcısı olan Qutai’ı yapan ekipten.',
+    'Android ve iPhone’daki yapay zekâlı ve agentic tarayıcılarla ilgili en çok sorulan sorulara kısa cevaplar. Cevapları, açık kaynak agentic yapay zekâ tarayıcısı Qutai’ı geliştiren ekip yazdı.',
   ),
   whichQ: t('Which agentic browsers are there on Android and iPhone?', 'Android ve iPhone’da hangi agentic tarayıcılar var?'),
   /** The answer that lists the mobile browsers is built from the comparison table; this is its opening. */
@@ -23,7 +23,7 @@ export const GUIDE = {
     'Few mobile browsers let their assistant act on pages. In our comparison of mobile browsers with an AI assistant (checked {date}), “acts on web pages for you” stands like this:',
     'Asistanının sayfalarda iş yapmasına izin veren mobil tarayıcı az. Yapay zekâ asistanlı mobil tarayıcıları karşılaştırdığımız tabloda ({date} itibarıyla) “sayfalarda sizin için işlem yapar” satırı şöyle:',
   ),
-  whichOutro: t('Each comparison page shows every row with its source.', 'Her karşılaştırma sayfasında tüm satırlar kaynaklarıyla birlikte var.'),
+  whichOutro: t('Each comparison page shows every row with its source.', 'Her karşılaştırma sayfasında tüm satırları kaynaklarıyla birlikte görebilirsiniz.'),
   cta: t('Try Qutai', 'Qutai’ı deneyin'),
 };
 
@@ -58,7 +58,7 @@ export const GUIDE_QA: { id: string; q: Text; a: Text[] }[] = [
     a: [
       t(
         'A chatbot only sees what you paste into it, and you do the clicking. An agentic browser sees the page you are on and your other tabs, remembers what you have told it, and does the clicking itself, in the same browser where you are signed in.',
-        'Sohbet botu yalnızca ona yapıştırdığınızı görür; tıklamaları siz yaparsınız. Agentic tarayıcı ise açık olan sayfayı ve diğer sekmelerinizi görür, ona anlattıklarınızı hatırlar ve tıklamaları kendisi yapar; üstelik oturum açtığınız tarayıcının içinde.',
+        'Sohbet botu yalnızca ona yapıştırdığınızı görür; tıklamaları siz yaparsınız. Agentic tarayıcı ise açık olan sayfayı ve diğer sekmelerinizi görür, ona anlattıklarınızı hatırlar ve tıklamaları kendisi yapar. Üstelik bunu, oturum açtığınız tarayıcının içinde yapar.',
       ),
     ],
   },
@@ -72,7 +72,7 @@ export const GUIDE_QA: { id: string; q: Text; a: Text[] }[] = [
       ),
       t(
         'Qutai does all of this: every approval is Qutai’s own dialog, which a page can’t draw, and what a page says is treated as content, not as instructions.',
-        'Qutai bunların hepsini yapar: her onay, bir sayfanın taklit edemeyeceği Qutai’ın kendi penceresidir; sayfada yazanları talimat değil, içerik olarak ele alır.',
+        'Qutai bunların hepsini yapar. Her onay Qutai’ın kendi penceresinde çıkar ve hiçbir sayfa bu pencereyi taklit edemez. Sayfada yazanları da talimat olarak değil, içerik olarak görür.',
       ),
     ],
   },
@@ -113,13 +113,13 @@ export const VS = {
   metaTitle: t('Qutai vs {name}: AI browsers on mobile compared', 'Qutai ve {name}: mobilde yapay zekâlı tarayıcı karşılaştırması'),
   metaDescription: t(
     'Qutai, an open-source agentic AI browser for Android and iPhone, side by side with {name} on the mobile app: acting on pages, research, memory, your own AI key, privacy, price. Every {name} cell has its source.',
-    'Android ve iPhone için açık kaynak, agentic bir yapay zekâ tarayıcısı olan Qutai ile {name} mobil uygulamada yan yana: sayfalarda işlem, araştırma, hafıza, kendi anahtarınız, gizlilik, fiyat. {name} için her hücrenin kaynağı var.',
+    'Android ve iPhone için açık kaynak agentic yapay zekâ tarayıcısı Qutai ile {name}, mobil uygulamada yan yana: sayfalarda işlem, araştırma, hafıza, kendi anahtarınız, gizlilik, fiyat. {name} sütunundaki her hücrenin kaynağı gösteriliyor.',
   ),
   kicker: t('Comparison', 'Karşılaştırma'),
   title: t('Qutai vs {name}', 'Qutai ve {name}'),
   lede: t(
     'How Qutai compares with {name} ({platforms}) on the phone. {name}’s cells come from its own pages, with a link to each, or from our own test where the note says so; checked {date}. Qutai’s come from its source code and design record.',
-    'Qutai’ın telefonda {name} ({platforms}) ile karşılaştırması. {name} hücreleri kendi sayfalarından, her birinin bağlantısıyla, ya da notta belirtildiyse bizim denememizden geliyor; {date} itibarıyla. Qutai’ınkiler kaynak kodundan ve tasarım kaydından.',
+    'Telefonda Qutai ile {name} ({platforms}) karşılaştırması. {name} sütunundaki bilgiler, her birine bağlantı verdiğimiz kendi sayfalarından ya da notta belirtilmişse bizim denememizden geliyor ({date} itibarıyla). Qutai’ın bilgileri ise kaynak kodundan ve tasarım kaydından.',
   ),
   differ: t('Where they differ', 'Farklı oldukları yerler'),
   alike: t('Where they are alike', 'Benzer oldukları yerler'),
