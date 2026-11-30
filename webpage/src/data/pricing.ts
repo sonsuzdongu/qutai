@@ -61,7 +61,7 @@ export const PLANS: Plan[] = [
     name: t('Qutai Credits', 'Qutai Kredileri'),
     price: t('From $1', '1 dolardan başlayan paketler'),
     sub: t(
-      'No key to set up. Buy credits in the app; each task uses only what it costs.',
+      'No key to set up. Buy credits in the app, and each task uses only what it costs.',
       'Anahtar ayarlamanıza gerek yok. Krediyi uygulamadan alırsınız, her iş yalnızca tuttuğu kadar kredi harcar.',
     ),
     points: [
@@ -95,7 +95,7 @@ export const PACKS: Pack[] = [
 export const PACK_TEXT = {
   title: t('Credit packs', 'Kredi paketleri'),
   lede: t(
-    'Bought once, in the app, through Google Play or the App Store. No subscription.',
+    'One-off purchases in the app, through Google Play or the App Store. No subscription.',
     'Uygulamanın içinden, Google Play ya da App Store üzerinden tek seferlik alınır. Abonelik yok.',
   ),
   credits: t('credits', 'kredi'),
@@ -116,7 +116,7 @@ export const FAQ: { q: Text; a: Text }[] = [
   {
     q: t('How many credits does a task use?', 'Bir iş kaç kredi harcar?'),
     a: t(
-      'It depends on the task. A quick question uses little; long research that reads many pages and searches the web uses more. Each answer shows what it cost, and when your balance runs low the assistant keeps the next step within it.',
+      'It depends on the task. A quick question uses little; long research that reads many pages and searches the web uses more. Each answer shows what it cost, and when your balance runs low, the assistant keeps its next step within what you have left.',
       'İşe göre değişir. Kısa bir soru az kredi harcar; çok sayfa okuyan, web’de arama yapan uzun bir araştırma daha fazlasını. Her yanıtın kaç kredi tuttuğu görünür; bakiyeniz azaldığında asistan bir sonraki adımı kalan krediye sığdırır.',
     ),
   },
@@ -130,7 +130,7 @@ export const FAQ: { q: Text; a: Text }[] = [
   {
     q: t('What about refunds?', 'İade nasıl oluyor?'),
     a: t(
-      'Refunds follow the store’s own rules and the law. A refunded purchase takes its credits back. Credits have no cash value, can’t be transferred, and are lost if you delete your account.',
+      'Refunds follow the store’s own rules and the law. If a purchase is refunded, the credits it gave you are taken back. Credits have no cash value, can’t be transferred, and are lost if you delete your account.',
       'İadeler mağazanın kendi kurallarına ve yasaya göre yapılır. Bir satın alma iade edilirse onunla gelen krediler hesabınızdan geri alınır. Kredilerin nakit karşılığı yoktur, başkasına aktarılamaz ve hesabınızı silerseniz kaybolur.',
     ),
   },

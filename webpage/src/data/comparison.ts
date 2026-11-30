@@ -80,7 +80,7 @@ export const GROUPS: Group[] = [
         id: 'byok',
         label: { en: 'Your own AI key or model, or a choice of models', tr: 'Kendi yapay zekâ anahtarınızı ya da modelinizi kullanma veya model seçebilme' },
       },
-      { id: 'noAccount', label: { en: 'Assistant works without an account', tr: 'Asistan hesap olmadan çalışır' } },
+      { id: 'noAccount', label: { en: 'The assistant works without an account', tr: 'Asistan hesap olmadan çalışır' } },
       {
         id: 'directToProvider',
         label: {
@@ -137,7 +137,7 @@ export const QUTAI: Product = {
     agent: {
       state: 'yes',
       note: t(
-        'Taps, types, selects, navigates and fixes form errors; posts and pays only after your approval in Qutai’s window (paying is off by default).',
+        'Taps, types, selects, navigates and fixes form errors. It only posts or pays after you approve in Qutai’s own window, and paying is off by default.',
         'Dokunur, yazar, seçer, gezinir, form hatalarını düzeltir. Paylaşım ve ödemeyi ancak siz Qutai’ın penceresinde onayladıktan sonra yapar (ödeme varsayılan olarak kapalı).',
       ),
       source: src('src/agent/tools.ts'),
@@ -150,7 +150,7 @@ export const QUTAI: Product = {
     phoneHandoffs: {
       state: 'yes',
       note: t(
-        'Reads and writes your calendar with your approval; calls, texts, WhatsApp and email, also to a contact found by name, are a button or a draft that you send.',
+        'Reads and writes to your calendar with your approval. Calls, texts, WhatsApp and email, even to a contact it looks up by name, come as a button or a draft, and you do the sending.',
         'Onayınızla takviminizi okur ve takviminize yazar. Arama, SMS, WhatsApp ve e-postada (rehberden adıyla bulduğu kişiye bile) yalnızca bir düğme ya da taslak hazırlar; göndermeyi siz yaparsınız.',
       ),
       source: src('src/agent/tools.ts'),
@@ -158,7 +158,7 @@ export const QUTAI: Product = {
     memoryForms: {
       state: 'yes',
       note: t(
-        'Kept on the phone; asks per site before entering your details; ID numbers reach the AI only as a label; never passwords or cards.',
+        'Kept on the phone. It asks on each site before entering your details, ID numbers reach the AI only as a label, and it never fills in passwords or cards.',
         'Telefonda saklanır. Bilgilerinizi girmeden önce her site için ayrı sorar. Kimlik numaraları yapay zekâya yalnızca etiket olarak gider; şifre ve kart asla.',
       ),
       source: src('src/agent/personalData.ts'),
@@ -166,14 +166,14 @@ export const QUTAI: Product = {
     byok: {
       state: 'yes',
       note: t(
-        'Anthropic, OpenAI, Gemini, OpenRouter or your own server; a model per conversation.',
+        'Anthropic, OpenAI, Gemini, OpenRouter or your own server; pick a model for each conversation.',
         'Anthropic, OpenAI, Gemini, OpenRouter ya da kendi sunucunuz; modeli her sohbet için ayrı seçebilirsiniz.',
       ),
       source: src('README.md'),
     },
     noAccount: {
       state: 'yes',
-      note: t('No Qutai account with your own key; Qutai Credits, the optional paid service, use one.', 'Kendi anahtarınızla Qutai hesabı gerekmez; isteğe bağlı, ücretli hizmet olan Qutai Kredileri için hesap gerekir.'),
+      note: t('No Qutai account needed with your own key. Qutai Credits, the optional paid service, need one.', 'Kendi anahtarınızla Qutai hesabı gerekmez; isteğe bağlı, ücretli hizmet olan Qutai Kredileri için hesap gerekir.'),
       source: src('README.md'),
     },
     directToProvider: {
@@ -193,20 +193,20 @@ export const QUTAI: Product = {
     adblock: {
       state: 'yes',
       note: t(
-        'Filter lists you pick (EasyList, EasyPrivacy, AdGuard Turkish) or add by address; blocks whole domains, plus your own rules.',
+        'Pick filter lists (EasyList, EasyPrivacy, AdGuard Turkish) or add one by its address. It blocks whole domains, and you can add your own rules.',
         'Filtre listelerini siz seçersiniz (EasyList, EasyPrivacy, AdGuard Turkish) ya da adresini girip eklersiniz. Alan adlarını bütünüyle engeller; kendi kurallarınızı da ekleyebilirsiniz.',
       ),
       source: src('README.md'),
     },
     reader: {
       state: 'yes',
-      note: t('Both; read aloud in the language the text is written in.', 'İkisi de var; sesli okuma, metin hangi dilde yazılmışsa o dilde.'),
+      note: t('Both. Read aloud uses whatever language the text is written in.', 'İkisi de var; sesli okuma, metin hangi dilde yazılmışsa o dilde.'),
       source: src('README.md'),
     },
     backgroundAudio: {
       state: 'partial',
       note: t(
-        'On iPhone a video goes on as sound only, and some sites such as YouTube still stop it.',
+        'On iPhone, a video keeps playing as sound only, though some sites, such as YouTube, still stop it.',
         'iPhone’da videonun yalnızca sesi çalmaya devam eder; YouTube gibi bazı siteler yine de durdurur.',
       ),
       source: src('README.md'),
@@ -214,7 +214,7 @@ export const QUTAI: Product = {
     sync: {
       state: 'partial',
       note: t(
-        'No live sync, but an encrypted backup: in the official builds it is kept in your Qutai account (daily if you turn that on) and restored on another device; in every build you can export it as a file and import it elsewhere.',
+        'No live sync, but there’s an encrypted backup. In the official builds it’s kept in your Qutai account (daily, if you turn that on) and can be restored on another device. In every build you can export it as a file and import it elsewhere.',
         'Canlı eşitleme yok, şifreli yedek var: resmî sürümlerde Qutai hesabınızda saklanır (isterseniz her gün kendiliğinden) ve başka bir cihazda geri yüklenir; her sürümde dosya olarak dışa verip başka yerde içe aktarabilirsiniz.',
       ),
       source: src('docs/design/36-server-backup.md'),
@@ -224,7 +224,7 @@ export const QUTAI: Product = {
       state: 'yes',
       value: t('Free app, pay as you use', 'Uygulama ücretsiz, kullandıkça ödersiniz'),
       note: t(
-        'The app is free and open source. For the AI, use your own AI provider and pay it for what you use, or buy Qutai Credits in the app.',
+        'The app is free and open source. For the AI, either use your own provider and pay them for what you use, or buy Qutai Credits in the app.',
         'Uygulama ücretsiz ve açık kaynak. Yapay zekâ için dilerseniz kendi sağlayıcınızı kullanır, kullandığınız kadarını ona ödersiniz; dilerseniz de Qutai Kredilerini uygulamanın içinden satın alırsınız.',
       ),
       source: src('README.md'),
@@ -244,7 +244,7 @@ export const COMPETITORS: Product[] = [
       agent: {
         state: 'partial',
         note: t(
-          'Perplexity says it can finish tasks such as shopping or trying promo codes on Android, and fill in sign-up forms on iPhone, where it works in a browser on Perplexity’s servers that gets your cookies for the task. In our own test it could not fill in a form for us.',
+          'Perplexity says it can finish tasks like shopping or trying promo codes on Android, and fill in sign-up forms on iPhone. On iPhone it does this in a browser on Perplexity’s servers, which is given your cookies for the task. In our own test, it couldn’t fill in a form for us.',
           'Perplexity’ye göre Android’de alışveriş yapmak ya da indirim kodu denemek gibi görevleri bitirebiliyor; iPhone’da kayıt formlarını doldurabiliyor, ama bunu Perplexity’nin sunucusundaki bir tarayıcıda, o iş için çerezlerinizi oraya aktararak yapıyor. Bizim denememizde ise form dolduramadı.',
         ),
         source: 'https://www.perplexity.ai/help-center/comet/en/articles/12875447-comet-for-android-quick-start-and-key-features',
@@ -252,14 +252,14 @@ export const COMPETITORS: Product[] = [
       },
       research: {
         state: 'yes',
-        note: t('Deep Research with cited sources; answers across open tabs.', 'Kaynak gösteren Deep Research; açık sekmelere bakarak yanıt veriyor.'),
+        note: t('Deep Research with cited sources; can answer using your open tabs.', 'Kaynak gösteren Deep Research; açık sekmelere bakarak yanıt veriyor.'),
         source: 'https://www.perplexity.ai/hub/blog/meet-comet-for-ios',
         checked: D,
       },
       phoneHandoffs: {
         state: 'partial',
         note: t(
-          'On iPhone it can read calendar events and share a summary by email; adding events, calls and texts are not documented.',
+          'On iPhone it can read calendar events and share a summary by email. Adding events, calls and texts are not documented.',
           'iPhone’da takvim etkinliklerini okuyup özeti e-postayla paylaşabiliyor; etkinlik ekleme, arama ve SMS belgelenmemiş.',
         ),
         source: 'https://www.perplexity.ai/hub/blog/meet-comet-for-ios',
@@ -319,7 +319,7 @@ export const COMPETITORS: Product[] = [
       },
       backgroundAudio: {
         state: 'yes',
-        note: t('Video keeps playing after leaving the app (iOS listing).', 'Uygulamadan çıkınca video çalmaya devam ediyor (iOS sayfası).'),
+        note: t('Video keeps playing after you leave the app (iOS listing).', 'Uygulamadan çıkınca video çalmaya devam ediyor (iOS sayfası).'),
         source: 'https://apps.apple.com/us/app/id6748622471',
         checked: D,
       },
@@ -352,7 +352,7 @@ export const COMPETITORS: Product[] = [
       agent: U,
       research: {
         state: 'yes',
-        note: t('Deep Research mode with source-based answers on mobile.', 'Mobilde kaynaklara dayalı yanıt veren Deep Research modu.'),
+        note: t('A Deep Research mode on mobile, with answers based on sources.', 'Mobilde kaynaklara dayalı yanıt veren Deep Research modu.'),
         source: 'https://www.sigmabrowser.com/updates',
         checked: D,
       },
@@ -361,7 +361,7 @@ export const COMPETITORS: Product[] = [
       byok: {
         state: 'yes',
         note: t(
-          'Local models on the phone, or your own model by API key.',
+          'Local models on the phone, or your own model with an API key.',
           'Telefonda yerel modeller ya da API anahtarıyla kendi modeliniz.',
         ),
         source: 'https://sigmabrowser.com/local-ai',
@@ -427,7 +427,7 @@ export const COMPETITORS: Product[] = [
       research: {
         state: 'yes',
         note: t(
-          'Leo answers can link Brave Search results, and on Android it can use tabs you mention.',
+          'Leo’s answers can link to Brave Search results, and on Android it can use tabs you mention.',
           'Leo’nun yanıtlarında Brave Search sonuçlarına bağlantı olabiliyor; Android’de sözünü ettiğiniz sekmelerden de yararlanabiliyor.',
         ),
         source: 'https://brave.com/blog/leo-real-time-results/',
@@ -437,7 +437,7 @@ export const COMPETITORS: Product[] = [
       memoryForms: {
         state: 'partial',
         note: t(
-          'On Android, Leo can keep your name and interests to tailor answers; form filling is not documented.',
+          'On Android, Leo can keep your name and interests to tailor its answers. Form filling is not documented.',
           'Android’de Leo yanıtları kişiselleştirmek için adınızı ve ilgi alanlarınızı tutabiliyor; form doldurma belgelenmemiş.',
         ),
         source: 'https://brave.com/whats-new/android/',
@@ -445,7 +445,7 @@ export const COMPETITORS: Product[] = [
       },
       byok: {
         state: 'partial',
-        note: t('A choice of Leo models; using your own model is not in the mobile app.', 'Leo’nun modelleri arasından seçebiliyorsunuz; mobil uygulamada kendi modelinizi kullanamıyorsunuz.'),
+        note: t('A choice of Leo models; the mobile app doesn’t let you use your own.', 'Leo’nun modelleri arasından seçebiliyorsunuz; mobil uygulamada kendi modelinizi kullanamıyorsunuz.'),
         source: 'https://brave.com/whats-new/android/',
         checked: D,
       },
@@ -464,7 +464,7 @@ export const COMPETITORS: Product[] = [
       confirmations: {
         state: 'partial',
         note: t(
-          'Release notes show Leo’s tool requests need your approval on Android; details are not documented.',
+          'Release notes say Leo needs your approval before using tools on Android; the details are not documented.',
           'Sürüm notlarına göre Android’de Leo’nun araç istekleri onayınıza bağlı; ayrıntıları belgelenmemiş.',
         ),
         source: 'https://brave.com/latest/',
@@ -526,7 +526,7 @@ export const COMPETITORS: Product[] = [
       agent: {
         state: 'no',
         note: t(
-          'Copilot can act on sites for you (“Browse with Copilot”) only in Edge for desktop, for Microsoft 365 Premium in the US; the mobile app has no such feature.',
+          '“Browse with Copilot”, which acts on sites for you, is only in Edge for desktop, with Microsoft 365 Premium in the US. The mobile app doesn’t have it.',
           'Copilot’un sitelerde sizin yerinize işlem yaptığı özellik (“Browse with Copilot”) yalnızca masaüstündeki Edge’de, ABD’de Microsoft 365 Premium abonelerine açık; mobil uygulamada böyle bir özellik yok.',
         ),
         source: 'https://blogs.windows.com/msedgedev/2026/05/13/new-updates-to-edge-across-desktop-and-mobile/',
@@ -541,7 +541,7 @@ export const COMPETITORS: Product[] = [
       phoneHandoffs: U,
       memoryForms: {
         state: 'partial',
-        note: t('Remembers past chats; use in forms not documented.', 'Geçmiş sohbetleri hatırlıyor; bunları formlarda kullanıp kullanmadığı belgelenmemiş.'),
+        note: t('Remembers past chats; using them in forms is not documented.', 'Geçmiş sohbetleri hatırlıyor; bunları formlarda kullanıp kullanmadığı belgelenmemiş.'),
         source: 'https://blogs.windows.com/msedgedev/2026/05/13/new-updates-to-edge-across-desktop-and-mobile/',
         checked: D,
       },
@@ -565,7 +565,7 @@ export const COMPETITORS: Product[] = [
       openSource: {
         state: 'no',
         note: t(
-          'Proprietary licence terms cover the iOS and Android apps.',
+          'The iOS and Android apps are under proprietary licence terms.',
           'iOS ve Android uygulamaları tescilli lisans koşullarıyla dağıtılıyor.',
         ),
         source: 'https://explore.microsoft.com/en-us/edge/terms',
@@ -634,7 +634,7 @@ export const COMPETITORS: Product[] = [
       memoryForms: {
         state: 'partial',
         note: t(
-          'Gemini-powered autofill suggests details from Gmail in forms; US only, with Personal Intelligence on.',
+          'Autofill powered by Gemini suggests details from Gmail in forms. US only, with Personal Intelligence turned on.',
           'Gemini destekli otomatik doldurma formlarda Gmail’deki bilgileri öneriyor; yalnızca ABD’de, Personal Intelligence açıkken.',
         ),
         source: 'https://blog.google/products-and-platforms/products/chrome/enhanced-autofill-gmail/',
@@ -719,7 +719,7 @@ export const COMPETITORS: Product[] = [
       },
       research: {
         state: 'partial',
-        note: t('Answers from current web information with links; multi-tab research not documented.', 'Güncel web bilgisiyle, bağlantı vererek yanıtlıyor; birden çok sekmede araştırma belgelenmemiş.'),
+        note: t('Answers with links, using up-to-date web information; research across several tabs is not documented.', 'Güncel web bilgisiyle, bağlantı vererek yanıtlıyor; birden çok sekmede araştırma belgelenmemiş.'),
         source: 'https://blogs.opera.com/mobile/2026/01/say-hello-to-opera-browser-ai-on-opera-for-android/',
         checked: D,
       },
@@ -810,7 +810,7 @@ export const COMPETITORS: Product[] = [
       },
       research: {
         state: 'partial',
-        note: t('Search answers link one or two sources.', 'Arama yanıtları bir iki kaynağa bağlantı veriyor.'),
+        note: t('Search answers link to one or two sources.', 'Arama yanıtları bir iki kaynağa bağlantı veriyor.'),
         source: 'https://duckduckgo.com/duckduckgo-help-pages/results/ai-assisted-answers',
         checked: D,
       },
@@ -826,7 +826,7 @@ export const COMPETITORS: Product[] = [
       },
       byok: {
         state: 'partial',
-        note: t('A choice of models from several providers; no own key.', 'Birkaç sağlayıcının modelleri arasından seçebiliyorsunuz; kendi anahtarınızı kullanamıyorsunuz.'),
+        note: t('A choice of models from several providers; you can’t use your own key.', 'Birkaç sağlayıcının modelleri arasından seçebiliyorsunuz; kendi anahtarınızı kullanamıyorsunuz.'),
         source: 'https://duckduckgo.com/duckduckgo-help-pages/duckai/chat-models',
         checked: D,
       },
@@ -872,7 +872,7 @@ export const COMPETITORS: Product[] = [
       price: {
         state: 'yes',
         value: t('Free + paid plans', 'Ücretsiz + ücretli planlar'),
-        note: t('Free with a daily limit; paid plans add models and limits.', 'Günlük bir sınırla ücretsiz; ücretli planlarda ek modeller ve daha geniş sınırlar var.'),
+        note: t('Free with a daily limit; paid plans add more models and higher limits.', 'Günlük bir sınırla ücretsiz; ücretli planlarda ek modeller ve daha geniş sınırlar var.'),
         source: 'https://duckduckgo.com/duckduckgo-help-pages/duckai/chat-models',
         checked: D,
       },
@@ -886,7 +886,7 @@ export const COMPETITORS: Product[] = [
       agent: {
         state: 'partial',
         note: t(
-          'Browsing assist manages tabs and history; clicking or filling forms not documented. US and South Korea.',
+          'Browsing assist manages tabs and history; clicking or filling in forms is not documented. US and South Korea.',
           'Browsing assist sekmeleri ve geçmişi yönetiyor; tıklama ya da form doldurma belgelenmemiş. ABD ve Güney Kore.',
         ),
         source: 'https://news.samsung.com/global/samsung-takes-its-browser-beyond-mobile-extending-agentic-ai-across-devices',
@@ -901,7 +901,7 @@ export const COMPETITORS: Product[] = [
       phoneHandoffs: {
         state: 'no',
         note: t(
-          'Browsing assist summarises, translates and reads highlights aloud only.',
+          'Browsing assist only summarises, translates and reads highlights aloud.',
           'Browsing assist yalnızca özetliyor, çeviriyor ve öne çıkanları sesli okuyor.',
         ),
         source: 'https://www.samsung.com/us/support/answer/ANS10012964/',
@@ -944,7 +944,7 @@ export const COMPETITORS: Product[] = [
       },
       adblock: {
         state: 'partial',
-        note: t('Anti-tracking built in; ad blocking through separate blocker apps.', 'İzleme önleme yerleşik; reklamları engellemek için ayrı bir engelleyici uygulama gerekiyor.'),
+        note: t('Anti-tracking built in; ad blocking needs a separate blocker app.', 'İzleme önleme yerleşik; reklamları engellemek için ayrı bir engelleyici uygulama gerekiyor.'),
         source: 'https://play.google.com/store/apps/details?id=com.sec.android.app.sbrowser',
         checked: D,
       },
@@ -957,7 +957,7 @@ export const COMPETITORS: Product[] = [
       backgroundAudio: {
         state: 'yes',
         note: t(
-          'A Background play setting; some sites, such as YouTube, may not support it.',
+          'Has a Background play setting, though some sites, such as YouTube, may not support it.',
           'Arka planda oynatma ayarı var; YouTube gibi bazı siteler desteklemeyebiliyor.',
         ),
         source: 'https://www.samsung.com/us/support/troubleshoot/TSG10010305/',
