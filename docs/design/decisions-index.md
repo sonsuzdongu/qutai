@@ -1117,6 +1117,7 @@ Moved to Details (ids retired, not reused): `PERF-1`, `PERF-2`, `PERF-9`
 | `ACC-58` | The server keeps the kind of device an account last connected from (iPhone, iPad, Mac, Android phone or tablet, as the app reports it; nothing else), only for users who accepted pro policy version 10. | Owner | 2026-11-28 |
 | `ACC-59` | Country and device kind are recorded at every sign-in too, not only at a renewal, under the same policy-version conditions; setup notes the accepted version when the legal step is passed. | Owner | 2026-11-30 |
 | `ACC-60` | The owner can delete an account from the admin panel: the same server function as the user's own deletion, at once and for good; the dialog shows what is thrown away; a merge still running or a merged tombstone is refused. | Owner | 2026-11-30 |
+| `ACC-61` | Deleting an account finishes a merge still running into it first; if that can't be done nothing is deleted and the deletion can be tried again (user's route and admin panel alike). | Owner | 2026-11-30 |
 
 Moved to Details (ids retired, not reused): `ACC-9`, `ACC-12`, `ACC-16`, `ACC-21`, `ACC-38`, `ACC-44`
 
