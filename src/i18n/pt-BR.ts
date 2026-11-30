@@ -2393,6 +2393,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'setup.qutaiAccount': 'Requer uma conta Qutai: você faz login na próxima tela.',
   'setup.qutaiCredits': 'Cada solicitação usa créditos; o custo aparece abaixo da resposta.',
   'setup.continueQutai': 'Continuar com o Qutai',
+  'setup.choose': 'Escolha',
   'setup.ownKey': 'Usar minha própria chave de provedor de IA',
   'setup.ownKeyBody': 'Anthropic, OpenAI, Google, OpenRouter ou seu próprio servidor. As solicitações vão {@deste celular} direto para esse provedor, e você paga diretamente a ele.',
   'setup.later': 'Decidir depois',

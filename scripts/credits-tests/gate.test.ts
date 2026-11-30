@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { lostQutaiAccount, providerToSave, qutaiAccess } from '../../src/credits/gate.ts';
-import { SETUP_START, setupPicksQutai, setupReducer, type SetupEvent, type SetupState } from '../../src/credits/setupFlow.ts';
+import { SETUP_START, setupNothingPicked, setupPicksQutai, setupReducer, type SetupEvent, type SetupState } from '../../src/credits/setupFlow.ts';
 
 test('access: off without credits, signed in and the disclosure needed, suspended apart', () => {
   assert.equal(qutaiAccess({ enabled: false, account: 'signedIn', consented: true }), 'off');
@@ -30,7 +30,9 @@ test('setup never saves Qutai without an account', () => {
   assert.equal(providerToSave('gemini', false, 'anthropic'), 'gemini');
 });
 
-const run = (events: SetupEvent[], from: SetupState = SETUP_START) => events.reduce(setupReducer, from);
+// Most tests start with Qutai Credits picked (its section open); setup itself starts with nothing picked (INTRO-41).
+const PICKED: SetupState = { screen: 'choose' };
+const run = (events: SetupEvent[], from: SetupState = PICKED) => events.reduce(setupReducer, from);
 
 test('setup: disclosure, sign-in, account; Qutai picked only there', () => {
   let s = run([{ type: 'chooseQutai', consented: false, signedIn: false }]);
@@ -84,7 +86,7 @@ test('setup: own key path and back; stray events change nothing', () => {
   const own = run([{ type: 'ownKey' }]);
   assert.deepEqual(own, { screen: 'ownKey' });
   assert.deepEqual(run([{ type: 'back' }], own), { screen: 'choose' });
-  assert.deepEqual(run([{ type: 'signedIn' }]), SETUP_START);
+  assert.deepEqual(run([{ type: 'signedIn' }]), PICKED);
   assert.deepEqual(run([{ type: 'chooseQutai', consented: true, signedIn: true }], own), own);
 });
 
@@ -98,4 +100,19 @@ test('setup accordion (INTRO-28): opening one section closes the other, a note c
   assert.deepEqual(run([{ type: 'back' }], own), { screen: 'choose' });
   assert.deepEqual(run([{ type: 'ownKey' }, { type: 'ownKey' }]), { screen: 'ownKey' });
   assert.equal(setupPicksQutai(own), false);
+});
+
+test('setup starts with nothing picked: both sections closed, and "Continue with Qutai" needs the section opened first (INTRO-41)', () => {
+  assert.deepEqual(SETUP_START, { screen: 'choose', none: true });
+  assert.equal(setupNothingPicked(SETUP_START), true);
+  // Nothing happens before a section is picked.
+  assert.deepEqual(setupReducer(SETUP_START, { type: 'chooseQutai', consented: true, signedIn: true }), SETUP_START);
+  const picked = setupReducer(SETUP_START, { type: 'pickQutai' });
+  assert.deepEqual(picked, { screen: 'choose' });
+  assert.equal(setupNothingPicked(picked), false);
+  assert.deepEqual(setupReducer(picked, { type: 'chooseQutai', consented: true, signedIn: true }), { screen: 'account' });
+  // The own key's section opens straight from the start too, and coming back from it leaves Qutai Credits open.
+  const own = setupReducer(SETUP_START, { type: 'ownKey' });
+  assert.deepEqual(own, { screen: 'ownKey' });
+  assert.equal(setupNothingPicked(setupReducer(own, { type: 'back' })), false);
 });

@@ -2393,6 +2393,7 @@ export const ja: Record<keyof typeof en, string> = {
   'setup.qutaiAccount': 'Qutai アカウントが必要です。次の画面でログインします。',
   'setup.qutaiCredits': '各リクエストでクレジットを使用し、コストは回答の下に表示されます。',
   'setup.continueQutai': 'Qutai で続行',
+  'setup.choose': '選択してください',
   'setup.ownKey': '自分の AI プロバイダのキーを使用',
   'setup.ownKeyBody': 'Anthropic、OpenAI、Google、OpenRouter、または自分のサーバー。リクエストは{@このスマートフォン}からそのプロバイダに直接送られ、料金はそのプロバイダに支払います。',
   'setup.later': '後で決める',

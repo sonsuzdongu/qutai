@@ -2386,6 +2386,7 @@ export const en = {
   'setup.qutaiAccount': 'Needs a Qutai account: you sign in on the next screen.',
   'setup.qutaiCredits': 'Each request uses credits; what it cost is shown under the answer.',
   'setup.continueQutai': 'Continue with Qutai',
+  'setup.choose': 'Choose',
   'setup.ownKey': 'Use my own AI provider key',
   'setup.ownKeyBody': 'Anthropic, OpenAI, Google, OpenRouter or your own server. Requests go straight from {@this phone} to that provider, paid by you there.',
   'setup.later': 'Decide later',

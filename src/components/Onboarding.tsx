@@ -25,7 +25,7 @@ import { isConfigured, requestTarget } from '../ai/providers';
 import { creditsEnabled } from '../config/features';
 import { creditsConsented } from '../credits';
 import { providerToSave } from '../credits/gate';
-import { SETUP_START, setupReducer, type SetupEvent } from '../credits/setupFlow';
+import { SETUP_START, setupNothingPicked, setupReducer, type SetupEvent } from '../credits/setupFlow';
 import { getLanguage, LANGUAGE_INFO, LANGUAGES, t, type Language } from '../i18n';
 import { chooseSetupLanguage, setupLanguageAvailable, setupLanguageStart } from '../i18n/appLanguage';
 import { noteAcceptedLegalVersion } from '../legal/accepted';
@@ -176,6 +176,8 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
     [switching, reduceMotion],
   );
   const proAi = creditsEnabled && step === 'ai';
+  // Nothing picked on the AI step yet: its button only says "Choose" (`INTRO-41`); "Decide later" still goes on.
+  const nothingPicked = proAi && setupNothingPicked(setup);
   const signedIn = () => accountSession()?.getState().status === 'signedIn';
 
   /** "Continue with Qutai": the disclosure (unless accepted before), then sign-in (unless signed in). */
@@ -201,6 +203,7 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
     // Accepted, by going on from the legal step with the box ticked: noted now, not only when setup's settings are
     // saved at its end, because signing in to a Qutai account comes before that and sends the accepted version (ACC-59).
     if (accepting && accepted) noteAcceptedLegalVersion(LEGAL_VERSION);
+    if (nothingPicked) return;
     if (proAi && (setup.screen === 'choose' || setup.screen === 'disclosure')) return startQutai();
     if (proAi && setup.screen === 'account') {
       // Qutai Credits is picked only here, signed in.
@@ -249,7 +252,9 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
   const primary =
     accepting
       ? t('onboarding.accept')
-      : proAi && (setup.screen === 'choose' || setup.screen === 'disclosure')
+      : nothingPicked
+        ? t('setup.choose')
+        : proAi && (setup.screen === 'choose' || setup.screen === 'disclosure')
           ? t('setup.continueQutai')
           : proAi && setup.screen === 'account'
             ? t('onboarding.continue')
@@ -258,7 +263,7 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
           : last
             ? t('onboarding.finish')
             : t('onboarding.continue');
-  const primaryDisabled = (accepting && !accepted) || (proAi && setup.screen === 'disclosure');
+  const primaryDisabled = nothingPicked || (accepting && !accepted) || (proAi && setup.screen === 'disclosure');
   // While signing in, the sign-in buttons are the way on (or back to the choice).
   const primaryHidden = proAi && setup.screen === 'signIn';
 

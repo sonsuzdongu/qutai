@@ -2390,6 +2390,7 @@ export const tr: Record<keyof typeof en, string> = {
   'setup.qutaiAccount': 'Bir Qutai hesabı gerekir: sonraki ekranda oturum açarsınız.',
   'setup.qutaiCredits': 'Her istek kredi harcar; ne kadar tuttuğu yanıtın altında gösterilir.',
   'setup.continueQutai': 'Qutai ile devam edin',
+  'setup.choose': 'Seçin',
   'setup.ownKey': 'Kendi yapay zekâ sağlayıcı anahtarımı kullanayım',
   'setup.ownKeyBody': 'Anthropic, OpenAI, Google, OpenRouter veya kendi sunucunuz. İstekler {@bu telefondan} doğrudan o sağlayıcıya gider; ücretini orada siz ödersiniz.',
   'setup.later': 'Sonra karar vereyim',

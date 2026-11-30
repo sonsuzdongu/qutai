@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useAccountState } from '../account';
 import { creditsText, refreshCredits, useCreditsState } from '../credits';
-import type { SetupEvent, SetupState } from '../credits/setupFlow';
+import { setupNothingPicked, type SetupEvent, type SetupState } from '../credits/setupFlow';
 import { t, type MessageKey } from '../i18n';
 import { Icon, type IconName } from '../ui/Icon';
 import { QutaiMark } from '../ui/QutaiMark';
@@ -29,7 +29,7 @@ const NOTICE: Record<NonNullable<Extract<SetupState, { screen: 'choose' }>['noti
 
 /**
  * Setup's AI step in pro mode (the state machine is src/credits/setupFlow.ts; Onboarding owns the state, the footer
- * button and the back arrow). The choice is an accordion (`INTRO-28`): Qutai Credits, open at first, and "Use my own
+ * button and the back arrow). The choice is an accordion (`INTRO-28`): Qutai Credits (closed until picked, `INTRO-41`) and "Use my own
  * AI provider key", whose section holds the same key fields as before; both headings show at first sight even on a
  * 360 x 640 dp phone with larger text. The choice can be left for later. Builds without pro mode never show this:
  * their AI step is the key fields alone, without accordion chrome.
@@ -45,7 +45,7 @@ export function QutaiSetup({
   state: SetupState;
   dispatch: (event: SetupEvent) => void;
   /** Opens one of the choice's two sections (`ownKey`, or `back` to Qutai Credits) in place, without a page change. */
-  toggle: (event: Extract<SetupEvent, { type: 'ownKey' | 'back' }>) => void;
+  toggle: (event: Extract<SetupEvent, { type: 'ownKey' | 'back' | 'pickQutai' }>) => void;
   /** "Decide later": on to the next step without choosing. */
   onSkip: () => void;
   /** The own key's provider and key fields, shown inside its open section. */
@@ -143,9 +143,11 @@ export function QutaiSetup({
   }
 
   // The choice (also while the disclosure is open): an accordion of the two ways, both headings always on screen. Qutai
-  // Credits is open at first; opening one closes the other. The own key's fields open inline (`ownKey` state).
+  // Credits and the own key are both closed at first (`INTRO-41`); opening one closes the other. The own key's fields open inline (`ownKey` state).
   const notice = state.screen === 'choose' ? state.notice : undefined;
   const ownKeyOpen = state.screen === 'ownKey';
+  // Nothing picked yet (the start, `INTRO-41`): both sections closed.
+  const qutaiOpen = !ownKeyOpen && !setupNothingPicked(state);
   return (
     <>
       <Text style={[styles.title, compact && styles.titleCompact]} accessibilityRole="header" maxFontSizeMultiplier={FIT}>
@@ -168,12 +170,12 @@ export function QutaiSetup({
       {state.screen === 'choose' && state.technical ? (
         <ErrorDetails details={state.technical} style={styles.noticeDetails} />
       ) : null}
-      <View style={[styles.section, !ownKeyOpen && styles.sectionOpen]}>
+      <View style={[styles.section, qutaiOpen && styles.sectionOpen]}>
         <Pressable
-          onPress={() => ownKeyOpen && toggle({ type: 'back' })}
-          style={({ pressed }) => [styles.heading, pressed && ownKeyOpen && styles.pressed]}
+          onPress={() => !qutaiOpen && toggle({ type: ownKeyOpen ? 'back' : 'pickQutai' })}
+          style={({ pressed }) => [styles.heading, pressed && !qutaiOpen && styles.pressed]}
           accessibilityRole="button"
-          accessibilityState={{ expanded: !ownKeyOpen }}
+          accessibilityState={{ expanded: qutaiOpen }}
         >
           <QutaiMark size={compact ? 28 : 32} />
           <View style={styles.flex}>
@@ -184,9 +186,9 @@ export function QutaiSetup({
               {t('setup.recommended')}
             </Text>
           </View>
-          <Icon name={ownKeyOpen ? 'chevronDown' : 'chevronUp'} size={18} color={palette.textSecondary} />
+          <Icon name={qutaiOpen ? 'chevronUp' : 'chevronDown'} size={18} color={palette.textSecondary} />
         </Pressable>
-        {!ownKeyOpen && (
+        {qutaiOpen && (
           <View style={styles.panel}>
             <Text style={[styles.body, compact && styles.bodyCompact]} maxFontSizeMultiplier={FIT_BODY}>
               {t('setup.qutaiBody')}

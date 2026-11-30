@@ -2391,6 +2391,7 @@ export const ko: Record<keyof typeof en, string> = {
   'setup.qutaiAccount': 'Qutai 계정이 필요합니다. 다음 화면에서 로그인합니다.',
   'setup.qutaiCredits': '요청마다 크레딧을 사용하며, 비용은 답변 아래에 표시됩니다.',
   'setup.continueQutai': 'Qutai로 계속',
+  'setup.choose': '선택하세요',
   'setup.ownKey': '개인 AI 제공업체 키 사용',
   'setup.ownKeyBody': 'Anthropic, OpenAI, Google, OpenRouter 또는 자체 서버. 요청은 {@이 휴대전화}에서 해당 제공업체로 바로 전송되며, 비용은 그곳에서 직접 지불합니다.',
   'setup.later': '나중에 결정',

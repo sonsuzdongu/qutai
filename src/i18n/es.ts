@@ -2387,6 +2387,7 @@ export const es: Record<keyof typeof en, string> = {
   'setup.qutaiAccount': 'Necesita una cuenta de Qutai: inicias sesión en la siguiente pantalla.',
   'setup.qutaiCredits': 'Cada solicitud usa créditos; lo que costó se muestra debajo de la respuesta.',
   'setup.continueQutai': 'Continuar con Qutai',
+  'setup.choose': 'Elige',
   'setup.ownKey': 'Usar mi propia clave de proveedor de IA',
   'setup.ownKeyBody': 'Anthropic, OpenAI, Google, OpenRouter o tu propio servidor. Las solicitudes van directamente de {@este teléfono} a ese proveedor, y las pagas allí.',
   'setup.later': 'Decidir más tarde',

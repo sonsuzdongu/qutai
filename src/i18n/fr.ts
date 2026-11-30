@@ -2392,6 +2392,7 @@ export const fr: Record<keyof typeof en, string> = {
   'setup.qutaiAccount': 'Nécessite un compte Qutai : vous vous connecterez sur l’écran suivant.',
   'setup.qutaiCredits': 'Chaque requête consomme des crédits ; son coût est indiqué sous la réponse.',
   'setup.continueQutai': 'Continuer avec Qutai',
+  'setup.choose': 'Choisissez',
   'setup.ownKey': 'Utiliser ma propre clé de fournisseur d’IA',
   'setup.ownKeyBody': 'Anthropic, OpenAI, Google, OpenRouter ou votre propre serveur. Les requêtes vont directement de {@ce téléphone} à ce fournisseur, et vous les payez chez lui.',
   'setup.later': 'Décider plus tard',

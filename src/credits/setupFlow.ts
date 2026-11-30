@@ -2,6 +2,8 @@
  * Setup's AI step in pro mode (Onboarding › QutaiSetup), as a small state machine so its rules are tested in Node
  * (scripts/credits-tests/setup-flow.test.ts):
  *
+ *   The choice starts with nothing picked and both sections closed; a tap on a heading opens that section.
+ *
  *   choose ──"Continue with Qutai"──▶ (disclosure, unless accepted before) ──▶ signIn (unless signed in) ──▶ account
  *     │                                   │ declined                            │ cancelled / failed
  *     │                                   ▼                                     ▼
@@ -14,7 +16,8 @@
 export type SetupNotice = 'declined' | 'signInCancelled' | 'signInFailed' | 'signedOut';
 
 export type SetupState =
-  | { screen: 'choose'; notice?: SetupNotice; detail?: string; technical?: string }
+  /** `none`: nothing picked yet, both sections closed (the start, `INTRO-41`); otherwise Qutai Credits is the open one. */
+  | { screen: 'choose'; none?: true; notice?: SetupNotice; detail?: string; technical?: string }
   | { screen: 'disclosure' }
   | { screen: 'signIn' }
   | { screen: 'account' }
@@ -27,15 +30,25 @@ export type SetupEvent =
   | { type: 'signInCancelled' }
   | { type: 'signInFailed'; message: string; details?: string }
   | { type: 'accountLost' }
+  /** The Qutai Credits heading was tapped: its section opens (nothing else happens yet). */
+  | { type: 'pickQutai' }
   | { type: 'ownKey' }
   | { type: 'back' };
 
-export const SETUP_START: SetupState = { screen: 'choose' };
+export const SETUP_START: SetupState = { screen: 'choose', none: true };
+
+/** Nothing is picked yet: both sections are closed and the step's button only says "Choose". */
+export function setupNothingPicked(state: SetupState): boolean {
+  return state.screen === 'choose' && !!state.none;
+}
 
 export function setupReducer(state: SetupState, event: SetupEvent): SetupState {
   switch (event.type) {
+    case 'pickQutai':
+      return state.screen === 'choose' ? { screen: 'choose' } : state;
     case 'chooseQutai':
-      if (state.screen !== 'choose') return state;
+      // Only with Qutai Credits picked (its section open).
+      if (state.screen !== 'choose' || state.none) return state;
       if (!event.consented) return { screen: 'disclosure' };
       return event.signedIn ? { screen: 'account' } : { screen: 'signIn' };
     case 'disclosureAnswered':

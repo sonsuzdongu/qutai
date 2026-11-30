@@ -2392,6 +2392,7 @@ export const ru: Record<keyof typeof en, string> = {
   'setup.qutaiAccount': 'Нужен аккаунт Qutai: вход — на следующем экране.',
   'setup.qutaiCredits': 'Каждый запрос расходует кредиты; его стоимость показывается под ответом.',
   'setup.continueQutai': 'Продолжить с Qutai',
+  'setup.choose': 'Выберите',
   'setup.ownKey': 'Свой ключ ИИ-провайдера',
   'setup.ownKeyBody': 'Anthropic, OpenAI, Google, OpenRouter или ваш собственный сервер. Запросы идут с {@этого телефона} напрямую к провайдеру, и вы оплачиваете их у него.',
   'setup.later': 'Решить позже',

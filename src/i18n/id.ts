@@ -2392,6 +2392,7 @@ export const id: Record<keyof typeof en, string> = {
   'setup.qutaiAccount': 'Memerlukan akun Qutai: Anda login di layar berikutnya.',
   'setup.qutaiCredits': 'Setiap permintaan menggunakan kredit; biayanya ditampilkan di bawah jawaban.',
   'setup.continueQutai': 'Lanjutkan dengan Qutai',
+  'setup.choose': 'Pilih',
   'setup.ownKey': 'Gunakan kunci penyedia AI saya sendiri',
   'setup.ownKeyBody': 'Anthropic, OpenAI, Google, OpenRouter, atau server Anda sendiri. Permintaan dikirim langsung dari {@ponsel ini} ke penyedia tersebut, dan Anda membayarnya di sana.',
   'setup.later': 'Putuskan nanti',

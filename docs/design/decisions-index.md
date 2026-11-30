@@ -1030,11 +1030,12 @@ Moved to Details (ids retired, not reused): `WORK-4`, `WORK-8`, `WORK-11`, `WORK
 | `INTRO-38` | "What Qutai may use" holds the permissions (only with an AI) and the blocking choice (everyone); the notification row says tasks keep working in the background; no background or protection step; language stays a separate step. | Owner | 2026-11-30 |
 | `INTRO-39` | Get-to-know-you only with an AI and nothing known (no saved memory); after an AI is set up later, one dialog "Help me get to know you", after the restore offer, never with memory off or incognito, never repeated. | Owner | 2026-11-30 |
 | `INTRO-40` | First-run setup has no legal screen: the welcome screen holds the privacy and terms links and the "I have read and accept" checkbox; a later legal update still asks on the legal screen alone. | Owner | 2026-11-30 |
+| `INTRO-41` | Pro builds: the AI step starts with neither Qutai Credits nor the own key open; the button reads "Choose" and is disabled until one is picked; "Decide later" still goes on. | Owner | 2026-11-30 |
 | `INTRO-32` | iOS: Settings › About (was Search, `UI-58`) has no "Make Qutai your default browser" row until Apple grants the web-browser entitlement; Android unchanged. | Owner | 2026-11-21 |
 | `INTRO-31` | The city question has "Use my location" wherever setup asks it; the permission only on that tap; district, city… | Owner | 2026-11-20 |
 | `INTRO-30` | Setup has no "Make Qutai your default browser" step; protection is the last step; the option is in Settings › About since `UI-58` (was Search). | Owner | 2026-11-20 |
 | `INTRO-29` | Setup never asks for an answer style (no line added since `INTRO-34`)… | Owner | 2026-11-20 |
-| `INTRO-28` | In pro builds the AI step is an accordion: both headings visible at first sight on 360 x 640 dp, at the largest text sizes too; Qutai… | Owner | 2026-11-20 |
+| `INTRO-28` | In pro builds the AI step is an accordion: both headings visible at first sight on 360 x 640 dp, at the largest text sizes too; Qutai… | Owner | changed 2026-11-30 |
 | `INTRO-27` | Setup never says the assistant reads every page: the first feature reads "Reads the page when you ask" and the tagline ends "when you… | Owner | 2026-11-20 |
 | `INTRO-26` | "Tell me about yourself" opens on three choices (speak, type, "Ask me questions"); the microphone only after choosing to speak;… | Owner | changed 2026-11-30 |
 | `INTRO-25` | Example people and sample sentences in setup use common names of the interface language (contacts row,… | Owner | 2026-11-19 |
