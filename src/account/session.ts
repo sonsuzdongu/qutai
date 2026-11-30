@@ -137,13 +137,13 @@ export class AccountSession {
 
   async signInWithApple(request: Omit<AppleSignInRequest, 'deviceId'>): Promise<SignInResponse> {
     const deviceId = await this.storage.deviceId();
-    const body: AppleSignInRequest = { ...request, deviceId, ...this.localeField() };
+    const body: AppleSignInRequest = { ...request, deviceId, ...this.localeField(), ...this.connectionFields() };
     return this.start(await this.api.request<SignInResponse>({ method: 'POST', path: '/auth/apple', body }));
   }
 
   async signInWithGoogle(request: Omit<GoogleSignInRequest, 'deviceId'>): Promise<SignInResponse> {
     const deviceId = await this.storage.deviceId();
-    const body: GoogleSignInRequest = { ...request, deviceId, ...this.localeField() };
+    const body: GoogleSignInRequest = { ...request, deviceId, ...this.localeField(), ...this.connectionFields() };
     return this.start(await this.api.request<SignInResponse>({ method: 'POST', path: '/auth/google', body }));
   }
 
@@ -154,7 +154,7 @@ export class AccountSession {
    */
   async signInAsTestUser(user: DevSignInUser, secret: string): Promise<SignInResponse> {
     const deviceId = await this.storage.deviceId();
-    const body: DevSignInRequest = { user, deviceId };
+    const body: DevSignInRequest = { user, deviceId, ...this.connectionFields() };
     return this.start(
       await this.api.request<SignInResponse>({
         method: 'POST',
@@ -181,8 +181,8 @@ export class AccountSession {
     const deviceId = await this.storage.deviceId();
     const body: EmailVerifyRequest =
       'code' in proof
-        ? { email, deviceId, code: proof.code, ...this.localeField() }
-        : { email, deviceId, linkToken: proof.linkToken, ...this.localeField() };
+        ? { email, deviceId, code: proof.code, ...this.localeField(), ...this.connectionFields() }
+        : { email, deviceId, linkToken: proof.linkToken, ...this.localeField(), ...this.connectionFields() };
     return this.start(await this.api.request<SignInResponse>({ method: 'POST', path: '/auth/email/verify', body }));
   }
 
@@ -201,7 +201,7 @@ export class AccountSession {
       await this.api.request<SignInResponse>({
         method: 'POST',
         path: '/auth/apple/web/finish',
-        body: { ...result, deviceId, ...this.localeField() },
+        body: { ...result, deviceId, ...this.localeField(), ...this.connectionFields() },
       }),
     );
   }
@@ -339,6 +339,24 @@ export class AccountSession {
   private setState(state: AccountState) {
     this.state = state;
     for (const listener of this.listeners) listener(state);
+  }
+
+  /**
+   * What goes with every request that starts or renews a session (the five sign-ins and the refresh), so the server
+   * can keep the country and the kind of device the account last connected from (`ACC-57`, `ACC-58`, `ACC-59`): the
+   * privacy policy version the user accepted (nothing while it is unknown) and the device kind (only once that
+   * version describes it; the caller decides). Adding a method and combining accounts start no session and send none.
+   */
+  private connectionFields(): { legalVersion?: number; deviceKind?: string } {
+    let legalVersion = 0;
+    let deviceKind: string | undefined;
+    try {
+      legalVersion = this.legalVersion();
+      deviceKind = this.deviceKind();
+    } catch {
+      // Never a reason for a sign-in to fail.
+    }
+    return { ...(legalVersion > 0 ? { legalVersion } : {}), ...(deviceKind ? { deviceKind } : {}) };
   }
 
   private localeField(): { locale?: string } {
@@ -486,11 +504,7 @@ export class AccountSession {
       pair = await this.api.request<TokenPair>({
         method: 'POST',
         path: '/auth/refresh',
-        body: {
-          refreshToken: session.refreshToken,
-          ...(this.legalVersion() > 0 ? { legalVersion: this.legalVersion() } : {}),
-          ...(this.deviceKind() ? { deviceKind: this.deviceKind() } : {}),
-        },
+        body: { refreshToken: session.refreshToken, ...this.connectionFields() },
       });
     } catch (e) {
       if (generation === this.generation && e instanceof AccountApiError) {

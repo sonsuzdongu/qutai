@@ -348,7 +348,7 @@ export const ptBR: LegalTranslation = {
             'aleatório do dispositivo, não os identificadores do seu celular); e seus créditos: o saldo, as compras ' +
             'e os créditos adicionados e, para cada solicitação ao assistente, o modelo, o número de tokens, quanto ' +
             'custou e quando. Ele não guarda suas mensagens, páginas nem respostas.' +
-            ' Ele também guarda o país de onde você se conectou pela última vez: um código de país de duas letras que a Cloudflare determina a partir do seu endereço IP quando o app renova seu login. O endereço IP em si não é guardado.' +
+            ' Ele também guarda o país de onde você se conectou pela última vez: um código de país de duas letras que a Cloudflare determina a partir do seu endereço IP quando você faz login e quando o app renova seu login. O endereço IP em si não é guardado.' +
             ' Ele também guarda o tipo de aparelho do qual você se conectou pela última vez, conforme informado pelo app: {{ios:iPhone, iPad ou Mac|android:celular ou tablet}}. O nome do modelo e a versão do sistema não são guardados.',
         },
         {

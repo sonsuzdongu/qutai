@@ -43,6 +43,9 @@ const OPEN_SOURCE_LEGAL_VERSION = 5;
  *    Mac, Android phone or tablet; no model name or system version). A new version, not an edit of 9, because 0.1.38
  *    with version 9 was already in the stores (28 Nov 2026; `ACC-58`). Must equal DEVICE_KIND_MIN_LEGAL_VERSION
  *    (src/device/deviceKind.ts and the server's).
+ *    Still 10 (30 Nov 2026, owner: "sürümsüz düzelt"): the country sentence now says "when you sign in and when the app
+ *    renews your sign-in" instead of the renewal alone, because the country is recorded at sign-in too (`ACC-59`). The
+ *    same data from the same source for the same use, so nobody is asked to accept again (`LEGAL-33`).
  */
 const PRO_LEGAL_VERSION = 10;
 export const LEGAL_VERSION = accountsEnabled ? PRO_LEGAL_VERSION : OPEN_SOURCE_LEGAL_VERSION;

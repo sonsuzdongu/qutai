@@ -14,11 +14,12 @@ for the map, then only the area files you need; never load all of them at once.
 
 ## Changelog
 
-Last updated: 2026-11-28
+Last updated: 2026-11-30
 
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-11-30:** The country and the kind of device an account connects from are recorded at sign-in too, not only when the app renews its sign-in, so a new account shows both at once; setup notes the accepted privacy policy as soon as the legal step is passed; the pro policy's country sentence says "when you sign in and when the app renews your sign-in" in ten languages, without a new legal version (`ACC-59`, `LEGAL-33`; owner's report that new users showed neither, and "sürümsüz düzelt"). Needs the server deployed and a new app version after 0.1.39.
 - **2026-11-28:** Qutai's server also keeps the kind of device each account last connected from (iPhone, iPad, Mac, Android phone or Android tablet, as the app reports it at each renewal of the sign-in; no model, no system version), shown beside the country in the admin panel's user list, and only for users who accepted pro privacy policy version 10, which says so in all ten languages (`ACC-58`, `LEGAL-32`; owner: "bu country gibi bir de cihaz tipi görmek istiyorum"). Needs a new app version after 0.1.38.
 - **2026-11-28:** Qutai's server now keeps the country each account last connected from (a two-letter code from Cloudflare at each renewal of the sign-in; no IP address, no history), shown in the admin panel's user list, and only for users who accepted the new pro privacy policy, version 9, which says so in all ten languages (`ACC-57`, `LEGAL-31`; owner: "ülke sütununu ekle ve gizlilik metinlerini güncelle"). New app version needed for the policy; the server can be deployed first.
 - **2026-11-28:** The free introduction's own key can be set, replaced and removed in the admin panel as well (Keys › Introduction key), encrypted and audited like the pool's keys; it stays a single key apart from the pool with no failover, and the `ANTHROPIC_INTRO_API_KEY` secret is used while none is set (`CRED-54`; owner: "onu da admin'den set edebilelim").

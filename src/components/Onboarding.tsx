@@ -32,6 +32,7 @@ import { ensureNotificationPermission } from '../device/notifications';
 import { openSettingsOrExplain } from '../device/settings';
 import { getLanguage, LANGUAGE_INFO, LANGUAGES, t, type Language } from '../i18n';
 import { chooseSetupLanguage, setupLanguageAvailable, setupLanguageStart } from '../i18n/appLanguage';
+import { noteAcceptedLegalVersion } from '../legal/accepted';
 import { LEGAL_VERSION, LegalKind } from '../legal/documents';
 import type { Settings } from '../storage/settings';
 import { Aurora } from '../ui/Aurora';
@@ -189,6 +190,9 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
   const finished = useRef(false);
   // Returns startQutai's promise, so the button stays busy while the credits disclosure is open (UI-28).
   const next = () => {
+    // Accepted, by going on from the legal step with the box ticked: noted now, not only when setup's settings are
+    // saved at its end, because signing in to a Qutai account comes before that and sends the accepted version (ACC-59).
+    if (step === 'legal' && accepted) noteAcceptedLegalVersion(LEGAL_VERSION);
     if (proAi && (setup.screen === 'choose' || setup.screen === 'disclosure')) return startQutai();
     if (proAi && setup.screen === 'account') {
       // Qutai Credits is picked only here, signed in.
@@ -347,7 +351,11 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
                       {step === 'legal' && (
                         // Next to the button it enables, so it never has to be found by scrolling.
                         <Pressable
-                          onPress={() => setAccepted(!accepted)}
+                          onPress={() => {
+                            // Unticked again (after coming back to this step): what was accepted before setup stands.
+                            if (accepted) noteAcceptedLegalVersion(settings.legalAcceptedVersion);
+                            setAccepted(!accepted);
+                          }}
                           style={[styles.checkRow, compact && styles.checkRowCompact]}
                           accessibilityRole="checkbox"
                           accessibilityState={{ checked: accepted }}

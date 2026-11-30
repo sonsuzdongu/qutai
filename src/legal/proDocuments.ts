@@ -6,7 +6,7 @@ import type { LegalDocument, LegalKind, LegalLanguage } from './documents';
  * (README.md › Accounts, › Qutai Credits; backend/README.md › Purchases); have them checked by a lawyer before the
  * store release (TODO.md › Legal).
  */
-export const PRO_LEGAL_UPDATED = '2026-11-28';
+export const PRO_LEGAL_UPDATED = '2026-11-30';
 
 export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocument>> = {
   en: {
@@ -74,7 +74,7 @@ export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocumen
             '(a random device id, not your phone’s identifiers); and your credits: the balance, purchases and credits ' +
             'added, and for each assistant request the model, the number of tokens, what it cost and when. It does ' +
             'not keep your messages, pages or answers.' +
-            ' It also keeps the country you last connected from: a two-letter country code that Cloudflare works out from your IP address when the app renews your sign-in. The IP address itself is not kept.' +
+            ' It also keeps the country you last connected from: a two-letter country code that Cloudflare works out from your IP address when you sign in and when the app renews your sign-in. The IP address itself is not kept.' +
             ' It also keeps the kind of device you last connected from, as the app reports it: {{ios:iPhone, iPad or Mac|android:phone or tablet|web:iPhone, iPad, Mac, Android phone or Android tablet}}. No model name or system version is kept.',
         },
         {
@@ -428,7 +428,7 @@ export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocumen
             'cihazlar (telefonunuzun kimlikleri değil, rastgele bir cihaz numarası); ve kredileriniz: bakiye, satın ' +
             'almalar ve eklenen krediler, her asistan isteği için model, token sayısı, maliyet ve zaman. ' +
             'Mesajlarınızı, sayfaları veya yanıtları saklamaz.' +
-            ' Ayrıca en son bağlandığınız ülkeyi de saklar: uygulama oturumunuzu yenilerken Cloudflare’ın IP adresinizden çıkardığı iki harfli ülke kodu. IP adresinin kendisi saklanmaz.' +
+            ' Ayrıca en son bağlandığınız ülkeyi de saklar: oturum açtığınızda ve uygulama oturumunuzu yenilediğinde Cloudflare’ın IP adresinizden çıkardığı iki harfli ülke kodu. IP adresinin kendisi saklanmaz.' +
             ' Ayrıca en son ne tür bir cihazdan bağlandığınızı da saklar; bunu uygulama bildirir: {{ios:iPhone, iPad ya da Mac|android:telefon ya da tablet|web:iPhone, iPad, Mac, Android telefon ya da Android tablet}}. Model adı ya da sistem sürümü saklanmaz.',
         },
         {

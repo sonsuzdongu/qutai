@@ -337,7 +337,7 @@ export const de: LegalTranslation = {
             '(eine zufällige Geräte-ID, nicht die Kennungen Ihres Telefons); und Ihre Credits: das Guthaben, Käufe ' +
             'und gutgeschriebene Credits sowie für jede Anfrage an den Assistenten das Modell, die Anzahl der ' +
             'Tokens, die Kosten und den Zeitpunkt. Ihre Nachrichten, Seiten oder Antworten speichert er nicht.' +
-            ' Er speichert außerdem das Land, aus dem Sie sich zuletzt verbunden haben: einen zweistelligen Ländercode, den Cloudflare aus Ihrer IP-Adresse ermittelt, wenn die App Ihre Anmeldung erneuert. Die IP-Adresse selbst wird nicht gespeichert.' +
+            ' Er speichert außerdem das Land, aus dem Sie sich zuletzt verbunden haben: einen zweistelligen Ländercode, den Cloudflare aus Ihrer IP-Adresse ermittelt, wenn Sie sich anmelden und wenn die App Ihre Anmeldung erneuert. Die IP-Adresse selbst wird nicht gespeichert.' +
             ' Er speichert außerdem die Art des Geräts, von dem Sie sich zuletzt verbunden haben, so wie die App sie meldet: {{ios:iPhone, iPad oder Mac|android:Telefon oder Tablet}}. Modellname und Systemversion werden nicht gespeichert.',
         },
         {

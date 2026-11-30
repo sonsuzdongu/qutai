@@ -356,7 +356,7 @@ export const es: LegalTranslation = {
             'su teléfono); y sus créditos: el saldo, las compras y los créditos agregados y, para cada solicitud al ' +
             'asistente, el modelo, el número de tokens, lo que costó y cuándo. No guarda sus mensajes, páginas ni ' +
             'respuestas.' +
-            ' También guarda el país desde el que se conectó por última vez: un código de país de dos letras que Cloudflare deduce de su dirección IP cuando la aplicación renueva su inicio de sesión. La dirección IP en sí no se guarda.' +
+            ' También guarda el país desde el que se conectó por última vez: un código de país de dos letras que Cloudflare deduce de su dirección IP cuando inicia sesión y cuando la aplicación renueva su inicio de sesión. La dirección IP en sí no se guarda.' +
             ' También guarda el tipo de dispositivo desde el que se conectó por última vez, tal como lo indica la aplicación: {{ios:iPhone, iPad o Mac|android:teléfono o tableta}}. No se guarda el nombre del modelo ni la versión del sistema.',
         },
         {

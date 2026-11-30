@@ -4,6 +4,7 @@
  * browser's entry points never take a sign-in link as a page. Run: npm run test:account (no server needed).
  */
 import assert from 'node:assert/strict';
+import { deviceKindToSend } from '../../src/device/deviceKind.ts';
 import { describe, it } from 'node:test';
 import { AccountApiError, createApi, parseRetryAfter, type Fetch } from '../../src/account/api.ts';
 import {
@@ -136,6 +137,34 @@ describe('email sign-in: client calls', () => {
     await flow.start('a@example.com');
     await flow.verifyLink(TOKEN);
     assert.deepEqual(server.calls[1].body, { email: 'a@example.com', deviceId: 'device_12345678', linkToken: TOKEN });
+  });
+
+  it('sends the accepted policy version and the device kind with every sign-in, as with a renewal (ACC-59)', async () => {
+    const answer = () => SIGNED_IN();
+    const routes = { 'POST /auth/google': answer, 'POST /auth/apple': answer, 'POST /auth/email/verify': answer, 'POST /auth/dev': answer, 'POST /auth/apple/web/finish': answer };
+    const signInEveryWay = async (accepted: number) => {
+      const server = fakeServer(routes);
+      const session = new AccountSession(createApi('https://api.test', server.fetchImpl), sessionStorage(), Date.now, undefined, undefined, undefined, () => accepted, () =>
+        deviceKindToSend('android_phone', accepted),
+      );
+      await session.signInWithGoogle({ idToken: 't', nonce: 'n' });
+      await session.signInWithApple({ identityToken: 't', nonce: 'n' });
+      await session.verifyEmailSignIn('a@example.com', { code: '123456' });
+      await session.verifyEmailSignIn('a@example.com', { linkToken: 'qel_token' });
+      await session.signInAsTestUser('test-1', 'secret');
+      await session.signInWithAppleWeb({ flow: 'f', handoff: 'h', verifier: 'v' });
+      return server.calls.map((c) => [c.path, c.body.legalVersion, c.body.deviceKind]);
+    };
+    const paths = ['POST /auth/google', 'POST /auth/apple', 'POST /auth/email/verify', 'POST /auth/email/verify', 'POST /auth/dev', 'POST /auth/apple/web/finish'];
+    assert.deepEqual(await signInEveryWay(10), paths.map((p) => [p, 10, 'android_phone']));
+    // Policy version 9 describes the country only: the version goes, the device kind does not.
+    assert.deepEqual(await signInEveryWay(9), paths.map((p) => [p, 9, undefined]));
+    // Not accepted yet (or not known): neither field is in the body at all.
+    const server = fakeServer(routes);
+    const session = new AccountSession(createApi('https://api.test', server.fetchImpl), sessionStorage());
+    await session.signInWithGoogle({ idToken: 't', nonce: 'n' });
+    assert.equal('legalVersion' in server.calls[0].body, false);
+    assert.equal('deviceKind' in server.calls[0].body, false);
   });
 
   it('sends locale on Apple and Google sign-ins too, and leaves out a malformed one', async () => {

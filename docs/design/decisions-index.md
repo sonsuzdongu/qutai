@@ -1107,6 +1107,7 @@ Moved to Details (ids retired, not reused): `PERF-1`, `PERF-2`, `PERF-9`
 | `ACC-56` | Combine with another account adds a sign-in that has no Qutai account yet to this one (server, one step); another account's still needs the combine confirmation. | Owner | 2026-11-24 |
 | `ACC-57` | The server keeps the country an account last connected from (Cloudflare's two-letter code at each sign-in renewal; no IP address, no history), only for users who accepted pro policy version 9. | Owner | 2026-11-28 |
 | `ACC-58` | The server keeps the kind of device an account last connected from (iPhone, iPad, Mac, Android phone or tablet, as the app reports it; nothing else), only for users who accepted pro policy version 10. | Owner | 2026-11-28 |
+| `ACC-59` | Country and device kind are recorded at every sign-in too, not only at a renewal, under the same policy-version conditions; setup notes the accepted version when the legal step is passed. | Owner | 2026-11-30 |
 
 Moved to Details (ids retired, not reused): `ACC-9`, `ACC-12`, `ACC-16`, `ACC-21`, `ACC-38`, `ACC-44`
 
@@ -1374,6 +1375,7 @@ Moved to Details (ids retired, not reused): `BUILD-1`, `BUILD-3`, `BUILD-6`, `BU
 | `LEGAL-30` | No person is named in the legal texts: "Qutai is developed as open source"; the Qutai team is responsible for the data; legal version not raised. | Owner | 2026-11-23 |
 | `LEGAL-31` | The pro privacy policy (ten languages) says the server keeps the last connection's country and what the IP address is used for; pro legal version 8 → 9. | Owner | 2026-11-28 |
 | `LEGAL-32` | The pro privacy policy (ten languages) says the server keeps the kind of device last connected from, no model or system version; pro legal version 9 → 10. | Owner | 2026-11-28 |
+| `LEGAL-33` | The pro policy's country sentence says "when you sign in and when the app renews your sign-in" (ten languages); pro legal version stays 10, nobody is asked again. | Owner | 2026-11-30 |
 | `LEGAL-18` | Qutai's code is Apache-2.0. The licence does not cover the Qutai name, logo or icons, and trademark… | Default |  |
 
 Moved to Details (ids retired, not reused): `LEGAL-16`, `LEGAL-17`
