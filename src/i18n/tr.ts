@@ -1848,7 +1848,6 @@ export const tr: Record<keyof typeof en, string> = {
   'licences.proprietary':
     'Bu, Android uygulamasında bulunan, Google’a ait kapalı kaynak bir yazılımdır. Google’ın koşulları altında kullanılır; koşullar yukarıdaki adrestedir.',
   'licences.noText': 'Bu bileşenle birlikte lisans metni gelmiyor; yukarıdaki adrese bakın.',
-  'onboarding.start': 'Başlayalım',
   'onboarding.languageTitle': 'Dilinizi seçin',
   'onboarding.languageLead': 'Qutai’ın ekranları bu dilde olacak. Daha sonra Ayarlar › Dil bölümünden değiştirebilirsiniz.',
   'onboarding.accept': 'Kabul et ve devam et',

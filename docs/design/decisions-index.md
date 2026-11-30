@@ -1004,7 +1004,7 @@ Moved to Details (ids retired, not reused): `WORK-4`, `WORK-8`, `WORK-11`, `WORK
 | Id | Decision | Status | Date |
 |---|---|---|---|
 | `INTRO-1` | Setup order is language, welcome, legal, AI, permissions, get-to-know-you (only with memory on),… | Default | changed 2026-11-30 |
-| `INTRO-2` | The privacy policy and terms must be accepted to continue; a new legal version asks everyone again. | Default |  |
+| `INTRO-2` | The privacy policy and terms must be accepted to continue; a new legal version asks everyone again. | Default | changed 2026-11-30 |
 | `INTRO-3` | The permissions step asks the system only when the user turns a switch on; every row is optional; there is… | Default | changed 2026-11-30 |
 | `INTRO-4` | The microphone row asks exactly what voice input asks on first use (microphone, and on iOS speech… | Default |  |
 | `INTRO-5` | The chosen calendar is stored only on the phone (not in backups); a calendar that is gone falls back to… | Default |  |
@@ -1029,6 +1029,7 @@ Moved to Details (ids retired, not reused): `WORK-4`, `WORK-8`, `WORK-11`, `WORK
 | `INTRO-37` | One blocking switch in setup, "Block ads and trackers" (ads, cookie banners, video ads, Android third-party cookies), on by default, on "What Qutai may use"; HTTPS-only not in it; no search engine choice (Google). | Owner | 2026-11-30 |
 | `INTRO-38` | "What Qutai may use" holds the permissions (only with an AI) and the blocking choice (everyone); the notification row says tasks keep working in the background; no background or protection step; language stays a separate step. | Owner | 2026-11-30 |
 | `INTRO-39` | Get-to-know-you only with an AI and nothing known (no saved memory); after an AI is set up later, one dialog "Help me get to know you", after the restore offer, never with memory off or incognito, never repeated. | Owner | 2026-11-30 |
+| `INTRO-40` | First-run setup has no legal screen: the welcome screen holds the privacy and terms links and the "I have read and accept" checkbox; a later legal update still asks on the legal screen alone. | Owner | 2026-11-30 |
 | `INTRO-32` | iOS: Settings › About (was Search, `UI-58`) has no "Make Qutai your default browser" row until Apple grants the web-browser entitlement; Android unchanged. | Owner | 2026-11-21 |
 | `INTRO-31` | The city question has "Use my location" wherever setup asks it; the permission only on that tap; district, city… | Owner | 2026-11-20 |
 | `INTRO-30` | Setup has no "Make Qutai your default browser" step; protection is the last step; the option is in Settings › About since `UI-58` (was Search). | Owner | 2026-11-20 |

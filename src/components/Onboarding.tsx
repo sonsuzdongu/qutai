@@ -152,6 +152,9 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
   const [reading, setReading] = useState<LegalKind | null>(null);
   const step = steps[index];
   const last = index === steps.length - 1;
+  // The privacy policy and terms are accepted on the welcome screen (`INTRO-40`); a later legal update asks on the
+  // legal screen alone.
+  const accepting = step === 'welcome' || step === 'legal';
   // Small phones (about 360 x 640) and landscape get tighter type and spacing on the text-heavy first screens.
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
@@ -197,7 +200,7 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
   const next = () => {
     // Accepted, by going on from the legal step with the box ticked: noted now, not only when setup's settings are
     // saved at its end, because signing in to a Qutai account comes before that and sends the accepted version (ACC-59).
-    if (step === 'legal' && accepted) noteAcceptedLegalVersion(LEGAL_VERSION);
+    if (accepting && accepted) noteAcceptedLegalVersion(LEGAL_VERSION);
     if (proAi && (setup.screen === 'choose' || setup.screen === 'disclosure')) return startQutai();
     if (proAi && setup.screen === 'account') {
       // Qutai Credits is picked only here, signed in.
@@ -244,11 +247,9 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
   };
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const primary =
-    step === 'welcome'
-      ? t('onboarding.start')
-      : step === 'legal'
-        ? t('onboarding.accept')
-        : proAi && (setup.screen === 'choose' || setup.screen === 'disclosure')
+    accepting
+      ? t('onboarding.accept')
+      : proAi && (setup.screen === 'choose' || setup.screen === 'disclosure')
           ? t('setup.continueQutai')
           : proAi && setup.screen === 'account'
             ? t('onboarding.continue')
@@ -257,7 +258,7 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
           : last
             ? t('onboarding.finish')
             : t('onboarding.continue');
-  const primaryDisabled = (step === 'legal' && !accepted) || (proAi && setup.screen === 'disclosure');
+  const primaryDisabled = (accepting && !accepted) || (proAi && setup.screen === 'disclosure');
   // While signing in, the sign-in buttons are the way on (or back to the choice).
   const primaryHidden = proAi && setup.screen === 'signIn';
 
@@ -278,6 +279,31 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
         }))
       }
     />
+  );
+
+  const legalLinks = (
+    <View style={styles.linkRow}>
+      <Pressable
+        onPress={() => setReading('privacy')}
+        style={styles.linkUnderline}
+        accessibilityRole="link"
+        hitSlop={6}
+      >
+        <Text style={styles.legalLink} maxFontSizeMultiplier={FIT_FONT_SCALE}>
+          {t('settings.privacyPolicy')}
+        </Text>
+      </Pressable>
+      <Pressable
+        onPress={() => setReading('terms')}
+        style={styles.linkUnderline}
+        accessibilityRole="link"
+        hitSlop={6}
+      >
+        <Text style={styles.legalLink} maxFontSizeMultiplier={FIT_FONT_SCALE}>
+          {t('settings.terms')}
+        </Text>
+      </Pressable>
+    </View>
   );
 
   return (
@@ -350,7 +376,7 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
                 footer={
                   primaryHidden ? null : (
                     <View style={[styles.bottom, compact && styles.bottomCompact]}>
-                      {step === 'legal' && (
+                      {accepting && (
                         // Next to the button it enables, so it never has to be found by scrolling.
                         <Pressable
                           onPress={() => {
@@ -449,6 +475,8 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
                         title={t('onboarding.f3Title')}
                         body={t(creditsEnabled ? 'onboarding.f3BodyPro' : 'onboarding.f3Body')}
                       />
+                      {/* The documents to read before ticking the box under them (`INTRO-40`). */}
+                      {legalLinks}
                     </>
                   )}
 
@@ -471,28 +499,7 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
                         <Bullet compact={compact} text={t(creditsEnabled ? 'onboarding.legal3Pro' : 'onboarding.legal3')} />
                         <Bullet compact={compact} text={t('onboarding.legal4')} />
                       </View>
-                      <View style={styles.linkRow}>
-                        <Pressable
-                          onPress={() => setReading('privacy')}
-                          style={styles.linkUnderline}
-                          accessibilityRole="link"
-                          hitSlop={6}
-                        >
-                          <Text style={styles.legalLink} maxFontSizeMultiplier={FIT_FONT_SCALE}>
-                            {t('settings.privacyPolicy')}
-                          </Text>
-                        </Pressable>
-                        <Pressable
-                          onPress={() => setReading('terms')}
-                          style={styles.linkUnderline}
-                          accessibilityRole="link"
-                          hitSlop={6}
-                        >
-                          <Text style={styles.legalLink} maxFontSizeMultiplier={FIT_FONT_SCALE}>
-                            {t('settings.terms')}
-                          </Text>
-                        </Pressable>
-                      </View>
+                      {legalLinks}
                     </>
                   )}
 

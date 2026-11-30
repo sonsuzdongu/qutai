@@ -7,7 +7,8 @@ import type { Settings } from '../storage/settings';
 
 export type Step = 'language' | 'welcome' | 'legal' | 'ai' | 'permissions' | 'profile';
 
-export const ALL_STEPS: Step[] = ['language', 'welcome', 'legal', 'ai', 'permissions', 'profile'];
+/** First-run setup's steps. 'legal' is not one of them: the welcome screen holds the acceptance (`INTRO-40`). */
+export const ALL_STEPS: Step[] = ['language', 'welcome', 'ai', 'permissions', 'profile'];
 
 export type SetupFacts = {
   /** Only the privacy policy and terms changed: that step alone. */
@@ -33,6 +34,7 @@ export type SetupFacts = {
  * changes when the answer does (the step dots and Back stay right).
  */
 export function setupSteps(facts: SetupFacts): Step[] {
+  // A later change of the privacy policy or terms: the legal screen alone, with its summary.
   if (facts.legalOnly) return ['legal'];
   return ALL_STEPS.filter((step) => {
     if (step === 'language') return facts.languageChoice;
