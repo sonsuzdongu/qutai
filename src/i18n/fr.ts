@@ -262,6 +262,7 @@ export const fr: Record<keyof typeof en, string> = {
   'action.closeTab': 'Fermeture de l’onglet « {title} »',
   'action.closeTabPlain': 'Fermeture d’un onglet',
   'action.remember': 'Mémorisation : {text}',
+  'action.gettingToKnow': 'Je fais votre connaissance',
   'action.forget': 'Oubli d’un souvenir',
   'action.webSearch': 'Recherche : {query}',
   'action.readTab': 'Lecture de l’onglet « {title} »',
@@ -722,6 +723,7 @@ export const fr: Record<keyof typeof en, string> = {
   'voiceIntro.choice.typeHint': 'Écrivez quelques phrases avec vos mots.',
   'voiceIntro.choice.ask': 'Pose-moi des questions',
   'voiceIntro.choice.askHint': 'Quatre questions courtes, une à la fois. Répondez en écrivant ou en parlant, ou passez celles que vous voulez.',
+  'voiceIntro.choice.askHintSetup': 'Deux questions courtes : votre prénom et votre ville. Répondez en écrivant ou en parlant, ou passez celle que vous voulez.',
   'voiceIntro.choosePrivacy': 'Ce que vous dites ou écrivez part chez votre fournisseur d’IA pour être transformé en notes. Rien n’est enregistré avant que vous l’ayez vérifié, et les notes restent sur {@ce téléphone}.',
   'voiceIntro.choosePrivacyCredits': 'Ce que vous dites ou écrivez part chez le service d’IA de Qutai pour être transformé en notes ; cela utilise vos crédits. Rien n’est enregistré avant que vous l’ayez vérifié, et les notes restent sur {@ce téléphone}.',
   'voiceIntro.noAiAsk': 'Aucune IA n’est encore configurée, je ne peux donc pas comprendre une présentation libre. Je peux plutôt vous poser quelques questions : vos réponses sont gardées telles que vous les donnez, et vous les vérifiez avant l’enregistrement. Vous pourrez choisir une IA plus tard dans Paramètres › Assistant.',
@@ -1879,12 +1881,10 @@ export const fr: Record<keyof typeof en, string> = {
   'onboarding.aiLead':
     'Qutai fonctionne avec votre propre clé Anthropic, OpenAI, Google ou OpenRouter, ou avec votre propre serveur compatible OpenAI. Ajoutez-la maintenant, ou plus tard dans les Paramètres.',
   'onboarding.protectionTitle': 'Naviguez sans encombrement',
-  'onboarding.protectionLead': 'Choisissez comment Qutai vous protège. Vous pouvez modifier ces choix à tout moment dans les Paramètres.',
-  'onboarding.blockAdsHint':
-    'Les requêtes vers les domaines de publicités et de traceurs sont bloquées. Si cette option est activée, Qutai télécharge des listes de filtres (EasyList, EasyPrivacy) depuis leurs éditeurs.',
-  'onboarding.trackersHint': 'Empêche d’autres sites de vous suivre sur le web avec des cookies.',
-  'onboarding.cookieBannersHint': 'Masque les fenêtres de consentement aux cookies sur la plupart des sites.',
-  'onboarding.httpsOnlyHint': 'Ouvre les sites via une connexion sécurisée et demande avant de passer en non sécurisé.',
+  'onboarding.protectionLead': 'Choisissez comment Qutai vous protège.',
+  'onboarding.protectAllHint':
+    'Bloque les publicités, les traceurs et les publicités vidéo, et masque les bannières de cookies. Si cette option est activée, Qutai télécharge des listes de filtres (EasyList, EasyPrivacy) depuis leurs éditeurs.',
+  'onboarding.protectionDetails': 'Chacune de ces protections a son propre réglage dans Paramètres › Confidentialité et sécurité.',
   'onboarding.backgroundTitle': 'Quand vous quittez Qutai',
   'onboarding.backgroundLead': 'Une tâche confiée à l’assistant peut s’arrêter quand vous quittez l’application, ou se poursuivre pendant que vous faites autre chose.',
   'onboarding.backgroundHint': 'La tâche se poursuit quand vous quittez Qutai ou verrouillez l’écran, avec une notification indiquant ce qu’elle fait et un bouton Arrêter. Les étapes qui nécessitent votre intervention (confirmations, questions) la mettent en pause et vous préviennent. Consomme un peu de batterie ; jamais pour les conversations privées. L’activation demande l’autorisation d’envoyer des notifications.',

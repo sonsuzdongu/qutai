@@ -262,6 +262,7 @@ export const id: Record<keyof typeof en, string> = {
   'action.closeTab': 'Menutup tab “{title}”',
   'action.closeTabPlain': 'Menutup sebuah tab',
   'action.remember': 'Mengingat: {text}',
+  'action.gettingToKnow': 'Mengenal Anda',
   'action.forget': 'Melupakan memori',
   'action.webSearch': 'Ditelusuri: {query}',
   'action.readTab': 'Membaca tab “{title}”',
@@ -722,6 +723,7 @@ export const id: Record<keyof typeof en, string> = {
   'voiceIntro.choice.typeHint': 'Tulis beberapa kalimat dengan kata-kata Anda sendiri.',
   'voiceIntro.choice.ask': 'Ajukan pertanyaan kepada saya',
   'voiceIntro.choice.askHint': 'Empat pertanyaan singkat, satu per satu. Jawab dengan mengetik atau berbicara, atau lewati yang mana saja.',
+  'voiceIntro.choice.askHintSetup': 'Dua pertanyaan singkat: nama dan kota Anda. Jawab dengan mengetik atau berbicara, atau lewati yang mana saja.',
   'voiceIntro.choosePrivacy': 'Yang Anda ucapkan atau ketik dikirim ke penyedia AI Anda untuk diubah menjadi catatan. Tidak ada yang disimpan sebelum Anda memeriksanya, dan catatan tetap di {@ponsel ini}.',
   'voiceIntro.choosePrivacyCredits': 'Yang Anda ucapkan atau ketik dikirim ke layanan AI Qutai untuk diubah menjadi catatan; ini memakai kredit Anda. Tidak ada yang disimpan sebelum Anda memeriksanya, dan catatan tetap di {@ponsel ini}.',
   'voiceIntro.noAiAsk': 'Belum ada AI yang disiapkan, jadi saya tidak dapat memahami perkenalan bebas. Sebagai gantinya saya bisa mengajukan beberapa pertanyaan: jawaban Anda disimpan seperti yang Anda berikan, dan Anda memeriksanya sebelum disimpan. Anda dapat memilih AI nanti di Setelan › Asisten.',
@@ -1879,12 +1881,10 @@ export const id: Record<keyof typeof en, string> = {
   'onboarding.aiLead':
     'Qutai bekerja dengan kunci Anda sendiri dari Anthropic, OpenAI, Google, atau OpenRouter, atau dengan server Anda sendiri yang kompatibel dengan OpenAI. Tambahkan sekarang, atau nanti di Setelan.',
   'onboarding.protectionTitle': 'Menjelajah tanpa gangguan',
-  'onboarding.protectionLead': 'Pilih cara Qutai melindungi Anda. Anda dapat mengubahnya kapan saja di Setelan.',
-  'onboarding.blockAdsHint':
-    'Permintaan ke domain iklan dan pelacak diblokir. Jika aktif, Qutai mendownload daftar filter (EasyList, EasyPrivacy) dari penerbitnya.',
-  'onboarding.trackersHint': 'Mencegah situs lain mengikuti Anda di seluruh web dengan cookie.',
-  'onboarding.cookieBannersHint': 'Menyembunyikan pop-up persetujuan cookie di sebagian besar situs.',
-  'onboarding.httpsOnlyHint': 'Membuka situs melalui koneksi aman dan bertanya sebelum beralih ke koneksi tidak aman.',
+  'onboarding.protectionLead': 'Pilih cara Qutai melindungi Anda.',
+  'onboarding.protectAllHint':
+    'Memblokir iklan, pelacak, dan iklan video, serta menyembunyikan banner cookie. Jika aktif, Qutai mendownload daftar filter (EasyList, EasyPrivacy) dari penerbitnya.',
+  'onboarding.protectionDetails': 'Masing-masing punya tombolnya sendiri di Setelan › Privasi dan keamanan.',
   'onboarding.backgroundTitle': 'Saat Anda meninggalkan Qutai',
   'onboarding.backgroundLead': 'Tugas yang Anda berikan kepada asisten dapat berhenti saat Anda meninggalkan aplikasi, atau terus bekerja selagi Anda melakukan hal lain.',
   'onboarding.backgroundHint': 'Tugas tetap berjalan saat Anda meninggalkan Qutai atau mengunci layar, dengan notifikasi yang menampilkan apa yang sedang dilakukan dan tombol Hentikan. Langkah yang memerlukan Anda (konfirmasi, pertanyaan) menjeda tugas dan memberi tahu Anda. Menambah pemakaian baterai; tidak pernah untuk percakapan Samaran. Mengaktifkannya akan meminta izin notifikasi.',

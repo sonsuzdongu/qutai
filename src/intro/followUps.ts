@@ -84,13 +84,20 @@ export const FOLLOW_UPS: FollowUp[] = [
 ];
 
 /**
+ * What first-run setup asks (`INTRO-36`): the name and the city only. Food, and shopping and delivery, are not asked
+ * there: the assistant asks about them the first time they matter (agent/preferenceAsk.ts, `MEM-27`), and "Introduce
+ * yourself" on the Memory screen still asks everything.
+ */
+export const SETUP_QUESTIONS: FollowUpId[] = ['name', 'city'];
+
+/**
  * "Ask me questions" (the third way to start the introduction): all four, one at a time, in the order a conversation
  * would take (name and city first), each answered by a chip, by typing or by voice, or skipped.
  */
 const ASK_ME_ORDER: FollowUpId[] = ['name', 'city', 'food', 'shopping'];
 
-export function askMeQuestions(): FollowUp[] {
-  return ASK_ME_ORDER.map((id) => {
+export function askMeQuestions(brief = false): FollowUp[] {
+  return ASK_ME_ORDER.filter((id) => !brief || SETUP_QUESTIONS.includes(id)).map((id) => {
     const question = FOLLOW_UPS.find((f) => f.id === id)!;
     // The follow-up wording ("You didn't mention food…") assumes an introduction came first; asked cold, the typed
     // questions' own wording reads right.
@@ -98,10 +105,15 @@ export function askMeQuestions(): FollowUp[] {
   });
 }
 
-/** The questions to ask, best first: none whose topics are covered, said not to apply, or declined. */
-export function chooseFollowUps(found: Extraction, max = MAX_FOLLOW_UPS): FollowUp[] {
+/**
+ * The questions to ask, best first: none whose topics are covered, said not to apply, or declined. `brief` (first-run
+ * setup): only the setup questions.
+ */
+export function chooseFollowUps(found: Extraction, brief = false, max = MAX_FOLLOW_UPS): FollowUp[] {
   const covered = new Set<IntroTopic>([...found.items.map((i) => i.topic), ...found.none, ...found.declined]);
-  return FOLLOW_UPS.filter((f) => !f.topics.some((topic) => covered.has(topic))).slice(0, max);
+  return FOLLOW_UPS.filter((f) => !brief || SETUP_QUESTIONS.includes(f.id))
+    .filter((f) => !f.topics.some((topic) => covered.has(topic)))
+    .slice(0, max);
 }
 
 /** An answer to one follow-up: chips picked, words typed or said, or skipped. */

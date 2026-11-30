@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { t } from '../../src/i18n';
 import { EMPTY_EXTRACTION, type Extraction, type IntroItem } from '../../src/intro/extract';
-import { chipAnswers, chooseFollowUps, FOLLOW_UPS, textAnswers, verbatimItems } from '../../src/intro/followUps';
+import { askMeQuestions, chipAnswers, chooseFollowUps, FOLLOW_UPS, SETUP_QUESTIONS, textAnswers, verbatimItems } from '../../src/intro/followUps';
 import { reviewRows, withStyleLine } from '../../src/intro/items';
 
 const it = (topic: IntroItem['topic'], value: string, choice?: string): IntroItem => ({
@@ -27,6 +27,16 @@ test('never more than three, and none for a topic already covered; the answer st
     ids(ext([it('name', 'D'), it('health', 'h'), it('shopping', 's'), it('city', 'c'), it('style', 's', 'short')])),
     [],
   );
+});
+
+test('first-run setup asks only the name and the city: never food, shopping or delivery (INTRO-36)', () => {
+  assert.deepEqual(SETUP_QUESTIONS, ['name', 'city']);
+  assert.deepEqual(chooseFollowUps(EMPTY_EXTRACTION, true).map((f) => f.id), ['name', 'city']);
+  assert.deepEqual(chooseFollowUps(ext([it('name', 'Deniz')]), true).map((f) => f.id), ['city']);
+  assert.deepEqual(chooseFollowUps(ext([it('name', 'D'), it('city', 'c')]), true), []);
+  assert.deepEqual(askMeQuestions(true).map((f) => f.id), ['name', 'city']);
+  // The full form (the Memory screen's "Introduce yourself") still asks everything.
+  assert.deepEqual(askMeQuestions().map((f) => f.id), ['name', 'city', 'food', 'shopping']);
 });
 
 test('a topic said not to apply or declined is not asked about', () => {

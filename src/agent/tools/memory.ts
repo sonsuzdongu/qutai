@@ -3,6 +3,7 @@ import { declinedNotice, incognitoNotice } from '../stepLine';
 import { hiddenLabel, isMemoryCategory } from '../memory';
 import { cutText } from '../../utils/wellFormed';
 import { memoryFromUser } from '../memoryOrigin';
+import { ASKED_RESULT, askedMarker } from '../preferenceAsk';
 import { memoryOff } from './shared';
 import type { ToolContext, ToolOutput } from '../executeTool';
 
@@ -31,6 +32,12 @@ export async function memoryTool(
   }
   try {
     if (name === 'remember') {
+      // "I asked about this" (agent/preferenceAsk.ts, `MEM-27`): noted so the question comes once; nothing is saved.
+      const topic = askedMarker(input.text, input.category);
+      if (topic && ctx.memory.markAsked) {
+        await ctx.memory.markAsked(topic);
+        return { content: ASKED_RESULT, isError: false };
+      }
       if (COORDINATES.test(String(input.text ?? ''))) {
         return {
           content: "Not saved: coordinates (the user's location) are never kept in memory. Use them for this task only.",

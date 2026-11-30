@@ -34,6 +34,7 @@ import { getLanguage, LANGUAGE_INFO, LANGUAGES, t, type Language } from '../i18n
 import { chooseSetupLanguage, setupLanguageAvailable, setupLanguageStart } from '../i18n/appLanguage';
 import { noteAcceptedLegalVersion } from '../legal/accepted';
 import { LEGAL_VERSION, LegalKind } from '../legal/documents';
+import { protectionOn, setProtection, setupSteps } from '../onboarding/steps';
 import type { Settings } from '../storage/settings';
 import { Aurora } from '../ui/Aurora';
 import { GradientButton, GradientText } from '../ui/BrandGradient';
@@ -55,18 +56,6 @@ import { PermissionsStep } from './PermissionsStep';
 import { ProfileStep } from './ProfileStep';
 import { LegalScreen } from './LegalScreen';
 
-type Step = 'language' | 'welcome' | 'legal' | 'ai' | 'permissions' | 'profile' | 'background' | 'protection';
-const ALL_STEPS: Step[] = [
-  'language',
-  'welcome',
-  'legal',
-  'ai',
-  'permissions',
-  'profile',
-  'background',
-  'protection',
-];
-
 /**
  * How far the system's larger text sizes grow the welcome and legal screens' text (as the screen headers do). Past it
  * the text stays readable and the screens scroll; the button and the acceptance checkbox stay pinned at the bottom.
@@ -83,25 +72,28 @@ type Props = {
 /**
  * First-run setup: the app's language (the same setting as Settings › Language; src/i18n/appLanguage.ts), what Qutai is, privacy policy and terms (must be accepted), the AI provider and
  * key (can be skipped; in pro mode Qutai Credits leads, with sign-in, the balance and buying credits, and the own key
- * is a separate path: QutaiSetup), the phone permissions the assistant can use (each optional, asked only when its switch is
- * turned on; PermissionsStep), "Let me get to know you" (optional, only with memory on; ProfileStep: "Tell me about
- * yourself" by voice or typing, or the typed questions),
- * whether tasks keep working in the background (Android, with a build that has it; turning it on asks for
- * notifications), and protection against ads and trackers. Making Qutai the default browser is not a setup step
- * (`INTRO-30`); it stays in Settings.
+ * is a separate path: QutaiSetup), then, only when an AI was set up in that step (`INTRO-35`; src/onboarding/steps.ts):
+ * the phone permissions the assistant can use (each optional, asked only when its switch is turned on;
+ * PermissionsStep), "Let me get to know you" (optional, only with memory on; ProfileStep in its short form: "Tell me
+ * about yourself" by voice or typing, or the name and the city as questions, `INTRO-36`) and whether tasks keep
+ * working in the background (Android, with a build that has it; turning it on asks for notifications); and last, for
+ * everyone, protection against ads and trackers as one switch (`INTRO-37`). Making Qutai the default browser is not a
+ * setup step (`INTRO-30`); it stays in Settings.
  */
 export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
   const styles = useStyles();
   const palette = usePalette();
+  // Whether an AI was set up in the AI step, decided each time that step is left: without one the steps that only
+  // serve the assistant are left out (`INTRO-35`). They all come after the AI step, so the dots and Back stay right.
+  const [aiSetUp, setAiSetUp] = useState(false);
   // Memory is on unless turned off; the questions only fill memory, so without it they are left out.
-  const steps = legalOnly
-    ? (['legal'] as Step[])
-    : ALL_STEPS.filter(
-        (s) =>
-          (s !== 'profile' || settings.memoryEnabled) &&
-          (s !== 'background' || backgroundTasksSupported()) &&
-          (s !== 'language' || setupLanguageAvailable()),
-      );
+  const steps = setupSteps({
+    legalOnly,
+    aiSetUp,
+    memoryEnabled: settings.memoryEnabled,
+    backgroundTasks: backgroundTasksSupported(),
+    languageChoice: setupLanguageAvailable(),
+  });
   const profileBack = useRef<(() => boolean) | null>(null);
   const [index, setIndex] = useState(0);
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -136,6 +128,12 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
     }, BLUR_OUT_MS);
   };
   const go = (to: number) => transition(() => show(to));
+  /** On from the AI step: the list of steps after it follows whether an AI was set up, changed under the blur. */
+  const leaveAi = (ready: boolean) =>
+    transition(() => {
+      setAiSetUp(ready);
+      show(index + 1);
+    });
   const [draft, setDraft] = useState(settings);
   // The language step opens on the language Qutai is already in; a pick switches everything at once.
   const [languageStart] = useState(setupLanguageStart);
@@ -197,7 +195,7 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
     if (proAi && setup.screen === 'account') {
       // Qutai Credits is picked only here, signed in.
       setDraft((d) => ({ ...d, provider: 'qutai' }));
-      return go(index + 1);
+      return leaveAi(true);
     }
     // "Connect your AI" with an own key: the consent screen for that provider or host before going on (AI-32);
     // Cancel stays on this step. Returned, so the button stays busy while it is open.
@@ -205,6 +203,8 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
     advance();
   };
   const advance = () => {
+    // Skipped ("Skip for now"), or an own key saved: Qutai Credits counts only signed in.
+    if (step === 'ai') return leaveAi(draft.provider === 'qutai' ? signedIn() : hasKey);
     if (!last) return go(index + 1);
     if (finished.current) return;
     finished.current = true;
@@ -326,6 +326,7 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
               // Its own pages and buttons, every page skippable. "Tell me about yourself" sends what was said to the
               // AI chosen in the step before (one request, two with follow-up answers); without one, the questions.
               <ProfileStep
+                brief
                 ai={hasKey ? requestTarget(cleanAiChoice(draft), draft.provider) : null}
                 voice={draft}
                 onVoice={(change) => setDraft((d) => ({ ...d, ...change }))}
@@ -507,7 +508,8 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
                         // Opening a section changes the step in place: no blur, and the page stays where it is.
                         dispatchSetupRaw(event);
                       }}
-                      onSkip={() => go(index + 1)}
+                      // "Decide later": no AI yet, so the assistant's steps are left out.
+                      onSkip={() => leaveAi(false)}
                       ownKeyFields={aiFields}
                     />
                   )}
@@ -572,41 +574,16 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
                         {t('onboarding.protectionTitle')}
                       </Text>
                       <Text style={styles.lead}>{t('onboarding.protectionLead')}</Text>
+                      {/* One choice for the whole group (`INTRO-37`); each switch of its own is in Settings. */}
                       <View style={styles.card}>
                         <Toggle
                           title={t('settings.blockAds')}
-                          body={t('onboarding.blockAdsHint')}
-                          value={draft.blockAds}
-                          onChange={(v) => set('blockAds', v)}
-                        />
-                        {/* Android only (BLK-32): WebKit always blocks them. */}
-                        {Platform.OS === 'android' && (
-                          <Toggle
-                            title={t('settings.thirdPartyCookies')}
-                            body={t('onboarding.trackersHint')}
-                            value={draft.blockThirdPartyCookies}
-                            onChange={(v) => set('blockThirdPartyCookies', v)}
-                          />
-                        )}
-                        <Toggle
-                          title={t('settings.hideCookieBanners')}
-                          body={t('onboarding.cookieBannersHint')}
-                          value={draft.hideCookieBanners}
-                          onChange={(v) => set('hideCookieBanners', v)}
-                        />
-                        <Toggle
-                          title={t('settings.blockVideoAds')}
-                          body={t('settings.blockVideoAdsHint')}
-                          value={draft.blockVideoAds}
-                          onChange={(v) => set('blockVideoAds', v)}
-                        />
-                        <Toggle
-                          title={t('settings.httpsOnly')}
-                          body={t('onboarding.httpsOnlyHint')}
-                          value={draft.httpsOnly}
-                          onChange={(v) => set('httpsOnly', v)}
+                          body={t('onboarding.protectAllHint')}
+                          value={protectionOn(draft, Platform.OS === 'android')}
+                          onChange={(on) => setDraft((d) => ({ ...d, ...setProtection(on, Platform.OS === 'android') }))}
                         />
                       </View>
+                      <Text style={styles.hint}>{t('onboarding.protectionDetails')}</Text>
                       <Text style={styles.label}>{t('settings.search')}</Text>
                       <View style={styles.card}>
                         {SEARCH_ENGINE_ORDER.map((id) => (

@@ -263,6 +263,7 @@ export const ja: Record<keyof typeof en, string> = {
   'action.closeTab': 'タブ「{title}」を閉じています',
   'action.closeTabPlain': 'タブを閉じています',
   'action.remember': '記憶しています: {text}',
+  'action.gettingToKnow': 'あなたのことを伺っています',
   'action.forget': 'メモリから項目を削除しています',
   'action.webSearch': '検索しました: {query}',
   'action.readTab': 'タブ「{title}」を読んでいます',
@@ -723,6 +724,7 @@ export const ja: Record<keyof typeof en, string> = {
   'voiceIntro.choice.typeHint': '自分の言葉で数文書いてください。',
   'voiceIntro.choice.ask': '質問して',
   'voiceIntro.choice.askHint': '短い質問を1つずつ4つ。入力か音声で答えるか、スキップできます。',
+  'voiceIntro.choice.askHintSetup': '短い質問を2つ：お名前とお住まいの都市。入力か音声で答えるか、スキップできます。',
   'voiceIntro.choosePrivacy': '話した内容や入力した内容は、メモにするため AI プロバイダに送られます。確認するまで何も保存されず、メモは{@この電話}に残ります。',
   'voiceIntro.choosePrivacyCredits': '話した内容や入力した内容は、メモにするため Qutai の AI サービスに送られ、クレジットを使います。確認するまで何も保存されず、メモは{@この電話}に残ります。',
   'voiceIntro.noAiAsk': 'AI がまだ設定されていないため、自由な自己紹介は理解できません。代わりにいくつか質問できます。回答は入力したとおりに残り、保存前に確認できます。AI は後から「設定 › アシスタント」で選べます。',
@@ -1880,12 +1882,10 @@ export const ja: Record<keyof typeof en, string> = {
   'onboarding.aiLead':
     'Qutai は、Anthropic、OpenAI、Google、OpenRouter のご自身のキー、またはご自身の OpenAI 互換サーバーで動作します。今すぐ追加するか、後で設定から追加してください。',
   'onboarding.protectionTitle': 'すっきりとしたブラウジング',
-  'onboarding.protectionLead': 'Qutai による保護の方法を選んでください。設定でいつでも変更できます。',
-  'onboarding.blockAdsHint':
-    '広告とトラッカーのドメインへのリクエストをブロックします。オンにすると、Qutai は各公開元からフィルタリスト（EasyList、EasyPrivacy）をダウンロードします。',
-  'onboarding.trackersHint': 'ほかのサイトが Cookie を使ってウェブ上で追跡するのを防ぎます。',
-  'onboarding.cookieBannersHint': 'ほとんどのサイトで Cookie の同意ポップアップを非表示にします。',
-  'onboarding.httpsOnlyHint': '安全な接続でサイトを開き、安全でない接続に切り替える前に確認します。',
+  'onboarding.protectionLead': 'Qutai による保護の方法を選んでください。',
+  'onboarding.protectAllHint':
+    '広告、トラッカー、動画広告をブロックし、Cookie バナーを非表示にします。オンにすると、Qutai は各公開元からフィルタリスト（EasyList、EasyPrivacy）をダウンロードします。',
+  'onboarding.protectionDetails': 'それぞれ「設定 › プライバシーとセキュリティ」で個別に切り替えられます。',
   'onboarding.backgroundTitle': 'Qutai から離れたとき',
   'onboarding.backgroundLead': 'アシスタントに任せたタスクは、アプリから離れたときに停止させることも、ほかのことをしている間に続けさせることもできます。',
   'onboarding.backgroundHint': 'Qutai から離れたり画面をロックしたりしてもタスクは続行され、実行中の内容と「停止」ボタンが通知に表示されます。操作が必要なステップ（確認、質問）では一時停止し、通知でお知らせします。バッテリーを多少消費します。シークレット モードの会話では使用されません。オンにすると、通知の許可を求められます。',

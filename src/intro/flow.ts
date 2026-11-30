@@ -38,6 +38,11 @@ export type FlowState = {
   transcript: string;
   /** Started by keyboard ("I'd rather type"): the field takes focus, the microphone is secondary. */
   typing: boolean;
+  /**
+   * First-run setup's shorter form (`INTRO-36`): only the name and the city are asked, and saving leaves the flow
+   * without the "saved" page. "Introduce yourself" on the Memory screen is the full form.
+   */
+  brief: boolean;
   /** Started by "Ask me questions": every question, no transcript (back from the first returns to the choices). */
   asking: boolean;
   /** Whether an AI can understand typed or spoken answers (asked mode; without one they are kept as given). */
@@ -55,6 +60,7 @@ export const START: FlowState = {
   phase: { name: 'choose' },
   transcript: '',
   typing: false,
+  brief: false,
   asking: false,
   hasAi: true,
   first: EMPTY_EXTRACTION,
@@ -63,6 +69,11 @@ export const START: FlowState = {
   answers: [],
   notice: null,
 };
+
+/** Where the flow starts; `brief` in first-run setup. */
+export function startState(brief: boolean): FlowState {
+  return { ...START, brief };
+}
 
 export type FlowEvent =
   /** "I want to say it by speaking": the microphone page (listening starts only with its own tap). */
@@ -151,7 +162,7 @@ export function introReducer(state: FlowState, event: FlowEvent): FlowState {
       return { ...state, phase: { name: 'intro' }, typing: false, asking: false, notice: null };
     case 'askMe': {
       if (phase.name !== 'choose') return state;
-      const questions = askMeQuestions();
+      const questions = askMeQuestions(state.brief);
       return {
         ...state,
         asking: true,
@@ -193,7 +204,7 @@ export function introReducer(state: FlowState, event: FlowEvent): FlowState {
       return { ...state, transcript: event.text };
     case 'startOver':
       // Starts again the same way (an empty field, or the microphone page), not from the three choices.
-      return { ...START, typing: state.typing, phase: state.typing ? { name: 'transcript' } : { name: 'intro' } };
+      return { ...START, brief: state.brief, typing: state.typing, phase: state.typing ? { name: 'transcript' } : { name: 'intro' } };
     case 'submit':
       if (phase.name !== 'transcript' || !canSubmit(state)) return state;
       if (!event.hasAi) return { ...state, phase: { name: 'failed', reason: 'noAi' } };
@@ -201,7 +212,7 @@ export function introReducer(state: FlowState, event: FlowEvent): FlowState {
     case 'understood': {
       if (phase.name !== 'understanding') return state;
       if (phase.round === 1) {
-        const questions = chooseFollowUps(event.result);
+        const questions = chooseFollowUps(event.result, state.brief);
         if (!event.result.items.length && !questions.length) return { ...state, phase: { name: 'failed', reason: 'nothing' } };
         // Nothing understood but questions left: the questions still help, so they are asked.
         const next = { ...state, first: event.result, second: EMPTY_EXTRACTION, questions, answers: questions.map(() => EMPTY_ANSWER) };
@@ -278,6 +289,8 @@ export function introReducer(state: FlowState, event: FlowEvent): FlowState {
       return { ...state, phase: { name: 'saving' } };
     case 'saved':
       if (phase.name !== 'saving') return state;
+      // Setup goes straight on (a note that could not be saved is still said, in a dialog).
+      if (state.brief) return { ...state, phase: { name: 'exit', to: 'done' } };
       return { ...state, phase: { name: 'saved', count: event.count } };
     case 'saveFailed':
       if (phase.name !== 'saving') return state;

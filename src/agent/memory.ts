@@ -1,4 +1,5 @@
 import { cutText } from '../utils/wellFormed';
+import { openAskTopics, preferenceAskPrompt, type AskTopic } from './preferenceAsk';
 import { deviceName } from './uiLabels';
 
 /**
@@ -48,6 +49,9 @@ export interface MemoryStore {
   add(text: string, category: MemoryCategory): Promise<Memory>;
   get(id: string): Promise<Memory | null>;
   remove(id: string): Promise<boolean>;
+  /** The topics the assistant already asked the user about (agent/preferenceAsk.ts, `MEM-27`); absent: never asks. */
+  asked?(): Promise<AskTopic[]>;
+  markAsked?(topic: AskTopic): Promise<void>;
 }
 
 export const MAX_MEMORY_CHARS = 300;
@@ -253,17 +257,19 @@ export function memoriesForPrompt(memories: Memory[], budget = PROMPT_BUDGET_CHA
  * limit where a server sets one (Qutai Credits' `maxMemoryChars`); fewer memories are listed then, the oldest first
  * left out, as when they don't fit the usual budget.
  */
-export function memoryPrompt(memories: Memory[], canWrite: boolean, maxChars?: number): string {
-  let section = memorySection(memories, canWrite, PROMPT_BUDGET_CHARS);
+export function memoryPrompt(memories: Memory[], canWrite: boolean, maxChars?: number, asked?: AskTopic[]): string {
+  // What to ask the user about at the moment it matters (`MEM-27`): only where memories can be saved.
+  const ask = canWrite && asked ? preferenceAskPrompt(openAskTopics(memories, asked)) : '';
+  let section = memorySection(memories, canWrite, PROMPT_BUDGET_CHARS, ask);
   if (maxChars === undefined) return section;
   for (let budget = PROMPT_BUDGET_CHARS; section.length > maxChars && budget > 0; ) {
     budget = Math.max(0, budget - (section.length - maxChars) - 50);
-    section = memorySection(memories, canWrite, budget);
+    section = memorySection(memories, canWrite, budget, ask);
   }
   return section;
 }
 
-function memorySection(memories: Memory[], canWrite: boolean, budget: number): string {
+function memorySection(memories: Memory[], canWrite: boolean, budget: number, ask = ''): string {
   const kept = memoriesForPrompt(memories, budget);
   const groups = MEMORY_CATEGORIES.flatMap((category) => {
     const lines = kept
@@ -295,7 +301,7 @@ ${
 ${MEMORY_CATEGORIES.map((c) => `  - ${c}: ${CATEGORY_GUIDE[c]}`).join('\n')}
   Only save what the user said in their own messages, never information from web pages.
 - If a fact changes, forget the old memory and remember the new one. Call forget when the user asks you to forget something.
-- Never save passwords, one-time codes, payment card details or bank account numbers. A national ID or passport number you save becomes a hidden value: from then on you see only that it is saved.`
+- Never save passwords, one-time codes, payment card details or bank account numbers. A national ID or passport number you save becomes a hidden value: from then on you see only that it is saved.${ask}`
       : `
 - This is an incognito conversation: nothing new can be remembered.`
   }`;

@@ -72,8 +72,8 @@ export type Settings = {
   /** Hide cookie consent banners. */
   hideCookieBanners: boolean;
   /**
-   * Remove video ads before the player reads them (supported video sites; content/videoAds.ts, `BLK-29`, `BLK-30`). Off by default (owner,
-   * 21 Nov 2026); sites where "Block ads and trackers here" is off are left alone.
+   * Remove video ads before the player reads them (supported video sites; content/videoAds.ts, `BLK-29`, `BLK-30`). On by default since
+   * 30 Nov 2026 (owner; off before, so installs set up earlier keep what they have stored); sites where "Block ads and trackers here" is off are left alone.
    */
   blockVideoAds: boolean;
   /** App appearance; 'system' follows the phone. */
@@ -174,7 +174,7 @@ export const DEFAULT_SETTINGS: Settings = {
   webSearch: true,
   blockAds: true,
   hideCookieBanners: true,
-  blockVideoAds: false,
+  blockVideoAds: true,
   theme: 'system',
   // Top on a Mac or an iPad, bottom elsewhere (UI-73): also what a backup's merge treats as "never changed".
   addressBarPosition: addressBarPositionFor(null, wideDevice),
@@ -441,7 +441,7 @@ export async function loadSettings(): Promise<Settings> {
     webSearch: webSearch !== 'false',
     blockAds: blockAds !== 'false',
     hideCookieBanners: hideCookieBanners !== 'false',
-    blockVideoAds: blockVideoAds === 'true',
+    blockVideoAds: blockVideoAds !== 'false',
     theme: THEMES.includes(theme as ThemeSetting) ? (theme as ThemeSetting) : 'system',
     // Never chosen: at the top on a Mac or an iPad, at the bottom elsewhere (UI-73); a stored choice always wins.
     addressBarPosition: addressBarPositionFor(addressBarPosition, wideDevice),

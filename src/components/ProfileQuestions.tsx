@@ -37,8 +37,10 @@ import { TranscriptCard } from './VoiceIntro';
  */
 
 type Page = 'intro' | 'name' | 'city' | 'shopping' | 'food' | 'offer' | 'address' | 'summary';
-const PAGES: Page[] = ['intro', 'name', 'city', 'shopping', 'food', 'offer', 'address', 'summary'];
-const QUESTIONS: Page[] = ['name', 'city', 'shopping', 'food'];
+const ALL_PAGES: Page[] = ['intro', 'name', 'city', 'shopping', 'food', 'offer', 'address', 'summary'];
+const ALL_QUESTIONS: Page[] = ['name', 'city', 'shopping', 'food'];
+/** First-run setup (`INTRO-36`): the name and the city, then the summary; no shopping, food or address pages. */
+const BRIEF_PAGES: Page[] = ['intro', 'name', 'city', 'summary'];
 
 /** Each saved fact has a slot, so answering again replaces it instead of adding another. */
 type Slot = 'name' | 'city' | 'payment' | 'delivery' | 'food' | 'fullName' | 'phone' | 'email' | 'shipTo' | 'billTo';
@@ -113,9 +115,13 @@ type Props = {
   startAt?: 'intro' | 'name';
   /** What the user said in "Tell me about yourself" before ending up here, shown so they can copy from it. */
   transcript?: string;
+  /** First-run setup: only the name and the city are asked (`INTRO-36`). */
+  brief?: boolean;
 };
 
-export function ProfileQuestions({ transition, onDone, registerBack, startAt = 'intro', transcript }: Props) {
+export function ProfileQuestions({ transition, onDone, registerBack, startAt = 'intro', transcript, brief = false }: Props) {
+  const PAGES = brief ? BRIEF_PAGES : ALL_PAGES;
+  const QUESTIONS = ALL_QUESTIONS.filter((q) => PAGES.includes(q));
   const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [page, setPage] = useState<Page>(startAt);
@@ -154,7 +160,7 @@ export function ProfileQuestions({ transition, onDone, registerBack, startAt = '
     registerBack(() => {
       if (page === startAt) return false;
       // The summary comes after the address offer whichever way it was reached.
-      go(page === 'summary' ? 'offer' : PAGES[at - 1]);
+      go(page === 'summary' && !brief ? 'offer' : PAGES[at - 1]);
       return true;
     });
     return () => registerBack(null);
@@ -228,7 +234,7 @@ export function ProfileQuestions({ transition, onDone, registerBack, startAt = '
   const next = async () => {
     if (page === 'intro') return go('name');
     await commit();
-    if (page === 'offer' || page === 'address') return toSummary();
+    if (page === 'offer' || page === 'address' || PAGES[at + 1] === 'summary') return toSummary();
     if (page === 'summary') return onDone();
     go(PAGES[at + 1]);
   };

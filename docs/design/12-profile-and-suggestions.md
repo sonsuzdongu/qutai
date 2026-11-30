@@ -7,7 +7,9 @@ for the assistant, and the suggestions the empty assistant panel shows for the p
 
 ## How it works
 
-1. **"Let me get to know you a little"** is an optional setup step (only with memory on), also reached later from
+1. **"Let me get to know you a little"** is an optional setup step (only with memory on and, since 30 Nov 2026, only
+   when an AI was set up in setup, in a short form that asks only the name and the city: `INTRO-35`, `INTRO-36`; the
+   assistant asks about food and deliveries when they first matter, `MEM-27`), also reached later from
    Settings › Assistant › Memory ("Introduce yourself", "Answer a few questions").
 2. **Voice introduction.** The first page asks "Tell me about yourself". The user talks freely (or types), edits the
    transcript, and one request to their AI turns it into notes. Qutai then asks at most three fixed follow-up
@@ -28,7 +30,7 @@ for the assistant, and the suggestions the empty assistant panel shows for the p
 
 - **`PROF-1`** The voice introduction's answer is checked, not trusted: each value must come with the user's own words found in the transcript, so an inferred age, gender or diet is refused; values up to 120 characters, quotes up to 200, at most 20 items, transcript up to 8,000 characters; each value also passes the memory's refusal check.
   Status: Default (manager or implementing session; open to change) · Why: the AI must not invent facts about the user · Enforced: In the app: src/intro/extract.ts (MAX_VALUE_CHARS, MAX_ITEMS, sensitiveReason check) · Source: 2e86c84; docs/voice-introduction.md
-- **`PROF-2`** Follow-up questions are fixed and translated, chosen by code, at most 3, from food, name, shopping and city in that order; age and gender are never asked (kept only when the user says them). Changed 2026-11-20: answer style is no longer one of them (`INTRO-29`).
+- **`PROF-2`** Follow-up questions are fixed and translated, chosen by code, at most 3, from food, name, shopping and city in that order; age and gender are never asked (kept only when the user says them). Changed 2026-11-20: answer style is no longer one of them (`INTRO-29`). Changed 2026-11-30: first-run setup asks only name and city (`INTRO-36`); the Memory screen's introduction is unchanged.
   Status: Owner, date not recorded (docs/voice-introduction.md: "an owner decision"); answer style removed by the owner 2026-11-20 · Why: reason not recorded · Source: src/intro/followUps.ts (MAX_FOLLOW_UPS); docs/voice-introduction.md › Follow-up rules
 - **`PROF-3`** Nothing from the introduction is saved before the review page; age, gender, allergy and health rows have a "hide from the AI" switch, and a hidden row's label never contains the value.
   Status: Default (manager or implementing session; open to change) · Why: the user confirms every fact · Enforced: In the app: src/intro/items.ts; src/agent/memory.ts (hiddenLabelProblem) · Source: docs/voice-introduction.md › Mapping

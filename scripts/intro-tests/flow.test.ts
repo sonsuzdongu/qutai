@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { t } from '../../src/i18n';
 import { EMPTY_EXTRACTION, type Extraction } from '../../src/intro/extract';
-import { finalExtraction, type FlowEvent, type FlowState, hasBack, introReducer, pendingAnswers, START } from '../../src/intro/flow';
+import { finalExtraction, type FlowEvent, type FlowState, hasBack, introReducer, pendingAnswers, START, startState } from '../../src/intro/flow';
 
 // Most tests start where "I want to say it by speaking" leads: the microphone page.
 const SPEAK = introReducer(START, { type: 'chooseSpeak' });
@@ -216,4 +216,26 @@ test('a save that could not start goes back to the rows', () => {
   const saving = { ...START, phase: { name: 'saving' as const } };
   assert.equal(introReducer(saving, { type: 'saveFailed' }).phase.name, 'review');
   assert.equal(introReducer(START, { type: 'saveFailed' }), START);
+});
+
+test('first-run setup (brief): only the name and the city are asked, and saving leaves the flow (INTRO-36)', () => {
+  const speak = introReducer(startState(true), { type: 'chooseSpeak' });
+  let s = run([...said('I like hiking'), { type: 'submit', hasAi: true }, understood({ items: [] })], speak);
+  assert.deepEqual(s.questions.map((q) => q.id), ['name', 'city']);
+  s = run([{ type: 'skipQuestion' }, { type: 'skipQuestion' }], s);
+  assert.equal(s.phase.name, 'review');
+  // No "saved" page: straight on to setup's next step.
+  s = run([{ type: 'save' }, { type: 'saved', count: 0 }], s);
+  assert.deepEqual(s.phase, { name: 'exit', to: 'done' });
+
+  // Name and city said: no question at all, straight to the review page.
+  s = run([...said("I'm Deniz from İzmir"), { type: 'submit', hasAi: true }, understood({ items: [NAME, { topic: 'city', value: 'İzmir', quote: 'from İzmir' }] })], speak);
+  assert.equal(s.phase.name, 'review');
+
+  // "Ask me questions" asks the same two, and starting over stays brief.
+  const asked = introReducer(startState(true), { type: 'askMe', hasAi: true });
+  assert.deepEqual(asked.questions.map((q) => q.id), ['name', 'city']);
+  assert.equal(introReducer(speak, { type: 'startOver' }).brief, true);
+  // The full form is unchanged.
+  assert.deepEqual(introReducer(START, { type: 'askMe', hasAi: true }).questions.map((q) => q.id), ['name', 'city', 'food', 'shopping']);
 });

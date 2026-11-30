@@ -50,6 +50,11 @@ type Props = {
   onDone: () => void;
   transition?: (change: () => void) => void;
   registerBack: (handler: (() => boolean) | null) => void;
+  /**
+   * First-run setup's shorter form (`INTRO-36`): only the name and the city are asked, no "saved" page, no address
+   * form. The Memory screen's "Introduce yourself" is the full form.
+   */
+  brief?: boolean;
 };
 
 /**
@@ -57,7 +62,7 @@ type Props = {
  * (ProfileQuestions) as the alternative and the way out of a failure, with what was said shown above them. Back from
  * the first typed question returns to the introduction.
  */
-export function ProfileStep({ ai, voice, onVoice, onInstructions, onDone, transition, registerBack }: Props) {
+export function ProfileStep({ ai, voice, onVoice, onInstructions, onDone, transition, registerBack, brief = false }: Props) {
   const [typed, setTyped] = useState<{ transcript: string } | null>(null);
   const inner = useRef<(() => boolean) | null>(null);
 
@@ -101,6 +106,7 @@ export function ProfileStep({ ai, voice, onVoice, onInstructions, onDone, transi
         key="typed"
         startAt="name"
         transcript={typed.transcript}
+        brief={brief}
         transition={transition}
         onDone={onDone}
         registerBack={register}
@@ -110,6 +116,7 @@ export function ProfileStep({ ai, voice, onVoice, onInstructions, onDone, transi
   return (
     <VoiceIntro
       key="voice"
+      brief={brief}
       ai={ai}
       voice={introVoice}
       onInstructions={onInstructions}

@@ -363,7 +363,7 @@ Moved to Details (ids retired, not reused): `INC-8`
 | `BLK-26` | Android allows plain http for the whole app and keeps http in check inside the app (HTTPS-only, "Not… | Default |  |
 | `BLK-27` | On a certificate error (Android), "Continue anyway (not secure)" allows that one certificate on that site… | Default |  |
 | `BLK-28` | Android's local network permission is not declared at target API 36; it must be declared and asked for… | Default |  |
-| `BLK-29` | "Block video ads" is off by default; in Settings › Privacy and security and setup's protection step; kept in backups; named "video ads" everywhere, no site named. | Owner | 2026-11-21 |
+| `BLK-29` | "Block video ads" is on by default (new installs; earlier installs keep their stored value); in Settings › Privacy and security and in setup's one protection switch; kept in backups; no site named. | Owner | changed 2026-11-30 |
 | `BLK-30` | Video ads: a document-start page script on the rules table's hosts (frames too) removes the ad plan from the player's data and hides ad boxes; not on off sites; incognito too; nothing leaves the phone; all site data in one table. | Default | 2026-11-21 |
 | `BLK-31` | An ad that plays anyway is muted, sent to its end and skipped (checked every 300 ms); the sound comes back after, unless the user had muted it. | Owner | 2026-11-21 |
 | `BLK-32` | "Block third-party cookies" is shown and offered on Android only; iOS has no row (WebKit always blocks them). | Owner | 2026-11-21 |
@@ -425,6 +425,7 @@ Moved to Details (ids retired, not reused): `WPERM-8`, `WPERM-11`
 | `MEM-24` | The assistant cannot switch memory on or off or hide or show memories; it can only remember and forget… | Default |  |
 | `MEM-25` | When the assistant saves an ID number, the chat line and the activity history do not repeat the value. | Default |  |
 | `MEM-26` | "Organise for me" sends only ids and texts (hidden: label), ≤60; with Qutai Credits via the server's own organise request, not the relay. | Owner | 2026-11-23 |
+| `MEM-27` | The assistant asks once, when it first matters (first food order, first delivery), about food and delivery preferences and saves the answers; never with memory off or in incognito; no profile change. | Owner | 2026-11-30 |
 
 Moved to Details (ids retired, not reused): `MEM-2`, `MEM-23`, `MEM-18`
 
@@ -433,7 +434,7 @@ Moved to Details (ids retired, not reused): `MEM-2`, `MEM-23`, `MEM-18`
 | Id | Decision | Status | Date |
 |---|---|---|---|
 | `PROF-1` | The voice introduction's answer is checked, not trusted: each value must come with the user's own words… | Default |  |
-| `PROF-2` | Follow-up questions are fixed and translated, chosen by code, at most 3, from food, name, shopping and city (answer style removed 20 Nov). | Owner | not recorded, changed 2026-11-20 |
+| `PROF-2` | Follow-up questions are fixed and translated, chosen by code, at most 3, from food, name, shopping and city (answer style removed 20 Nov). | Owner | changed 2026-11-30 |
 | `PROF-3` | Nothing from the introduction is saved before the review page; age, gender, allergy and health rows have a… | Default |  |
 | `PROF-5` | The introduction tells the user before the microphone: no audio is stored or sent by Qutai; the text goes… | Default |  |
 | `PROF-6` | Without an AI, or when the request or its answer fails, the introduction says so and continues with the… | Default |  |
@@ -1002,7 +1003,7 @@ Moved to Details (ids retired, not reused): `WORK-4`, `WORK-8`, `WORK-11`, `WORK
 
 | Id | Decision | Status | Date |
 |---|---|---|---|
-| `INTRO-1` | Setup order is language, welcome, legal, AI, permissions, get-to-know-you (only with memory on),… | Default |  |
+| `INTRO-1` | Setup order is language, welcome, legal, AI, permissions, get-to-know-you (only with memory on),… | Default | changed 2026-11-30 |
 | `INTRO-2` | The privacy policy and terms must be accepted to continue; a new legal version asks everyone again. | Default |  |
 | `INTRO-3` | The permissions step asks the system only when the user turns a switch on; every row is optional; there is… | Default |  |
 | `INTRO-4` | The microphone row asks exactly what voice input asks on first use (microphone, and on iOS speech… | Default |  |
@@ -1012,7 +1013,7 @@ Moved to Details (ids retired, not reused): `WORK-4`, `WORK-8`, `WORK-11`, `WORK
 | `INTRO-9` | The introduction uses one request with its own short prompt and no tools, recorded in "What was sent to… | Default |  |
 | `INTRO-10` | The AI's answer is checked, not trusted: every note needs the user's own words, which must be found in the… | Default |  |
 | `INTRO-11` | Age and gender are never asked; they are saved only when the user volunteers them. | Owner | 2026-11-17 |
-| `INTRO-12` | At most three fixed, translated follow-up questions, chosen by code in the order food, name, shopping,… | Default |  |
+| `INTRO-12` | At most three fixed, translated follow-up questions, chosen by code in the order food, name, shopping,… | Default | changed 2026-11-30 |
 | `INTRO-14` | Nothing is saved before Save on the review page; age, gender, allergy and health rows can be hidden from… | Default |  |
 | `INTRO-16` | The privacy note sits right under the microphone and says: speech is turned into text on the phone or by… | Default |  |
 | `INTRO-17` | The get-to-know-you step runs only with memory on; "Introduce yourself" on the Memory screen is offered… | Default |  |
@@ -1023,13 +1024,16 @@ Moved to Details (ids retired, not reused): `WORK-4`, `WORK-8`, `WORK-11`, `WORK
 | `INTRO-23` | Official builds ask about anonymous usage data once, right after setup, only while the server collects. | Default | changed 2026-11-22 |
 | `INTRO-33` | With Qutai Credits the introduction is free (3 per account, server-owned prompt, facts only); any refusal falls back to the credits relay. | Owner | 2026-11-22 |
 | `INTRO-34` | Short answers are the assistant's own rule: no "Answer briefly" line or chip in Custom instructions; the old line is removed once and from backups. | Owner | 2026-11-24 |
+| `INTRO-35` | Setup shows the permissions, get-to-know-you and background steps only when an AI was set up in the AI step; otherwise language, welcome, legal, AI, protection. | Owner | 2026-11-30 |
+| `INTRO-36` | In setup the get-to-know-you step asks only the name and the city, has no "saved" page and no food, shopping or address questions; the Memory screen keeps the full form. | Owner | 2026-11-30 |
+| `INTRO-37` | Setup's protection step is one switch, "Block ads and trackers" (ads, cookie banners, video ads, Android third-party cookies), on by default; HTTPS-only is not in it; the search engine stays. | Owner | 2026-11-30 |
 | `INTRO-32` | iOS: Settings › About (was Search, `UI-58`) has no "Make Qutai your default browser" row until Apple grants the web-browser entitlement; Android unchanged. | Owner | 2026-11-21 |
 | `INTRO-31` | The city question has "Use my location" wherever setup asks it; the permission only on that tap; district, city… | Owner | 2026-11-20 |
 | `INTRO-30` | Setup has no "Make Qutai your default browser" step; protection is the last step; the option is in Settings › About since `UI-58` (was Search). | Owner | 2026-11-20 |
 | `INTRO-29` | Setup never asks for an answer style (no line added since `INTRO-34`)… | Owner | 2026-11-20 |
 | `INTRO-28` | In pro builds the AI step is an accordion: both headings visible at first sight on 360 x 640 dp, at the largest text sizes too; Qutai… | Owner | 2026-11-20 |
 | `INTRO-27` | Setup never says the assistant reads every page: the first feature reads "Reads the page when you ask" and the tagline ends "when you… | Owner | 2026-11-20 |
-| `INTRO-26` | "Tell me about yourself" opens on three choices (speak, type, "Ask me questions"); the microphone only after choosing to speak;… | Owner | 2026-11-19 |
+| `INTRO-26` | "Tell me about yourself" opens on three choices (speak, type, "Ask me questions"); the microphone only after choosing to speak;… | Owner | changed 2026-11-30 |
 | `INTRO-25` | Example people and sample sentences in setup use common names of the interface language (contacts row,… | Owner | 2026-11-19 |
 | `INTRO-24` | The welcome and legal screens use smaller type (tighter under 760 dp and in landscape); text grows up to 1.4× then scrolls; the… | Owner | 2026-11-19 |
 
@@ -1283,7 +1287,7 @@ Moved to Details (ids retired, not reused): `SRV-14`, `SRV-19`
 
 | Id | Decision | Status | Date |
 |---|---|---|---|
-| `OSPERM-1` | Nothing is asked at launch; the setup step "What Qutai may use" is optional, shows the phone's question… | Default |  |
+| `OSPERM-1` | Nothing is asked at launch; the setup step "What Qutai may use" is optional, shows the phone's question… | Default | changed 2026-11-30 |
 | `OSPERM-2` | Qutai never asks for a permission twice once the phone has answered; taking one back is done in the… | Default |  |
 | `OSPERM-3` | Photos: add-only; Qutai can't see the photo library; attaching images uses the system picker, which needs… | Default |  |
 | `OSPERM-4` | Calendar: adding events uses write-only access on iOS 17+; full access is asked only for the calendar… | Default |  |

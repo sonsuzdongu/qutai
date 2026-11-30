@@ -252,6 +252,7 @@ export const tr: Record<keyof typeof en, string> = {
   'action.closeTab': '“{title}” sekmesi kapatılıyor',
   'action.closeTabPlain': 'Bir sekme kapatılıyor',
   'action.remember': 'Hatırlanıyor: {text}',
+  'action.gettingToKnow': 'Tercihleriniz soruluyor',
   'action.forget': 'Hafızadan bir bilgi siliniyor',
   'action.webSearch': 'Arandı: {query}',
   'action.readTab': '“{title}” sekmesi okunuyor',
@@ -712,6 +713,7 @@ export const tr: Record<keyof typeof en, string> = {
   'voiceIntro.choice.typeHint': 'Kendi sözlerinizle birkaç cümle yazın.',
   'voiceIntro.choice.ask': 'Bana soru sor',
   'voiceIntro.choice.askHint': 'Tek tek dört kısa soru. Yazarak ya da konuşarak yanıtlayın, istediğinizi atlayın.',
+  'voiceIntro.choice.askHintSetup': 'İki kısa soru: adınız ve şehriniz. Yazarak ya da konuşarak yanıtlayın, istediğinizi atlayın.',
   'voiceIntro.choosePrivacy': 'Söyledikleriniz ya da yazdıklarınız notlara dönüştürülmek üzere yapay zekâ sağlayıcınıza gider. Siz kontrol etmeden hiçbir şey kaydedilmez; notlar {@bu telefonda} kalır.',
   'voiceIntro.choosePrivacyCredits': 'Söyledikleriniz ya da yazdıklarınız notlara dönüştürülmek üzere Qutai’ın yapay zekâ hizmetine gider; bu, kredilerinizi kullanır. Siz kontrol etmeden hiçbir şey kaydedilmez; notlar {@bu telefonda} kalır.',
   'voiceIntro.noAiAsk': 'Henüz bir yapay zekâ ayarlanmadı, bu yüzden serbest bir tanıtımı anlayamam. Bunun yerine size birkaç soru sorabilirim: yanıtlarınız verdiğiniz gibi tutulur ve kaydedilmeden önce siz kontrol edersiniz. Daha sonra Ayarlar › Asistan’dan bir yapay zekâ seçebilirsiniz.',
@@ -1873,13 +1875,10 @@ export const tr: Record<keyof typeof en, string> = {
   'onboarding.aiLead':
     'Qutai, Anthropic, OpenAI, Google veya OpenRouter’dan alacağınız kendi anahtarınızla ya da kendi OpenAI uyumlu sunucunuzla çalışır. Şimdi ya da daha sonra Ayarlar’dan ekleyebilirsiniz.',
   'onboarding.protectionTitle': 'Reklamsız, sade gezinme',
-  'onboarding.protectionLead':
-    'Qutai’ın sizi nasıl koruyacağını seçin. Bunları istediğiniz zaman Ayarlar’dan değiştirebilirsiniz.',
-  'onboarding.blockAdsHint':
-    'Reklam ve izleyici alan adlarına giden istekler engellenir. Açıkken Qutai filtre listelerini (EasyList, EasyPrivacy) yayıncılarından indirir.',
-  'onboarding.trackersHint': 'Başka sitelerin sizi çerezlerle siteden siteye izlemesini önler.',
-  'onboarding.cookieBannersHint': 'Çoğu sitede çerez onayı pencerelerini gizler.',
-  'onboarding.httpsOnlyHint': 'Siteleri güvenli bağlantıyla açar, güvensiz bağlantıya geçmeden önce sorar.',
+  'onboarding.protectionLead': 'Qutai’ın sizi nasıl koruyacağını seçin.',
+  'onboarding.protectAllHint':
+    'Reklamları, izleyicileri ve video reklamlarını engeller, çerez bildirimlerini gizler. Açıkken Qutai filtre listelerini (EasyList, EasyPrivacy) yayıncılarından indirir.',
+  'onboarding.protectionDetails': 'Bunları tek tek açıp kapatmak isterseniz Ayarlar › Gizlilik ve güvenlik bölümüne bakabilirsiniz.',
   'onboarding.backgroundTitle': 'Qutai’dan çıktığınızda',
   'onboarding.backgroundLead': 'Asistana verdiğiniz bir görev, uygulamadan çıktığınızda durabilir ya da siz başka bir şeyle uğraşırken çalışmaya devam edebilir.',
   'onboarding.backgroundHint': 'Görev, Qutai’dan çıktığınızda veya ekranı kilitlediğinizde sürer; ne yaptığını gösteren bir bildirim ve Durdur düğmesi olur. Size ihtiyaç duyan adımlar (onaylar, sorular) görevi duraklatır ve sizi bildirimle haberdar eder. Biraz pil kullanır; gizli sohbetlerde çalışmaz. Açınca bildirimlere izin vermeniz istenir.',

@@ -5,6 +5,7 @@ import { looksLikeHandle } from '../contactHandles';
 import { describeBookmarkCall } from '../bookmarkTool';
 import { describeSettingsCall } from '../settingsTool';
 import { looksLikeIdNumber } from '../memory';
+import { askedMarker } from '../preferenceAsk';
 import { cutText } from '../../utils/wellFormed';
 import { capitalizeFirst, stepTabTitle, targetWords } from '../stepTarget';
 import { describeSiteRulesCall } from '../siteRulesTool';
@@ -131,6 +132,8 @@ export function describeToolCall(name: string, input: Record<string, unknown>): 
     case 'wait':
       return t('action.wait', { seconds: str(input.seconds) });
     case 'remember':
+      // Noting that it asked the user about a topic saves nothing (`MEM-27`).
+      if (askedMarker(input.text, input.category)) return t('action.gettingToKnow');
       // An ID or passport number is saved hidden: the chat and the action history don't repeat it either.
       return looksLikeIdNumber(str(input.text))
         ? t('action.rememberHidden')

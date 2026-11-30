@@ -251,6 +251,7 @@ export const en = {
   'action.closeTab': 'Closing tab “{title}”',
   'action.closeTabPlain': 'Closing a tab',
   'action.remember': 'Remembering: {text}',
+  'action.gettingToKnow': 'Getting to know you',
   'action.forget': 'Forgetting a memory',
   'action.webSearch': 'Searched: {query}',
   'action.readTab': 'Reading tab “{title}”',
@@ -711,6 +712,7 @@ export const en = {
   'voiceIntro.choice.typeHint': 'Write a few sentences in your own words.',
   'voiceIntro.choice.ask': 'Ask me questions',
   'voiceIntro.choice.askHint': 'Four short questions, one at a time. Answer by typing or speaking, or skip any of them.',
+  'voiceIntro.choice.askHintSetup': 'Two short questions: your name and your city. Answer by typing or speaking, or skip either.',
   'voiceIntro.choosePrivacy': 'What you say or type goes to your AI provider to be turned into notes. Nothing is saved until you check it, and the notes stay on {@this phone}.',
   'voiceIntro.choosePrivacyCredits': 'What you say or type goes to Qutai’s AI service to be turned into notes; this uses your credits. Nothing is saved until you check it, and the notes stay on {@this phone}.',
   'voiceIntro.noAiAsk': 'No AI is set up yet, so I can’t understand a free introduction. I can ask you a few questions instead: your answers are kept as you give them, and you check them before they are saved. You can choose an AI later in Settings › Assistant.',
@@ -1871,12 +1873,10 @@ export const en = {
   'onboarding.aiLead':
     'Qutai works with your own key from Anthropic, OpenAI, Google or OpenRouter, or with your own OpenAI-compatible server. Add it now, or later in Settings.',
   'onboarding.protectionTitle': 'Browse without the clutter',
-  'onboarding.protectionLead': 'Choose how Qutai protects you. You can change these any time in Settings.',
-  'onboarding.blockAdsHint':
-    'Requests to ad and tracker domains are blocked. When on, Qutai downloads filter lists (EasyList, EasyPrivacy) from their publishers.',
-  'onboarding.trackersHint': 'Stops other sites from following you across the web with cookies.',
-  'onboarding.cookieBannersHint': 'Hides cookie consent pop-ups on most sites.',
-  'onboarding.httpsOnlyHint': 'Opens sites over a secure connection and asks before falling back.',
+  'onboarding.protectionLead': 'Choose how Qutai protects you.',
+  'onboarding.protectAllHint':
+    'Blocks ads, trackers and video ads, and hides cookie banners. When on, Qutai downloads filter lists (EasyList, EasyPrivacy) from their publishers.',
+  'onboarding.protectionDetails': 'Each of these has its own switch in Settings › Privacy and security.',
   'onboarding.backgroundTitle': 'When you leave Qutai',
   'onboarding.backgroundLead': 'A task you give the assistant can stop when you leave the app, or keep working while you do something else.',
   'onboarding.backgroundHint': 'The task goes on when you leave Qutai or lock the screen, with a notification showing what it is doing and a Stop button. Steps that need you (confirmations, questions) pause it and notify you. Uses some battery; never for incognito conversations. Turning it on asks to allow notifications.',

@@ -9,7 +9,8 @@ import {
   MemoryStore,
   sensitiveReason,
 } from '../agent/memory';
-import { Db } from './db';
+import { cleanAsked } from '../agent/preferenceAsk';
+import { Db, getJson, setJson } from './db';
 import { randomBase36 } from '../utils/ids';
 
 type Row = {
@@ -187,6 +188,9 @@ export async function clearMemories(db: Db): Promise<void> {
   await db.runAsync('DELETE FROM memories', []);
 }
 
+/** Which "getting to know you" topics the assistant already asked about (agent/preferenceAsk.ts, `MEM-27`). */
+const ASKED_KEY = 'preferences_asked';
+
 /** The on-device memory store used by the agent. */
 export function deviceMemoryStore(getDb: () => Promise<Db>): MemoryStore {
   return {
@@ -197,5 +201,10 @@ export function deviceMemoryStore(getDb: () => Promise<Db>): MemoryStore {
       return row ? toMemory(row) : null;
     },
     remove: async (id) => deleteMemory(await getDb(), id),
+    asked: async () => cleanAsked(await getJson(await getDb(), ASKED_KEY)),
+    markAsked: async (topic) => {
+      const db = await getDb();
+      await setJson(db, ASKED_KEY, [...new Set([...cleanAsked(await getJson(db, ASKED_KEY)), topic])]);
+    },
   };
 }

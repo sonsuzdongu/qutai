@@ -547,7 +547,9 @@ async function systemPrompt(opts: AgentOptions): Promise<{ text: string; memory?
   const custom = customInstructionsPrompt(opts.customInstructions ?? '');
   if (!opts.memory) return { text: SYSTEM_PROMPT + search + custom };
   const memories = await opts.memory.list().catch(() => []);
-  const section = memoryPrompt(memories, !opts.privacy?.touchedIncognito, opts.serverLimits?.maxMemoryChars);
+  // Without a store that keeps what was asked, the assistant is never told to ask (`MEM-27`).
+  const asked = opts.memory.asked ? await opts.memory.asked().catch(() => undefined) : undefined;
+  const section = memoryPrompt(memories, !opts.privacy?.touchedIncognito, opts.serverLimits?.maxMemoryChars, asked);
   const count = section.split('\n- [').length - 1;
   return { text: SYSTEM_PROMPT + search + section + custom, memory: { text: section, count } };
 }

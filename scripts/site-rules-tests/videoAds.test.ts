@@ -1,6 +1,6 @@
 // "Block video ads" (src/content/videoAds.ts): the cleaning function the page runs (tested as the same JavaScript
 // that ships), the page script's host and off-site checks, the fallback when an ad plays anyway (muted, sent to its
-// end, skipped, sound given back) and the setting's default (off, owner 21 Nov 2026). Hosts and addresses come from
+// end, skipped, sound given back) and the setting's default (on since 30 Nov 2026, owner; off before). Hosts and addresses come from
 // the rules table, never written out here.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -21,8 +21,8 @@ const withAds = () => ({
   adBreakHeartbeatParams: 'Q0FB',
 });
 
-test('the setting is off by default', () => {
-  assert.equal(DEFAULT_SETTINGS.blockVideoAds, false);
+test('the setting is on by default (owner, 30 Nov 2026: "video reklam engellemeyi default on yapalım")', () => {
+  assert.equal(DEFAULT_SETTINGS.blockVideoAds, true);
 });
 
 test('ad fields are removed from a player response; playback data stays', () => {

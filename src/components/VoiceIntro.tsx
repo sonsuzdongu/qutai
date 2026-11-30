@@ -27,7 +27,7 @@ import {
 } from '../device/voiceInput';
 import { getLanguage, MessageKey, t } from '../i18n';
 import { answersTurn, ExtractionError, MAX_TRANSCRIPT_CHARS, transcriptTurn } from '../intro/extract';
-import { canSubmit, finalExtraction, hasBack, introReducer, leavesFlow, pendingAnswers, START, type FlowState } from '../intro/flow';
+import { canSubmit, finalExtraction, hasBack, introReducer, leavesFlow, pendingAnswers, startState, type FlowState } from '../intro/flow';
 import type { FollowUp, FollowUpAnswer } from '../intro/followUps';
 import { FillFromLocation } from './FillFromLocation';
 import { introWrites, reviewRows, withReplacements, withStyleLine, type ReviewRow } from '../intro/items';
@@ -83,15 +83,17 @@ type Props = {
   transition?: (change: () => void) => void;
   /** This flow's back step for the screen around it (false: at its start). */
   registerBack: (handler: (() => boolean) | null) => void;
+  /** First-run setup: only the name and the city are asked, and there is no "saved" page (`INTRO-36`). */
+  brief?: boolean;
 };
 
 const STYLE_LINES = () => [t('profile.style.shortLine'), t('profile.style.detailedLine')];
 
-export function VoiceIntro({ ai, voice, onInstructions, onExit, transition, registerBack }: Props) {
+export function VoiceIntro({ ai, voice, onInstructions, onExit, transition, registerBack, brief = false }: Props) {
   const styles = useStyles();
   const palette = usePalette();
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const [state, dispatchRaw] = useReducer(introReducer, START);
+  const [state, dispatchRaw] = useReducer(introReducer, brief, startState);
   const phase = state.phase;
   const [rows, setRows] = useState<ReviewRow[]>([]);
   const [readAloud, setReadAloud] = useState(false);
@@ -423,6 +425,7 @@ export function VoiceIntro({ ai, voice, onInstructions, onExit, transition, regi
     <KeyboardAwareScrollView ref={scrollRef} contentContainerStyle={styles.content} footer={footer}>
       {phase.name === 'choose' && (
         <ChoosePage
+          brief={brief}
           ai={!!ai}
           credits={ai?.provider === 'qutai'}
           onSpeak={() => dispatch({ type: 'chooseSpeak' })}
@@ -432,7 +435,7 @@ export function VoiceIntro({ ai, voice, onInstructions, onExit, transition, regi
       )}
 
       {phase.name === 'intro' && (
-        <IntroPage ai={!!ai} credits={ai?.provider === 'qutai'} onSpeak={speakIntro} notice={state.notice === 'noSpeech' ? t('voice.error.noSpeech') : voiceNotice} />
+        <IntroPage brief={brief} ai={!!ai} credits={ai?.provider === 'qutai'} onSpeak={speakIntro} notice={state.notice === 'noSpeech' ? t('voice.error.noSpeech') : voiceNotice} />
       )}
 
       {phase.name === 'listening' && (
@@ -669,7 +672,10 @@ const MENTIONS: { key: MessageKey; icon: IconName }[] = [
   { key: 'voiceIntro.mention.style', icon: 'preferences' },
 ];
 
-function IntroPage({ ai, credits, onSpeak, notice }: { ai: boolean; credits: boolean; onSpeak: () => void; notice: string | null }) {
+/** Not suggested in first-run setup: the assistant asks about these when they first matter (`INTRO-36`, `MEM-27`). */
+const SETUP_UNMENTIONED: MessageKey[] = ['voiceIntro.mention.food', 'voiceIntro.mention.shopping'];
+
+function IntroPage({ ai, credits, onSpeak, notice, brief }: { ai: boolean; credits: boolean; onSpeak: () => void; notice: string | null; brief: boolean }) {
   const styles = useStyles();
   const palette = usePalette();
   return (
@@ -702,7 +708,7 @@ function IntroPage({ ai, credits, onSpeak, notice }: { ai: boolean; credits: boo
         {t('voiceIntro.mentionTitle')}
       </Text>
       <View style={styles.mentions}>
-        {MENTIONS.map((m) => (
+        {MENTIONS.filter((m) => !brief || !SETUP_UNMENTIONED.includes(m.key)).map((m) => (
           <View key={m.key} style={styles.mention}>
             <Icon name={m.icon} size={18} color={palette.textSecondary} />
             <Text style={styles.mentionText}>{t(m.key)}</Text>
@@ -717,12 +723,15 @@ function IntroPage({ ai, credits, onSpeak, notice }: { ai: boolean; credits: boo
 function ChoosePage({
   ai,
   credits,
+  brief,
   onSpeak,
   onType,
   onAsk,
 }: {
   ai: boolean;
   credits: boolean;
+  /** First-run setup: "Ask me questions" asks two questions, not four. */
+  brief: boolean;
   onSpeak: () => void;
   onType: () => void;
   onAsk: () => void;
@@ -742,7 +751,7 @@ function ChoosePage({
         <Choice icon="microphone" title={t('voiceIntro.choice.speak')} body={t('voiceIntro.choice.speakHint')} onPress={onSpeak} />
       )}
       {ai && <Choice icon="keyboard" title={t('voiceIntro.choice.type')} body={t('voiceIntro.choice.typeHint')} onPress={onType} />}
-      <Choice icon="message" title={t('voiceIntro.choice.ask')} body={t('voiceIntro.choice.askHint')} onPress={onAsk} />
+      <Choice icon="message" title={t('voiceIntro.choice.ask')} body={t(brief ? 'voiceIntro.choice.askHintSetup' : 'voiceIntro.choice.askHint')} onPress={onAsk} />
       {ai && (
         <View style={styles.privacy}>
           <Icon name="secure" size={16} color={palette.textSecondary} />

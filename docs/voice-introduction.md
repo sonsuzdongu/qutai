@@ -6,6 +6,11 @@ at most three fixed follow-up questions about important things not mentioned; th
 saved before they confirm. The typed questions (`ProfileQuestions`) stay as the alternative and as the way out of every
 failure.
 
+**First-run setup uses a short form since 30 Nov 2026** (`INTRO-36`, `brief` in `flow.ts`): only the name and the city
+are asked (follow-ups and "Ask me questions"), food and shopping are not suggested on the microphone page, saving
+leaves the flow without the `saved` page, and the typed questions are name, city and the summary. Everything below
+describes the full form, which "Introduce yourself" on the Memory screen still uses.
+
 Code: pure logic in `src/intro/` (`extract.ts`, `followUps.ts`, `items.ts`, `flow.ts`), the request in
 `src/intro/request.ts`, the screens in `src/components/VoiceIntro.tsx`, the step around both in
 `src/components/ProfileStep.tsx`. Tests: `npm run test:intro` (`scripts/intro-tests/`).

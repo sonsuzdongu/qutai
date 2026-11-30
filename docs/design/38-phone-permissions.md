@@ -20,7 +20,7 @@ texts prepared for the App Store and Google Play forms. The full table is in [do
 
 ## The rules
 
-- **`OSPERM-1`** Nothing is asked at launch; the setup step "What Qutai may use" is optional, shows the phone's question only when a switch is turned on, and can be passed with all switches off; the camera and microphone are not in it.
+- **`OSPERM-1`** Nothing is asked at launch; the setup step "What Qutai may use" is optional, shows the phone's question only when a switch is turned on, and can be passed with all switches off; the camera and microphone are not in it. Since 30 Nov 2026 the setup step is shown only when an AI was set up in setup (`INTRO-35`); without one the permissions are asked at first use only.
   Status: Default (manager or implementing session; open to change) · Why: ask where the use is plain · Source: docs/permissions.md (intro); src/components/PermissionsStep.tsx
 - **`OSPERM-2`** Qutai never asks for a permission twice once the phone has answered; taking one back is done in the phone's settings.
   Status: Default (manager or implementing session; open to change) · Why: the phone's settings are "the only place to take a permission back" · Source: docs/permissions.md (intro)

@@ -261,6 +261,7 @@ export const ko: Record<keyof typeof en, string> = {
   'action.closeTab': '‘{title}’ 탭 닫는 중',
   'action.closeTabPlain': '탭 닫는 중',
   'action.remember': '기억하는 중: {text}',
+  'action.gettingToKnow': '사용자님을 알아가는 중',
   'action.forget': '메모리 삭제 중',
   'action.webSearch': '검색함: {query}',
   'action.readTab': '‘{title}’ 탭 읽는 중',
@@ -721,6 +722,7 @@ export const ko: Record<keyof typeof en, string> = {
   'voiceIntro.choice.typeHint': '자신의 말로 몇 문장 적어 주세요.',
   'voiceIntro.choice.ask': '질문해 주세요',
   'voiceIntro.choice.askHint': '짧은 질문 네 개를 하나씩 드려요. 입력하거나 말로 답하고, 원하면 건너뛰세요.',
+  'voiceIntro.choice.askHintSetup': '짧은 질문 두 개: 이름과 사는 도시를 여쭤봐요. 입력하거나 말로 답하고, 원하면 건너뛰세요.',
   'voiceIntro.choosePrivacy': '말하거나 입력한 내용은 메모로 정리되도록 AI 제공업체로 전송됩니다. 확인하기 전에는 아무것도 저장되지 않으며, 메모는 {@이 휴대전화}에 남습니다.',
   'voiceIntro.choosePrivacyCredits': '말하거나 입력한 내용은 메모로 정리되도록 Qutai의 AI 서비스로 전송되며, 크레딧이 사용됩니다. 확인하기 전에는 아무것도 저장되지 않으며, 메모는 {@이 휴대전화}에 남습니다.',
   'voiceIntro.noAiAsk': '아직 AI가 설정되지 않아 자유로운 자기소개를 이해할 수 없습니다. 대신 몇 가지 질문을 드릴 수 있어요. 답변은 주신 그대로 남고, 저장하기 전에 확인합니다. 나중에 설정 › 어시스턴트에서 AI를 선택할 수 있습니다.',
@@ -1878,12 +1880,10 @@ export const ko: Record<keyof typeof en, string> = {
   'onboarding.aiLead':
     'Qutai는 Anthropic, OpenAI, Google, OpenRouter의 개인 키나 자체 OpenAI 호환 서버로 작동합니다. 지금 추가하거나 나중에 설정에서 추가하세요.',
   'onboarding.protectionTitle': '깔끔하게 브라우징',
-  'onboarding.protectionLead': 'Qutai의 보호 방식을 선택하세요. 설정에서 언제든지 변경할 수 있습니다.',
-  'onboarding.blockAdsHint':
-    '광고 및 추적기 도메인으로 가는 요청을 차단합니다. 켜면 Qutai가 게시자로부터 필터 목록(EasyList, EasyPrivacy)을 다운로드합니다.',
-  'onboarding.trackersHint': '다른 사이트가 쿠키로 웹에서 사용자를 추적하지 못하게 합니다.',
-  'onboarding.cookieBannersHint': '대부분의 사이트에서 쿠키 동의 팝업을 숨깁니다.',
-  'onboarding.httpsOnlyHint': '사이트를 보안 연결로 열고, 보안되지 않은 연결로 전환하기 전에 묻습니다.',
+  'onboarding.protectionLead': 'Qutai의 보호 방식을 선택하세요.',
+  'onboarding.protectAllHint':
+    '광고, 추적기, 동영상 광고를 차단하고 쿠키 배너를 숨깁니다. 켜면 Qutai가 게시자로부터 필터 목록(EasyList, EasyPrivacy)을 다운로드합니다.',
+  'onboarding.protectionDetails': '각 기능은 설정 › 개인정보 보호 및 보안에서 따로 켜고 끌 수 있습니다.',
   'onboarding.backgroundTitle': 'Qutai를 나갈 때',
   'onboarding.backgroundLead': '어시스턴트에게 맡긴 작업은 앱을 나가면 중지되거나, 다른 일을 하는 동안 계속 진행될 수 있습니다.',
   'onboarding.backgroundHint': 'Qutai를 나가거나 화면을 잠가도 작업이 계속 진행되며, 진행 상황과 중지 버튼이 있는 알림이 표시됩니다. 사용자가 필요한 단계(확인, 질문)에서는 작업이 일시중지되고 알림이 표시됩니다. 배터리를 일부 사용하며, 시크릿 대화에서는 사용할 수 없습니다. 켜면 알림 허용을 요청합니다.',
