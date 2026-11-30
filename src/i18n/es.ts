@@ -638,6 +638,9 @@ export const es: Record<keyof typeof en, string> = {
   'memory.revealPrompt': 'Mostrar un recuerdo oculto',
   'memory.hiddenExplain':
     'Recuerdos ocultos: la IA solo ve qué son (por ejemplo, «número de documento nacional de identidad») y Qutai escribe el valor en un formulario él mismo después de que lo apruebes en ese sitio. Si le dijiste el valor a Qutai en un chat, se envió una vez, en el mensaje en que se lo dijiste. Límites: el sitio en el que lo completas lo recibe; Qutai lo oculta de lo que el asistente lee de las páginas y capturas de pantalla en la medida en que lo reconoce, pero no si una página lo muestra con otro formato o dentro de una imagen; y todo lo que escribas o pegues en el chat se envía como cualquier mensaje.',
+  'introOffer.title': 'Ayúdame a conocerte',
+  'introOffer.body':
+    'Dime tu nombre y tu ciudad, hablando o escribiendo, para ayudarte mejor. Es un minuto, y revisas todo antes de que se guarde.',
   'profile.introTitle': 'Déjame conocerte un poco',
   'profile.introLead':
     'Unas preguntas breves para ayudarte más rápido: cómo llamarte, tu ciudad y cómo prefieres las entregas, la comida y las respuestas. Omite lo que quieras.',
@@ -1881,10 +1884,6 @@ export const es: Record<keyof typeof en, string> = {
   'onboarding.protectAllHint':
     'Bloquea anuncios, rastreadores y anuncios de vídeo, y oculta los avisos de cookies. Si está activado, Qutai descarga listas de filtros (EasyList, EasyPrivacy) desde sus editores.',
   'onboarding.protectionDetails': 'Cada una de estas opciones tiene su propio interruptor en Configuración › Privacidad y seguridad.',
-  'onboarding.backgroundTitle': 'Cuando sales de Qutai',
-  'onboarding.backgroundLead': 'Una tarea que le das al asistente puede detenerse cuando sales de la app o seguir trabajando mientras haces otra cosa.',
-  'onboarding.backgroundHint': 'La tarea continúa cuando sales de Qutai o bloqueas la pantalla, con una notificación que muestra lo que está haciendo y un botón Detener. Los pasos que te necesitan (confirmaciones, preguntas) la pausan y te avisan. Consume algo de batería; nunca en conversaciones de incógnito. Al activarlo se pide permiso para mostrar notificaciones.',
-  'onboarding.backgroundLater': 'Puedes cambiarlo en cualquier momento en Configuración › Asistente › Tareas e historial.',
   'settings.rate': 'Valorar Qutai',
   'settings.rateUnavailable': 'La valoración aún no está disponible.',
   'address.undo': 'Deshacer',
@@ -2209,6 +2208,10 @@ export const es: Record<keyof typeof en, string> = {
   'permissions.notificationsBody': 'Para avisarte a la hora que pidas, en los recordatorios que crea el asistente y en las tareas que programas.',
   'permissions.notificationsBodyAndroid':
     'Para avisarte a la hora que pidas y mostrar las descargas y las tareas que se ejecutan en segundo plano.',
+  'permissions.notificationsBodyBackground':
+    'Para avisarte a la hora que pidas y mostrar las descargas. Una tarea que le das al asistente sigue en marcha cuando sales de Qutai, y una notificación muestra lo que está haciendo, con un botón para detenerla. Puedes desactivarlo en Configuración › Asistente › Tareas e historial.',
+  'permissions.groupAssistant': 'Para el asistente',
+  'permissions.groupBrowsing': 'Mientras navegas',
   'permissions.allowed': 'Permitido',
   'permissions.calendarLimited': 'Se pueden agregar eventos, solo al calendario predeterminado. Actívalo para permitir el acceso completo.',
   'permissions.denied': 'No permitido. Qutai volverá a preguntar cuando lo necesites por primera vez.',

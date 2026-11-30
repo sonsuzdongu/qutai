@@ -9,7 +9,8 @@ for the assistant, and the suggestions the empty assistant panel shows for the p
 
 1. **"Let me get to know you a little"** is an optional setup step (only with memory on and, since 30 Nov 2026, only
    when an AI was set up in setup, in a short form that asks only the name and the city: `INTRO-35`, `INTRO-36`; the
-   assistant asks about food and deliveries when they first matter, `MEM-27`), also reached later from
+   assistant asks about food and deliveries when they first matter, `MEM-27`; a user who sets up an AI later is asked
+   once, "Help me get to know you", after the restore offer and only while nothing is known, `INTRO-39`), also reached later from
    Settings › Assistant › Memory ("Introduce yourself", "Answer a few questions").
 2. **Voice introduction.** The first page asks "Tell me about yourself". The user talks freely (or types), edits the
    transcript, and one request to their AI turns it into notes. Qutai then asks at most three fixed follow-up

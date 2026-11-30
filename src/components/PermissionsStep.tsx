@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Platform, Pressable, Text, View } from 'react-native';
+import { backgroundTasksSupported } from '../device/backgroundTask';
 import { listWritableCalendars } from '../device/calendarChoice';
 import { chooseSharedContacts } from '../device/contacts';
 import {
@@ -31,7 +32,12 @@ const BODY: Record<PermissionKind, MessageKey> = {
   contacts: 'permissions.contactsBody',
   calendar: 'permissions.calendarBody',
   reminders: 'permissions.remindersBody',
-  notifications: Platform.OS === 'android' ? 'permissions.notificationsBodyAndroid' : 'permissions.notificationsBody',
+  // Where tasks keep working in the background (on by default, `TASK-8`), the row says so: it is why Qutai asks.
+  notifications: backgroundTasksSupported()
+    ? 'permissions.notificationsBodyBackground'
+    : Platform.OS === 'android'
+      ? 'permissions.notificationsBodyAndroid'
+      : 'permissions.notificationsBody',
 };
 
 /**

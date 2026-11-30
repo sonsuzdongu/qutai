@@ -107,6 +107,7 @@ import { KeyboardAvoidingContainer } from './src/components/KeyboardAware';
 import { LibraryScreen, LibraryTab } from './src/components/LibraryScreen';
 import { IconItem, MenuItem, PageMenu } from './src/components/PageMenu';
 import type { SettingsPage } from './src/components/SettingsModal';
+import { IntroOffer } from './src/components/IntroOffer';
 import { ServerRestoreOffer } from './src/components/ServerRestoreOffer';
 import { useServerBackupLifecycle } from './src/backup/server/useServerBackupLifecycle';
 import {
@@ -633,6 +634,8 @@ function BrowserApp({
   };
   // The first-run introduction to the Qutai button (once; Settings › Assistant shows it again).
   const [introPending, setIntroPending] = useState(false);
+  /** The restore offer after a sign-in was answered or is not due: only then may the introduction be offered. */
+  const [restoreSettled, setRestoreSettled] = useState(false);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     assistantIntroSeen().then((seen) => {
@@ -2775,7 +2778,19 @@ function BrowserApp({
           onNotice={toast.show}
         />
         <AppImportHost onNotice={toast.show} />
-        <ServerRestoreOffer ready={!lock && !settingsVisible && !introPending && !running} appLock={settings.appLock} />
+        <ServerRestoreOffer
+          ready={!lock && !settingsVisible && !introPending && !running}
+          appLock={settings.appLock}
+          onSettled={setRestoreSettled}
+        />
+        {/* Once, after an AI was set up outside setup and nothing is known about the user yet (INTRO-39). */}
+        <IntroOffer
+          settings={settings}
+          changeSettings={changeSettings}
+          ready={!lock && !settingsVisible && !introPending && !running && !panelOpen && !tabsVisible}
+          incognito={browser.tabs.some((x) => x.incognito)}
+          restoreSettled={restoreSettled}
+        />
         <ContextMenuSheet
           target={context?.target ?? null}
           actions={context ? contextActions(context.tab, context.target) : []}

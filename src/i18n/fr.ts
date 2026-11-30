@@ -639,6 +639,9 @@ export const fr: Record<keyof typeof en, string> = {
   'memory.revealPrompt': 'Afficher un souvenir masqué',
   'memory.hiddenExplain':
     'Souvenirs masqués : l’IA voit seulement ce qu’ils sont (par exemple « numéro de carte d’identité »), et Qutai saisit lui-même la valeur dans un formulaire après votre accord sur ce site. Si vous avez donné la valeur à Qutai dans une conversation, elle a été envoyée une fois, dans le message où vous l’avez donnée. Limites : le site sur lequel vous remplissez le formulaire la reçoit ; Qutai la masque dans ce que l’assistant relit des pages et des captures d’écran dans la mesure où il la reconnaît, mais pas si une page l’affiche sous un autre format ou dans une image ; et tout ce que vous saisissez ou collez dans la conversation est envoyé comme n’importe quel message.',
+  'introOffer.title': 'Aidez-moi à vous connaître',
+  'introOffer.body':
+    'Dites-moi votre prénom et votre ville, à l’oral ou par écrit, pour que je vous aide mieux. Cela prend une minute, et vous vérifiez tout avant l’enregistrement.',
   'profile.introTitle': 'Faisons un peu connaissance',
   'profile.introLead':
     'Quelques questions rapides pour que je puisse vous aider plus vite : comment vous appeler, votre ville, vos préférences pour les livraisons, l’alimentation et les réponses. Passez ce que vous voulez.',
@@ -1885,10 +1888,6 @@ export const fr: Record<keyof typeof en, string> = {
   'onboarding.protectAllHint':
     'Bloque les publicités, les traceurs et les publicités vidéo, et masque les bannières de cookies. Si cette option est activée, Qutai télécharge des listes de filtres (EasyList, EasyPrivacy) depuis leurs éditeurs.',
   'onboarding.protectionDetails': 'Chacune de ces protections a son propre réglage dans Paramètres › Confidentialité et sécurité.',
-  'onboarding.backgroundTitle': 'Quand vous quittez Qutai',
-  'onboarding.backgroundLead': 'Une tâche confiée à l’assistant peut s’arrêter quand vous quittez l’application, ou se poursuivre pendant que vous faites autre chose.',
-  'onboarding.backgroundHint': 'La tâche se poursuit quand vous quittez Qutai ou verrouillez l’écran, avec une notification indiquant ce qu’elle fait et un bouton Arrêter. Les étapes qui nécessitent votre intervention (confirmations, questions) la mettent en pause et vous préviennent. Consomme un peu de batterie ; jamais pour les conversations privées. L’activation demande l’autorisation d’envoyer des notifications.',
-  'onboarding.backgroundLater': 'Vous pouvez modifier ce choix à tout moment dans Paramètres › Assistant › Tâches et historique.',
   'settings.rate': 'Noter Qutai',
   'settings.rateUnavailable': 'La notation n’est pas encore disponible.',
   'address.undo': 'Annuler',
@@ -2214,6 +2213,10 @@ export const fr: Record<keyof typeof en, string> = {
   'permissions.notificationsBody': 'Pour vous prévenir à l’heure demandée, pour les rappels créés par l’assistant et les tâches que vous programmez.',
   'permissions.notificationsBodyAndroid':
     'Pour vous prévenir à l’heure demandée, et pour afficher les téléchargements et les tâches qui s’exécutent en arrière-plan.',
+  'permissions.notificationsBodyBackground':
+    'Pour vous prévenir à l’heure demandée et afficher les téléchargements. Une tâche confiée à l’assistant continue quand vous quittez Qutai, et une notification montre ce qu’il fait, avec un bouton Arrêter. Vous pouvez désactiver cela dans Paramètres › Assistant › Tâches et historique.',
+  'permissions.groupAssistant': 'Pour l’assistant',
+  'permissions.groupBrowsing': 'Pendant la navigation',
   'permissions.allowed': 'Autorisé',
   'permissions.calendarLimited': 'Des événements peuvent être ajoutés, uniquement à l’agenda par défaut. Activez pour autoriser l’accès complet.',
   'permissions.denied': 'Non autorisé. Qutai vous le redemandera la première fois que vous en aurez besoin.',

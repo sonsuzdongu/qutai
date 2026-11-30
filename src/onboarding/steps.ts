@@ -2,34 +2,12 @@ import type { Settings } from '../storage/settings';
 
 /**
  * Which steps first-run setup shows, and the protection step's single choice (docs/design/31-onboarding.md,
- * `INTRO-35`, `INTRO-37`). Pure, so it is tested without the screen (scripts/intro-tests/setupSteps.test.ts).
+ * `INTRO-35`, `INTRO-37`, `INTRO-38`). Pure, so it is tested without the screen (scripts/intro-tests/setupSteps.test.ts).
  */
 
-export type Step = 'language' | 'welcome' | 'legal' | 'ai' | 'permissions' | 'profile' | 'background' | 'protection';
+export type Step = 'language' | 'welcome' | 'legal' | 'ai' | 'permissions' | 'profile';
 
-export const ALL_STEPS: Step[] = [
-  'language',
-  'welcome',
-  'legal',
-  'ai',
-  'permissions',
-  'profile',
-  'background',
-  'protection',
-];
-
-/**
- * The steps that only serve the assistant: shown only when an AI was set up in the AI step (signed in for Qutai
- * Credits, or an own provider key). Without one they are left out; the phone's permissions are then asked at first
- * use, the introduction is on the Memory screen and the background switch in Settings.
- */
-export const ASSISTANT_STEPS: Step[] = ['permissions', 'profile', 'background'];
-
-/**
- * Assistant steps that are left out of setup even when an AI was set up (asked at first use instead). Empty today;
- * whether 'permissions' and 'background' move here is the owner's open question of 30 Nov 2026.
- */
-export const ASKED_AT_FIRST_USE: Step[] = [];
+export const ALL_STEPS: Step[] = ['language', 'welcome', 'legal', 'ai', 'permissions', 'profile'];
 
 export type SetupFacts = {
   /** Only the privacy policy and terms changed: that step alone. */
@@ -38,27 +16,34 @@ export type SetupFacts = {
   aiSetUp: boolean;
   /** Memory is on (the get-to-know-you step only fills memory). */
   memoryEnabled: boolean;
-  /** This build can keep tasks working in the background (Android). */
-  backgroundTasks: boolean;
+  /** Something is already known about the user (a saved memory): the get-to-know-you step is not shown again. */
+  known: boolean;
   /** The language can be chosen in setup. */
   languageChoice: boolean;
 };
 
 /**
- * The steps, in order. Everything that depends on `aiSetUp` comes after the AI step, so the index of a step up to
- * and including 'ai' never changes when the answer does (the step dots and Back stay right).
+ * The steps, in order (owner, 30 Nov 2026). "What Qutai may use" ('permissions') is shown to everyone: with an AI set
+ * up it has the phone's permissions (the notification row says that tasks keep working in the background) and the
+ * blocking choice; without one it is the blocking choice alone (`permissionsContent`). There is no separate protection
+ * step, no background step and no search engine choice. The get-to-know-you step comes only with an AI set up, memory
+ * on and nothing known about the user yet.
+ *
+ * Everything that depends on `aiSetUp` comes after the AI step, so the index of a step up to and including 'ai' never
+ * changes when the answer does (the step dots and Back stay right).
  */
 export function setupSteps(facts: SetupFacts): Step[] {
   if (facts.legalOnly) return ['legal'];
   return ALL_STEPS.filter((step) => {
     if (step === 'language') return facts.languageChoice;
-    if (ASSISTANT_STEPS.includes(step)) {
-      if (!facts.aiSetUp || ASKED_AT_FIRST_USE.includes(step)) return false;
-      if (step === 'profile') return facts.memoryEnabled;
-      if (step === 'background') return facts.backgroundTasks;
-    }
+    if (step === 'profile') return facts.aiSetUp && facts.memoryEnabled && !facts.known;
     return true;
   });
+}
+
+/** What "What Qutai may use" holds: the assistant's phone permissions only when an AI was set up; blocking always. */
+export function permissionsContent(aiSetUp: boolean): { permissions: boolean; blocking: true } {
+  return { permissions: aiSetUp, blocking: true };
 }
 
 /** What the protection step's one switch turns on and off together. */

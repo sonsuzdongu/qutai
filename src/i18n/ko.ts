@@ -638,6 +638,9 @@ export const ko: Record<keyof typeof en, string> = {
   'memory.revealPrompt': '숨겨진 메모리 표시',
   'memory.hiddenExplain':
     '숨겨진 메모리: AI에는 항목의 종류(예: ‘주민등록번호’)만 표시되며, 해당 사이트에서 동의하면 Qutai가 값을 직접 양식에 입력합니다. 대화에서 Qutai에게 값을 말했다면 그 메시지로 한 번 전송된 것입니다. 한계: 입력하는 사이트는 값을 받습니다. Qutai는 어시스턴트가 페이지와 스크린샷에서 다시 읽는 내용에서 인식할 수 있는 범위까지 값을 숨기지만, 페이지가 다른 형식으로 표시하거나 이미지 안에 있으면 숨기지 못합니다. 또한 대화에 입력하거나 붙여넣은 내용은 다른 메시지처럼 전송됩니다.',
+  'introOffer.title': '저에게 자신을 소개해 주세요',
+  'introOffer.body':
+    '이름과 사는 도시를 말이나 글로 알려 주시면 더 잘 도와드릴 수 있어요. 1분이면 되고, 저장하기 전에 모두 확인하실 수 있습니다.',
   'profile.introTitle': '몇 가지 여쭤보겠습니다',
   'profile.introLead':
     '더 빨리 도와드릴 수 있도록 몇 가지 간단히 여쭤보겠습니다. 부를 이름, 사는 도시, 선호하는 배송·음식·답변 방식 등입니다. 원하지 않는 질문은 건너뛰세요.',
@@ -1884,10 +1887,6 @@ export const ko: Record<keyof typeof en, string> = {
   'onboarding.protectAllHint':
     '광고, 추적기, 동영상 광고를 차단하고 쿠키 배너를 숨깁니다. 켜면 Qutai가 게시자로부터 필터 목록(EasyList, EasyPrivacy)을 다운로드합니다.',
   'onboarding.protectionDetails': '각 기능은 설정 › 개인정보 보호 및 보안에서 따로 켜고 끌 수 있습니다.',
-  'onboarding.backgroundTitle': 'Qutai를 나갈 때',
-  'onboarding.backgroundLead': '어시스턴트에게 맡긴 작업은 앱을 나가면 중지되거나, 다른 일을 하는 동안 계속 진행될 수 있습니다.',
-  'onboarding.backgroundHint': 'Qutai를 나가거나 화면을 잠가도 작업이 계속 진행되며, 진행 상황과 중지 버튼이 있는 알림이 표시됩니다. 사용자가 필요한 단계(확인, 질문)에서는 작업이 일시중지되고 알림이 표시됩니다. 배터리를 일부 사용하며, 시크릿 대화에서는 사용할 수 없습니다. 켜면 알림 허용을 요청합니다.',
-  'onboarding.backgroundLater': '설정 › 어시스턴트 › 작업 및 기록에서 언제든지 변경할 수 있습니다.',
   'settings.rate': 'Qutai 평가하기',
   'settings.rateUnavailable': '아직 평가할 수 없습니다.',
   'address.undo': '실행취소',
@@ -2213,6 +2212,10 @@ export const ko: Record<keyof typeof en, string> = {
   'permissions.notificationsBody': '어시스턴트가 설정한 리마인더와 예약한 작업을 요청한 시간에 알려 주기 위해 사용합니다.',
   'permissions.notificationsBodyAndroid':
     '요청한 시간에 알려 주고, 다운로드와 백그라운드에서 진행 중인 작업을 표시하기 위해 사용합니다.',
+  'permissions.notificationsBodyBackground':
+    '요청한 시간에 알려 드리고 다운로드를 표시하는 데 사용합니다. 어시스턴트에게 맡긴 작업은 Qutai를 나가도 계속 진행되며, 무엇을 하는지 중지 버튼이 있는 알림에 표시됩니다. 설정 › 어시스턴트 › 작업 및 기록에서 끌 수 있습니다.',
+  'permissions.groupAssistant': '어시스턴트용',
+  'permissions.groupBrowsing': '탐색할 때',
   'permissions.allowed': '허용됨',
   'permissions.calendarLimited': '기본 캘린더에만 일정을 추가할 수 있습니다. 전체 접근을 허용하려면 켜세요.',
   'permissions.denied': '허용되지 않음. 처음 필요할 때 Qutai가 다시 묻습니다.',

@@ -629,6 +629,9 @@ export const tr: Record<keyof typeof en, string> = {
   'memory.revealPrompt': 'Gizli bir bilgiyi göster',
   'memory.hiddenExplain':
     'Gizli bilgiler: Yapay zekâ yalnızca ne olduklarını görür (örneğin "T.C. kimlik numarası"); değeri forma, o sitede siz onayladıktan sonra Qutai kendisi yazar. Değeri Qutai’a bir sohbette söylediyseniz, söylediğiniz o mesajda bir kez gönderildi. Sınırlar: doldurduğunuz site değeri alır; Qutai, asistanın sayfalardan ve ekran görüntülerinden geri okuduklarında tanıyabildiği ölçüde gizler, ama bir sayfa onu farklı biçimde ya da bir görselin içinde gösterirse gizleyemez; sohbete kendiniz yazdığınız ya da yapıştırdığınız her şey diğer mesajlar gibi gönderilir.',
+  'introOffer.title': 'Sizi tanımama yardım edin',
+  'introOffer.body':
+    'Adınızı ve yaşadığınız şehri konuşarak ya da yazarak söyleyin, size daha iyi yardımcı olayım. Bir dakikanızı alır; kaydedilmeden önce her şeyi siz kontrol edersiniz.',
   'profile.introTitle': 'Sizi biraz tanıyayım',
   'profile.introLead':
     'Size daha hızlı yardım edebilmem için birkaç kısa soru: size nasıl hitap edeyim, hangi şehirdesiniz, teslimatı, yemeği ve yanıtları nasıl seversiniz. İstediğinizi atlayabilirsiniz.',
@@ -1879,10 +1882,6 @@ export const tr: Record<keyof typeof en, string> = {
   'onboarding.protectAllHint':
     'Reklamları, izleyicileri ve video reklamlarını engeller, çerez bildirimlerini gizler. Açıkken Qutai filtre listelerini (EasyList, EasyPrivacy) yayıncılarından indirir.',
   'onboarding.protectionDetails': 'Bunları tek tek açıp kapatmak isterseniz Ayarlar › Gizlilik ve güvenlik bölümüne bakabilirsiniz.',
-  'onboarding.backgroundTitle': 'Qutai’dan çıktığınızda',
-  'onboarding.backgroundLead': 'Asistana verdiğiniz bir görev, uygulamadan çıktığınızda durabilir ya da siz başka bir şeyle uğraşırken çalışmaya devam edebilir.',
-  'onboarding.backgroundHint': 'Görev, Qutai’dan çıktığınızda veya ekranı kilitlediğinizde sürer; ne yaptığını gösteren bir bildirim ve Durdur düğmesi olur. Size ihtiyaç duyan adımlar (onaylar, sorular) görevi duraklatır ve sizi bildirimle haberdar eder. Biraz pil kullanır; gizli sohbetlerde çalışmaz. Açınca bildirimlere izin vermeniz istenir.',
-  'onboarding.backgroundLater': 'Bunu istediğiniz zaman Ayarlar › Asistan › Görevler ve geçmiş bölümünden değiştirebilirsiniz.',
   'settings.rate': 'Qutai’ı değerlendirin',
   'onboarding.legal1Pro': 'Gezinme verileriniz {@bu telefonda} kalır. Qutai’ın sunucusu yalnızca hesabınız ve seçerseniz Qutai Kredileri için kullanılır.',
   'onboarding.legal2Pro': 'Kendi anahtarınızla mesajlar ve sayfa içeriği doğrudan yapay zekâ sağlayıcınıza gider. Qutai Kredileriyle Qutai’ın sunucusundan geçer; sunucu bunları saklamaz ve kayda geçirmez.',
@@ -2211,6 +2210,10 @@ export const tr: Record<keyof typeof en, string> = {
     'İstediğiniz saatte size hatırlatmak için: asistanın kurduğu hatırlatmalar ve zamanladığınız görevler.',
   'permissions.notificationsBodyAndroid':
     'İstediğiniz saatte size hatırlatmak, indirmeleri ve arka planda çalışan görevleri göstermek için.',
+  'permissions.notificationsBodyBackground':
+    'İstediğiniz saatte size hatırlatmak ve indirmeleri göstermek için. Asistana verdiğiniz görev siz Qutai’dan çıkınca da çalışmaya devam eder; ne yaptığını Durdur düğmesi olan bir bildirimde görürsünüz. Bunu Ayarlar › Asistan › Görevler ve geçmiş bölümünden kapatabilirsiniz.',
+  'permissions.groupAssistant': 'Asistan için',
+  'permissions.groupBrowsing': 'Gezinirken',
   'permissions.allowed': 'İzin verildi',
   'permissions.calendarLimited': 'Etkinlikler yalnızca varsayılan takvime eklenebilir. Tam erişim için açın.',
   'permissions.denied': 'İzin verilmedi. Qutai ilk gerektiğinde yeniden sorar.',

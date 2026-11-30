@@ -26,15 +26,14 @@ import { creditsEnabled } from '../config/features';
 import { creditsConsented } from '../credits';
 import { providerToSave } from '../credits/gate';
 import { SETUP_START, setupReducer, type SetupEvent } from '../credits/setupFlow';
-import { SEARCH_ENGINE_ORDER, SEARCH_ENGINES } from '../browser/search';
-import { backgroundTasksSupported } from '../device/backgroundTask';
-import { ensureNotificationPermission } from '../device/notifications';
-import { openSettingsOrExplain } from '../device/settings';
 import { getLanguage, LANGUAGE_INFO, LANGUAGES, t, type Language } from '../i18n';
 import { chooseSetupLanguage, setupLanguageAvailable, setupLanguageStart } from '../i18n/appLanguage';
 import { noteAcceptedLegalVersion } from '../legal/accepted';
 import { LEGAL_VERSION, LegalKind } from '../legal/documents';
-import { protectionOn, setProtection, setupSteps } from '../onboarding/steps';
+import { markIntroOffered } from '../intro/offerStore';
+import { permissionsContent, protectionOn, setProtection, setupSteps } from '../onboarding/steps';
+import { getDb } from '../storage/db';
+import { listMemories } from '../storage/memory';
 import type { Settings } from '../storage/settings';
 import { Aurora } from '../ui/Aurora';
 import { GradientButton, GradientText } from '../ui/BrandGradient';
@@ -72,13 +71,13 @@ type Props = {
 /**
  * First-run setup: the app's language (the same setting as Settings › Language; src/i18n/appLanguage.ts), what Qutai is, privacy policy and terms (must be accepted), the AI provider and
  * key (can be skipped; in pro mode Qutai Credits leads, with sign-in, the balance and buying credits, and the own key
- * is a separate path: QutaiSetup), then, only when an AI was set up in that step (`INTRO-35`; src/onboarding/steps.ts):
- * the phone permissions the assistant can use (each optional, asked only when its switch is turned on;
- * PermissionsStep), "Let me get to know you" (optional, only with memory on; ProfileStep in its short form: "Tell me
- * about yourself" by voice or typing, or the name and the city as questions, `INTRO-36`) and whether tasks keep
- * working in the background (Android, with a build that has it; turning it on asks for notifications); and last, for
- * everyone, protection against ads and trackers as one switch (`INTRO-37`). Making Qutai the default browser is not a
- * setup step (`INTRO-30`); it stays in Settings.
+ * is a separate path: QutaiSetup), then "What Qutai may use" (`INTRO-38`; src/onboarding/steps.ts): for everyone the one
+ * switch against ads and trackers (`INTRO-37`), and only when an AI was set up in the step before (`INTRO-35`) the phone
+ * permissions the assistant can use above it (each optional, asked only when its switch is turned on; PermissionsStep;
+ * the notification row says that tasks keep working in the background, which is on by default, `TASK-8`); and last,
+ * only with an AI set up, memory on and nothing known about the user yet, "Let me get to know you" (ProfileStep in its
+ * short form, `INTRO-36`, `INTRO-39`). No background step, no search engine choice (Google is the default; both are in
+ * Settings). Making Qutai the default browser is not a setup step (`INTRO-30`); it stays in Settings.
  */
 export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
   const styles = useStyles();
@@ -87,11 +86,19 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
   // serve the assistant are left out (`INTRO-35`). They all come after the AI step, so the dots and Back stay right.
   const [aiSetUp, setAiSetUp] = useState(false);
   // Memory is on unless turned off; the questions only fill memory, so without it they are left out.
+  // Something is already known about the user (a memory saved before this setup): not asked again (`INTRO-39`).
+  const [known, setKnown] = useState(false);
+  useEffect(() => {
+    getDb()
+      .then(listMemories)
+      .then((memories) => setKnown(memories.length > 0))
+      .catch(() => {});
+  }, []);
   const steps = setupSteps({
     legalOnly,
     aiSetUp,
     memoryEnabled: settings.memoryEnabled,
-    backgroundTasks: backgroundTasksSupported(),
+    known,
     languageChoice: setupLanguageAvailable(),
   });
   const profileBack = useRef<(() => boolean) | null>(null);
@@ -208,6 +215,8 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
     if (!last) return go(index + 1);
     if (finished.current) return;
     finished.current = true;
+    // The get-to-know-you step was shown here: the one-time offer in the browser is not made as well (`INTRO-39`).
+    if (steps.includes('profile')) markIntroOffered().catch(() => {});
     // Product analytics (pro builds): sent only if the user later allows it (src/analytics, SRV-31).
     noteSetupFinished();
     onDone(finalSettings());
@@ -234,14 +243,6 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
     afterRestore: markAssistantIntroSeen,
   };
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setDraft((d) => ({ ...d, [key]: value }));
-  /** The notification permission, asked when background tasks are turned on (their progress shows there). */
-  const [notifications, setNotifications] = useState<'granted' | 'denied' | 'blocked' | null>(null);
-  const setBackgroundTasks = async (on: boolean) => {
-    set('backgroundTasks', on);
-    if (!on) return;
-    setNotifications(await ensureNotificationPermission().catch(() => 'denied' as const));
-  };
-
   const primary =
     step === 'welcome'
       ? t('onboarding.start')
@@ -337,7 +338,7 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
                     customInstructions: cleanCustomInstructions(update(d.customInstructions)),
                   }))
                 }
-                onDone={() => go(index + 1)}
+                onDone={advance}
                 registerBack={(handler) => {
                   profileBack.current = handler;
                 }}
@@ -524,85 +525,54 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
                     </>
                   )}
 
-                  {step === 'permissions' && (
-                    <>
-                      <Text style={styles.title} accessibilityRole="header">
-                        {t('permissions.title')}
-                      </Text>
-                      <Text style={styles.lead}>{t('permissions.lead')}</Text>
-                      <PermissionsStep />
-                      <Text style={styles.hint}>{t('permissions.later')}</Text>
-                    </>
-                  )}
-
-                  {step === 'background' && (
-                    <>
-                      <Text style={styles.title} accessibilityRole="header">
-                        {t('onboarding.backgroundTitle')}
-                      </Text>
-                      <Text style={styles.lead}>{t('onboarding.backgroundLead')}</Text>
-                      <View style={styles.card}>
-                        <Toggle
-                          title={t('settings.backgroundTasks')}
-                          body={t('onboarding.backgroundHint')}
-                          value={draft.backgroundTasks}
-                          onChange={setBackgroundTasks}
-                        />
-                      </View>
-                      {draft.backgroundTasks && notifications !== null && notifications !== 'granted' && (
+                  {step === 'permissions' &&
+                    (() => {
+                      // One choice for the whole group (`INTRO-37`); each switch of its own is in Settings.
+                      const blocking = (
                         <>
-                          <Text style={styles.hint}>{t('settings.backgroundTasksNoNotifications')}</Text>
-                          {notifications === 'blocked' && (
-                            <Pressable
-                              onPress={openSettingsOrExplain}
-                              style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-                              accessibilityRole="button"
-                            >
-                              <Icon name="openInNew" size={18} color={palette.tintText} />
-                              <Text style={styles.secondaryText}>{t('settings.openSystem')}</Text>
-                            </Pressable>
-                          )}
+                          <View style={styles.card}>
+                            <Toggle
+                              title={t('settings.blockAds')}
+                              body={t('onboarding.protectAllHint')}
+                              value={protectionOn(draft, Platform.OS === 'android')}
+                              onChange={(on) =>
+                                setDraft((d) => ({ ...d, ...setProtection(on, Platform.OS === 'android') }))
+                              }
+                            />
+                          </View>
+                          <Text style={styles.hint}>{t('onboarding.protectionDetails')}</Text>
                         </>
-                      )}
-                      <Text style={styles.hint}>{t('onboarding.backgroundLater')}</Text>
-                    </>
-                  )}
-
-                  {step === 'protection' && (
-                    <>
-                      <Text style={styles.title} accessibilityRole="header">
-                        {t('onboarding.protectionTitle')}
-                      </Text>
-                      <Text style={styles.lead}>{t('onboarding.protectionLead')}</Text>
-                      {/* One choice for the whole group (`INTRO-37`); each switch of its own is in Settings. */}
-                      <View style={styles.card}>
-                        <Toggle
-                          title={t('settings.blockAds')}
-                          body={t('onboarding.protectAllHint')}
-                          value={protectionOn(draft, Platform.OS === 'android')}
-                          onChange={(on) => setDraft((d) => ({ ...d, ...setProtection(on, Platform.OS === 'android') }))}
-                        />
-                      </View>
-                      <Text style={styles.hint}>{t('onboarding.protectionDetails')}</Text>
-                      <Text style={styles.label}>{t('settings.search')}</Text>
-                      <View style={styles.card}>
-                        {SEARCH_ENGINE_ORDER.map((id) => (
-                          <Pressable
-                            key={id}
-                            style={styles.option}
-                            onPress={() => set('searchEngine', id)}
-                            accessibilityRole="radio"
-                            accessibilityState={{
-                              checked: draft.searchEngine === id,
-                            }}
-                          >
-                            <Radio selected={draft.searchEngine === id} />
-                            <Text style={styles.optionText}>{SEARCH_ENGINES[id].name}</Text>
-                          </Pressable>
-                        ))}
-                      </View>
-                    </>
-                  )}
+                      );
+                      // Without an AI the assistant's permissions are left out: the screen is the blocking choice alone.
+                      if (!permissionsContent(aiSetUp).permissions) {
+                        return (
+                          <>
+                            <Text style={styles.title} accessibilityRole="header">
+                              {t('onboarding.protectionTitle')}
+                            </Text>
+                            <Text style={styles.lead}>{t('onboarding.protectionLead')}</Text>
+                            {blocking}
+                          </>
+                        );
+                      }
+                      return (
+                        <>
+                          <Text style={styles.title} accessibilityRole="header">
+                            {t('permissions.title')}
+                          </Text>
+                          <Text style={styles.lead}>{t('permissions.lead')}</Text>
+                          <Text style={styles.label} accessibilityRole="header">
+                            {t('permissions.groupAssistant')}
+                          </Text>
+                          <PermissionsStep />
+                          <Text style={styles.hint}>{t('permissions.later')}</Text>
+                          <Text style={styles.label} accessibilityRole="header">
+                            {t('permissions.groupBrowsing')}
+                          </Text>
+                          {blocking}
+                        </>
+                      );
+                    })()}
                 </View>
               </KeyboardAwareScrollView>
             )}
@@ -813,20 +783,6 @@ const useStyles = makeStyles((c) => ({
   },
   optionCompact: { paddingVertical: 6 },
   optionText: { color: c.text, fontSize: 15, flexShrink: 1 },
-  secondaryButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    minHeight: 50,
-    paddingVertical: 8,
-    borderRadius: radii.button,
-    borderWidth: 1.5,
-    borderColor: c.tint,
-    backgroundColor: c.surface,
-    marginTop: 8,
-  },
-  secondaryText: { color: c.tintText, fontSize: 16, fontWeight: '600' },
   bottom: {
     paddingHorizontal: 24,
     paddingTop: 8,

@@ -636,6 +636,9 @@ export const de: Record<keyof typeof en, string> = {
   'memory.revealPrompt': 'Verborgenen Eintrag anzeigen',
   'memory.hiddenExplain':
     'Verborgene Einträge: Die KI sieht nur, was sie sind (zum Beispiel „Personalausweisnummer“), und Qutai tippt den Wert selbst in ein Formular, nachdem Sie auf dieser Website zugestimmt haben. Wenn Sie Qutai den Wert in einem Chat genannt haben, wurde er einmal gesendet, in der Nachricht, in der Sie ihn genannt haben. Grenzen: Die Website, auf der Sie ihn eintragen, erhält ihn; Qutai verbirgt ihn in dem, was der Assistent von Seiten und Screenshots zurückliest, soweit es ihn erkennt, aber nicht, wenn eine Seite ihn umformatiert oder in einem Bild zeigt; und alles, was Sie in den Chat tippen oder einfügen, wird wie jede Nachricht gesendet.',
+  'introOffer.title': 'Helfen Sie mir, Sie kennenzulernen',
+  'introOffer.body':
+    'Sagen oder schreiben Sie mir Ihren Namen und Ihre Stadt, damit ich Ihnen besser helfen kann. Es dauert eine Minute, und Sie prüfen alles, bevor es gespeichert wird.',
   'profile.introTitle': 'Ich möchte Sie ein wenig kennenlernen',
   'profile.introLead':
     'Ein paar kurze Fragen, damit ich Ihnen schneller helfen kann: wie ich Sie nennen soll, Ihre Stadt, wie Sie Lieferungen, Essen und Antworten mögen. Überspringen Sie, was Sie möchten.',
@@ -1874,10 +1877,6 @@ export const de: Record<keyof typeof en, string> = {
   'onboarding.protectAllHint':
     'Blockiert Werbung, Tracker und Videowerbung und blendet Cookie-Banner aus. Wenn aktiviert, lädt Qutai Filterlisten (EasyList, EasyPrivacy) von ihren Herausgebern herunter.',
   'onboarding.protectionDetails': 'Jede dieser Funktionen hat einen eigenen Schalter unter Einstellungen › Datenschutz und Sicherheit.',
-  'onboarding.backgroundTitle': 'Wenn Sie Qutai verlassen',
-  'onboarding.backgroundLead': 'Eine Aufgabe für den Assistenten kann stoppen, wenn Sie die App verlassen, oder weiterlaufen, während Sie etwas anderes tun.',
-  'onboarding.backgroundHint': 'Die Aufgabe läuft weiter, wenn Sie Qutai verlassen oder den Bildschirm sperren – mit einer Benachrichtigung, die zeigt, was sie tut, und einer Stopp-Taste. Schritte, für die Sie gebraucht werden (Bestätigungen, Fragen), pausieren sie und benachrichtigen Sie. Verbraucht etwas Akku; nie bei Inkognito-Unterhaltungen. Beim Einschalten werden Sie gebeten, Benachrichtigungen zu erlauben.',
-  'onboarding.backgroundLater': 'Sie können dies jederzeit unter Einstellungen › Assistent › Aufgaben und Verlauf ändern.',
   'settings.rate': 'Qutai bewerten',
   'settings.rateUnavailable': 'Bewerten ist noch nicht möglich.',
   'address.undo': 'Rückgängig',
@@ -2200,6 +2199,10 @@ export const de: Record<keyof typeof en, string> = {
   'permissions.notificationsBody': 'Um Sie zur gewünschten Zeit zu erinnern, für Erinnerungen des Assistenten und von Ihnen geplante Aufgaben.',
   'permissions.notificationsBodyAndroid':
     'Um Sie zur gewünschten Zeit zu erinnern und Downloads sowie im Hintergrund laufende Aufgaben anzuzeigen.',
+  'permissions.notificationsBodyBackground':
+    'Um Sie zur gewünschten Zeit zu erinnern und Downloads anzuzeigen. Eine Aufgabe, die Sie dem Assistenten geben, läuft weiter, wenn Sie Qutai verlassen; eine Benachrichtigung zeigt, was er gerade tut, mit einer Stopp-Taste. Sie können das unter Einstellungen › Assistent › Aufgaben und Verlauf ausschalten.',
+  'permissions.groupAssistant': 'Für den Assistenten',
+  'permissions.groupBrowsing': 'Beim Surfen',
   'permissions.allowed': 'Erlaubt',
   'permissions.calendarLimited': 'Termine können nur zum Standardkalender hinzugefügt werden. Einschalten, um vollen Zugriff zu erlauben.',
   'permissions.denied': 'Nicht erlaubt. Qutai fragt erneut, wenn Sie es zum ersten Mal brauchen.',

@@ -640,6 +640,9 @@ export const ja: Record<keyof typeof en, string> = {
   'memory.revealPrompt': '非表示のメモリを表示',
   'memory.hiddenExplain':
     '非表示のメモリ: AI には何の情報か（例:「マイナンバー」）だけが表示され、そのサイトで同意した後に Qutai が値を自分でフォームに入力します。チャットで Qutai に値を伝えた場合、その値は伝えたメッセージで 1 回送信されています。制限事項: 入力先のサイトは値を受け取ります。Qutai はアシスタントがページやスクリーンショットから読み取る内容から、認識できる範囲で値を隠しますが、ページで形式を変えて表示されている場合や画像内にある場合は隠せません。また、チャットに入力したり貼り付けたりしたものは、通常のメッセージと同様に送信されます。',
+  'introOffer.title': 'あなたのことを教えてください',
+  'introOffer.body':
+    'お名前とお住まいの都市を、音声か入力で教えてください。よりお役に立てるようになります。1分ほどで終わり、保存前にすべて確認できます。',
   'profile.introTitle': '少し自己紹介をお願いします',
   'profile.introLead':
     'より早くお手伝いできるよう、いくつか簡単な質問をします。呼び方、お住まいの市区町村、配送・食事・回答の好みなどです。どれでも飛ばせます。',
@@ -1886,10 +1889,6 @@ export const ja: Record<keyof typeof en, string> = {
   'onboarding.protectAllHint':
     '広告、トラッカー、動画広告をブロックし、Cookie バナーを非表示にします。オンにすると、Qutai は各公開元からフィルタリスト（EasyList、EasyPrivacy）をダウンロードします。',
   'onboarding.protectionDetails': 'それぞれ「設定 › プライバシーとセキュリティ」で個別に切り替えられます。',
-  'onboarding.backgroundTitle': 'Qutai から離れたとき',
-  'onboarding.backgroundLead': 'アシスタントに任せたタスクは、アプリから離れたときに停止させることも、ほかのことをしている間に続けさせることもできます。',
-  'onboarding.backgroundHint': 'Qutai から離れたり画面をロックしたりしてもタスクは続行され、実行中の内容と「停止」ボタンが通知に表示されます。操作が必要なステップ（確認、質問）では一時停止し、通知でお知らせします。バッテリーを多少消費します。シークレット モードの会話では使用されません。オンにすると、通知の許可を求められます。',
-  'onboarding.backgroundLater': '「設定 › アシスタント › タスクと履歴」でいつでも変更できます。',
   'settings.rate': 'Qutai を評価',
   'settings.rateUnavailable': 'まだ評価できません。',
   'address.undo': '元に戻す',
@@ -2215,6 +2214,10 @@ export const ja: Record<keyof typeof en, string> = {
   'permissions.notificationsBody': 'アシスタントが設定したリマインダーやスケジュールしたタスクを、指定した時刻にお知らせするため。',
   'permissions.notificationsBodyAndroid':
     '指定した時刻にお知らせし、ダウンロードやバックグラウンドで実行中のタスクを表示するため。',
+  'permissions.notificationsBodyBackground':
+    '指定した時刻にお知らせし、ダウンロードを表示するために使います。アシスタントに頼んだタスクは Qutai を離れても続き、何をしているかが停止ボタン付きの通知に表示されます。「設定 › アシスタント › タスクと履歴」でオフにできます。',
+  'permissions.groupAssistant': 'アシスタント用',
+  'permissions.groupBrowsing': 'ブラウジング中',
   'permissions.allowed': '許可済み',
   'permissions.calendarLimited': 'デフォルトのカレンダーにのみ予定を追加できます。フルアクセスを許可するにはオンにしてください。',
   'permissions.denied': '許可されていません。初めて必要になったときに Qutai が再度確認します。',

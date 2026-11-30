@@ -107,7 +107,8 @@ export type Settings = {
   pictureInPicture: boolean;
   /**
    * Android: an assistant task the user started goes on when they leave Qutai, behind an ongoing notification
-   * (src/device/backgroundTask.ts). Off by default.
+   * (src/device/backgroundTask.ts). On by default since 30 Nov 2026 (owner; `TASK-8`); installs set up before keep what
+   * they have stored. Nothing asks for notifications because of it: setup's notification row does, when turned on.
    */
   backgroundTasks: boolean;
   /** Android, with backgroundTasks: a notification says how a task ended when it ended while Qutai was away. */
@@ -190,7 +191,7 @@ export const DEFAULT_SETTINGS: Settings = {
   backgroundPlayback: true,
   autoplaySound: false,
   pictureInPicture: true,
-  backgroundTasks: false,
+  backgroundTasks: true,
   notifyTaskDone: true,
   geminiStreaming: false,
   showCost: true,
@@ -457,7 +458,7 @@ export async function loadSettings(): Promise<Settings> {
     backgroundPlayback: backgroundPlayback !== 'false',
     autoplaySound: autoplaySound === 'true',
     pictureInPicture: pictureInPicture !== 'false',
-    backgroundTasks: backgroundTasks === 'true',
+    backgroundTasks: backgroundTasks !== 'false',
     notifyTaskDone: notifyTaskDone !== 'false',
     geminiStreaming: geminiStreaming === 'true',
     showCost: showCost !== 'false',

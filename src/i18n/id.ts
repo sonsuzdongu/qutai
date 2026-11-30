@@ -639,6 +639,9 @@ export const id: Record<keyof typeof en, string> = {
   'memory.revealPrompt': 'Tampilkan memori tersembunyi',
   'memory.hiddenExplain':
     'Memori tersembunyi: AI hanya melihat apa isinya (misalnya "nomor KTP"), dan Qutai sendiri yang mengetik nilainya ke formulir setelah Anda setuju di situs itu. Jika Anda menyebutkan nilainya kepada Qutai dalam chat, nilai itu sudah terkirim satu kali, dalam pesan tempat Anda menyebutkannya. Batasan: situs yang Anda isi menerimanya; Qutai menyembunyikannya dari apa yang dibaca asisten dari halaman dan screenshot sejauh Qutai mengenalinya, tetapi tidak jika halaman menampilkannya dalam format lain atau di dalam gambar; dan apa pun yang Anda ketik atau tempel ke chat dikirim seperti pesan biasa.',
+  'introOffer.title': 'Bantu saya mengenal Anda',
+  'introOffer.body':
+    'Beri tahu nama dan kota Anda, dengan berbicara atau mengetik, agar saya bisa membantu lebih baik. Hanya semenit, dan Anda memeriksa semuanya sebelum disimpan.',
   'profile.introTitle': 'Boleh saya mengenal Anda sedikit?',
   'profile.introLead':
     'Beberapa pertanyaan singkat agar saya bisa membantu Anda lebih cepat: nama panggilan Anda, kota Anda, preferensi Anda soal pengiriman, makanan, dan jawaban. Lewati apa saja yang Anda mau.',
@@ -1885,10 +1888,6 @@ export const id: Record<keyof typeof en, string> = {
   'onboarding.protectAllHint':
     'Memblokir iklan, pelacak, dan iklan video, serta menyembunyikan banner cookie. Jika aktif, Qutai mendownload daftar filter (EasyList, EasyPrivacy) dari penerbitnya.',
   'onboarding.protectionDetails': 'Masing-masing punya tombolnya sendiri di Setelan › Privasi dan keamanan.',
-  'onboarding.backgroundTitle': 'Saat Anda meninggalkan Qutai',
-  'onboarding.backgroundLead': 'Tugas yang Anda berikan kepada asisten dapat berhenti saat Anda meninggalkan aplikasi, atau terus bekerja selagi Anda melakukan hal lain.',
-  'onboarding.backgroundHint': 'Tugas tetap berjalan saat Anda meninggalkan Qutai atau mengunci layar, dengan notifikasi yang menampilkan apa yang sedang dilakukan dan tombol Hentikan. Langkah yang memerlukan Anda (konfirmasi, pertanyaan) menjeda tugas dan memberi tahu Anda. Menambah pemakaian baterai; tidak pernah untuk percakapan Samaran. Mengaktifkannya akan meminta izin notifikasi.',
-  'onboarding.backgroundLater': 'Anda dapat mengubahnya kapan saja di Setelan › Asisten › Tugas dan riwayat.',
   'settings.rate': 'Beri rating Qutai',
   'settings.rateUnavailable': 'Rating belum tersedia.',
   'address.undo': 'Urungkan',
@@ -2214,6 +2213,10 @@ export const id: Record<keyof typeof en, string> = {
   'permissions.notificationsBody': 'Untuk mengingatkan Anda pada waktu yang Anda minta, untuk pengingat yang disetel asisten dan tugas yang Anda jadwalkan.',
   'permissions.notificationsBodyAndroid':
     'Untuk mengingatkan Anda pada waktu yang Anda minta, dan untuk menampilkan download dan tugas yang berjalan di latar belakang.',
+  'permissions.notificationsBodyBackground':
+    'Untuk mengingatkan Anda pada waktu yang Anda minta dan menampilkan unduhan. Tugas yang Anda berikan kepada asisten tetap berjalan saat Anda keluar dari Qutai, dan notifikasi menampilkan apa yang sedang dikerjakannya, dengan tombol Hentikan. Anda dapat mematikannya di Setelan › Asisten › Tugas dan riwayat.',
+  'permissions.groupAssistant': 'Untuk asisten',
+  'permissions.groupBrowsing': 'Saat menjelajah',
   'permissions.allowed': 'Diizinkan',
   'permissions.calendarLimited': 'Acara dapat ditambahkan, hanya ke kalender default. Aktifkan untuk mengizinkan akses penuh.',
   'permissions.denied': 'Tidak diizinkan. Qutai akan bertanya lagi saat pertama kali Anda memerlukannya.',

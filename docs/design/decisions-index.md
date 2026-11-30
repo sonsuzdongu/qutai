@@ -561,7 +561,7 @@ Moved to Details (ids retired, not reused): `TOOL-4`, `TOOL-18`, `TOOL-28`
 | `TASK-5` | A saved task has a name of up to 80 characters and a request of up to 4,000; at most 200 tasks; new tasks… | Default |  |
 | `TASK-6` | A saved task carries no model of its own. | Owner | 2026-11-15 |
 | `TASK-7` | The assistant may only list and read saved tasks (`list_saved_tasks`, `get_saved_task`: by name, ignoring… | Default |  |
-| `TASK-8` | "Keep working in the background" exists only on Android and is off by default. | Default |  |
+| `TASK-8` | "Keep working in the background" exists only on Android and is on by default (new installs); no setup step, the notification row says it; nothing asks for notifications because of it. | Owner | changed 2026-11-30 |
 | `TASK-9` | The background run uses an Android foreground service of the "special use" kind with an ongoing… | Default |  |
 | `TASK-10` | In the background nothing is approved for the user: confirmations, questions (and so CAPTCHAs),… | Default |  |
 | `TASK-11` | Incognito conversations never continue in the background. | Default |  |
@@ -1005,7 +1005,7 @@ Moved to Details (ids retired, not reused): `WORK-4`, `WORK-8`, `WORK-11`, `WORK
 |---|---|---|---|
 | `INTRO-1` | Setup order is language, welcome, legal, AI, permissions, get-to-know-you (only with memory on),… | Default | changed 2026-11-30 |
 | `INTRO-2` | The privacy policy and terms must be accepted to continue; a new legal version asks everyone again. | Default |  |
-| `INTRO-3` | The permissions step asks the system only when the user turns a switch on; every row is optional; there is… | Default |  |
+| `INTRO-3` | The permissions step asks the system only when the user turns a switch on; every row is optional; there is… | Default | changed 2026-11-30 |
 | `INTRO-4` | The microphone row asks exactly what voice input asks on first use (microphone, and on iOS speech… | Default |  |
 | `INTRO-5` | The chosen calendar is stored only on the phone (not in backups); a calendar that is gone falls back to… | Default |  |
 | `INTRO-6` | "Use my location" sends the position to the platform's place-name service (Apple's on iOS, usually… | Default |  |
@@ -1024,9 +1024,11 @@ Moved to Details (ids retired, not reused): `WORK-4`, `WORK-8`, `WORK-11`, `WORK
 | `INTRO-23` | Official builds ask about anonymous usage data once, right after setup, only while the server collects. | Default | changed 2026-11-22 |
 | `INTRO-33` | With Qutai Credits the introduction is free (3 per account, server-owned prompt, facts only); any refusal falls back to the credits relay. | Owner | 2026-11-22 |
 | `INTRO-34` | Short answers are the assistant's own rule: no "Answer briefly" line or chip in Custom instructions; the old line is removed once and from backups. | Owner | 2026-11-24 |
-| `INTRO-35` | Setup shows the permissions, get-to-know-you and background steps only when an AI was set up in the AI step; otherwise language, welcome, legal, AI, protection. | Owner | 2026-11-30 |
+| `INTRO-35` | The phone permissions and the get-to-know-you step are shown only when an AI was set up in the AI step; without one setup is language, welcome, legal, AI and the blocking choice. | Owner | 2026-11-30 |
 | `INTRO-36` | In setup the get-to-know-you step asks only the name and the city, has no "saved" page and no food, shopping or address questions; the Memory screen keeps the full form. | Owner | 2026-11-30 |
-| `INTRO-37` | Setup's protection step is one switch, "Block ads and trackers" (ads, cookie banners, video ads, Android third-party cookies), on by default; HTTPS-only is not in it; the search engine stays. | Owner | 2026-11-30 |
+| `INTRO-37` | One blocking switch in setup, "Block ads and trackers" (ads, cookie banners, video ads, Android third-party cookies), on by default, on "What Qutai may use"; HTTPS-only not in it; no search engine choice (Google). | Owner | 2026-11-30 |
+| `INTRO-38` | "What Qutai may use" holds the permissions (only with an AI) and the blocking choice (everyone); the notification row says tasks keep working in the background; no background or protection step; language stays a separate step. | Owner | 2026-11-30 |
+| `INTRO-39` | Get-to-know-you only with an AI and nothing known (no saved memory); after an AI is set up later, one dialog "Help me get to know you", after the restore offer, never with memory off or incognito, never repeated. | Owner | 2026-11-30 |
 | `INTRO-32` | iOS: Settings › About (was Search, `UI-58`) has no "Make Qutai your default browser" row until Apple grants the web-browser entitlement; Android unchanged. | Owner | 2026-11-21 |
 | `INTRO-31` | The city question has "Use my location" wherever setup asks it; the permission only on that tap; district, city… | Owner | 2026-11-20 |
 | `INTRO-30` | Setup has no "Make Qutai your default browser" step; protection is the last step; the option is in Settings › About since `UI-58` (was Search). | Owner | 2026-11-20 |

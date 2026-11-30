@@ -628,6 +628,9 @@ export const en = {
   'memory.revealPrompt': 'Show a hidden memory',
   'memory.hiddenExplain':
     'Hidden memories: the AI sees only what they are (for example "national ID number"), and Qutai types the value into a form itself after you agree on that site. If you told Qutai the value in a chat, it was sent once, in the message where you told Qutai. Limits: the site you fill in receives it; Qutai hides it from what the assistant reads back from pages and screenshots as far as it recognises it, but not if a page shows it reformatted or inside an image; and anything you type or paste into the chat is sent like any message.',
+  'introOffer.title': 'Help me get to know you',
+  'introOffer.body':
+    'Tell me your name and your city, by speaking or typing, so I can help you better. It takes a minute, and you check everything before it is saved.',
   'profile.introTitle': 'Let me get to know you a little',
   'profile.introLead':
     'A few short questions so I can help you faster: what to call you, your city, how you like deliveries, food and answers. Skip anything you like.',
@@ -1877,10 +1880,6 @@ export const en = {
   'onboarding.protectAllHint':
     'Blocks ads, trackers and video ads, and hides cookie banners. When on, Qutai downloads filter lists (EasyList, EasyPrivacy) from their publishers.',
   'onboarding.protectionDetails': 'Each of these has its own switch in Settings › Privacy and security.',
-  'onboarding.backgroundTitle': 'When you leave Qutai',
-  'onboarding.backgroundLead': 'A task you give the assistant can stop when you leave the app, or keep working while you do something else.',
-  'onboarding.backgroundHint': 'The task goes on when you leave Qutai or lock the screen, with a notification showing what it is doing and a Stop button. Steps that need you (confirmations, questions) pause it and notify you. Uses some battery; never for incognito conversations. Turning it on asks to allow notifications.',
-  'onboarding.backgroundLater': 'You can change this any time in Settings › Assistant › Tasks and history.',
   'settings.rate': 'Rate Qutai',
   'settings.rateUnavailable': 'Rating isn’t available yet.',
   'address.undo': 'Undo',
@@ -2208,6 +2207,10 @@ export const en = {
   'permissions.notificationsBody': 'To remind you at the time you ask, for reminders the assistant sets and tasks you schedule.',
   'permissions.notificationsBodyAndroid':
     'To remind you at the time you ask, and to show downloads and tasks working in the background.',
+  'permissions.notificationsBodyBackground':
+    'To remind you at the time you ask and to show downloads. A task you give the assistant keeps working when you leave Qutai, and a notification shows what it is doing, with a Stop button. You can turn this off in Settings › Assistant › Tasks and history.',
+  'permissions.groupAssistant': 'For the assistant',
+  'permissions.groupBrowsing': 'While you browse',
   'permissions.allowed': 'Allowed',
   'permissions.calendarLimited': 'Events can be added, to the default calendar only. Turn on to allow full access.',
   'permissions.denied': 'Not allowed. Qutai asks again when you first need it.',
