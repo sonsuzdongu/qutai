@@ -21,10 +21,14 @@ const manifest = JSON.parse(await readFile(`${client}.vite/manifest.json`, 'utf8
 const LANGS = ['en', 'tr'];
 const LOCALE = { en: 'en_US', tr: 'tr_TR' };
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const pageUrl = (lang) => `${SITE_URL}/${lang}/`;
+const pageUrl = (lang, path = '') => `${SITE_URL}/${lang}/${path}`;
 
-function head(lang) {
+/** Head tags for the hydrated pages: home (`/<lang>/`) or the whole tour (`/<lang>/more/`, WEB-19). */
+function head(lang, page = 'home') {
   const t = messages[lang];
+  const path = page === 'more' ? 'more/' : '';
+  const title = page === 'more' ? t['more.metaTitle'] : t['meta.title'];
+  const description = page === 'more' ? t['more.metaDescription'] : t['meta.description'];
   const other = lang === 'en' ? 'tr' : 'en';
   const og = `${SITE_URL}/og-${lang}.png`;
   const langChunk = manifest[`src/i18n/${lang}.ts`]?.file;
@@ -35,7 +39,7 @@ function head(lang) {
     description: t['meta.appDescription'],
     applicationCategory: 'BrowserApplication',
     operatingSystem: 'iOS, iPadOS, macOS, Android',
-    url: pageUrl(lang),
+    url: pageUrl(lang, path),
     inLanguage: lang,
     isAccessibleForFree: true,
     license: 'https://www.apache.org/licenses/LICENSE-2.0',
@@ -45,17 +49,17 @@ function head(lang) {
     installUrl: PLAY_URL,
     softwareHelp: `${SITE_URL}/${lang}/support/`,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    featureList: [t['hero.chip1'], t['hero.chip2'], t['hero.chip3'], t['hero.chip4'], `${t['browser.languages.title']}: ${t['browser.languages.body'].split('. ')[0]}`].join(', '),
+    featureList: [t['home.chip1'], t['home.chip2'], t['home.chip3'], t['hero.chip2'], t['hero.chip3'], t['hero.chip4'], `${t['browser.languages.title']}: ${t['browser.languages.body'].split('. ')[0]}`].join(', '),
   };
   return [
-    `<title>${esc(t['meta.title'])}</title>`,
-    `<meta name="description" content="${esc(t['meta.description'])}" />`,
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(description)}" />`,
     `<meta name="color-scheme" content="light" />`,
     `<meta name="theme-color" content="#f2e7cf" />`,
-    `<link rel="canonical" href="${pageUrl(lang)}" />`,
-    `<link rel="alternate" hreflang="en" href="${pageUrl('en')}" />`,
-    `<link rel="alternate" hreflang="tr" href="${pageUrl('tr')}" />`,
-    `<link rel="alternate" hreflang="x-default" href="${pageUrl('en')}" />`,
+    `<link rel="canonical" href="${pageUrl(lang, path)}" />`,
+    `<link rel="alternate" hreflang="en" href="${pageUrl('en', path)}" />`,
+    `<link rel="alternate" hreflang="tr" href="${pageUrl('tr', path)}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${pageUrl('en', path)}" />`,
     `<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />`,
     `<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png" />`,
@@ -63,9 +67,9 @@ function head(lang) {
     langChunk ? `<link rel="modulepreload" href="/${langChunk}" />` : '',
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Qutai" />`,
-    `<meta property="og:title" content="${esc(t['meta.title'])}" />`,
-    `<meta property="og:description" content="${esc(t['meta.description'])}" />`,
-    `<meta property="og:url" content="${pageUrl(lang)}" />`,
+    `<meta property="og:title" content="${esc(title)}" />`,
+    `<meta property="og:description" content="${esc(description)}" />`,
+    `<meta property="og:url" content="${pageUrl(lang, path)}" />`,
     `<meta property="og:locale" content="${LOCALE[lang]}" />`,
     `<meta property="og:locale:alternate" content="${LOCALE[other]}" />`,
     `<meta property="og:image" content="${og}" />`,
@@ -73,11 +77,11 @@ function head(lang) {
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="${esc(t['meta.ogAlt'])}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${esc(t['meta.title'])}" />`,
-    `<meta name="twitter:description" content="${esc(t['meta.description'])}" />`,
+    `<meta name="twitter:title" content="${esc(title)}" />`,
+    `<meta name="twitter:description" content="${esc(description)}" />`,
     `<meta name="twitter:image" content="${og}" />`,
     `<meta name="twitter:image:alt" content="${esc(t['meta.ogAlt'])}" />`,
-    `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`,
+    page === 'home' ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : '',
   ]
     .filter(Boolean)
     .join('\n    ');
@@ -101,6 +105,16 @@ for (const lang of LANGS) {
     .replace('<!--app-->', body);
   await mkdir(`${client}${lang}`, { recursive: true });
   await writeFile(`${client}${lang}/index.html`, html);
+
+  // /<lang>/more/: everything that used to be on the home page, hydrated the same way (WEB-19).
+  const moreBody = render(lang, 'more');
+  const more = template
+    .replace('<html lang="en">', `<html lang="${lang}" dir="ltr">`)
+    .replace('<!--head-->', heroPreload(moreBody) + head(lang, 'more'))
+    .replace('<div id="root">', '<div id="root" data-page="more">')
+    .replace('<!--app-->', moreBody);
+  await mkdir(`${client}${lang}/more`, { recursive: true });
+  await writeFile(`${client}${lang}/more/index.html`, more);
 }
 
 // The app's privacy policy and terms of use: /en/privacy-policy/, /tr/privacy-policy/, /en/terms/ and /tr/terms/,
@@ -441,6 +455,8 @@ Key facts:
 - Platforms: Android (Google Play); iPhone, iPad and Mac with Apple silicon (App Store beta through TestFlight).
 - Price: the app is free. With your own AI key Qutai charges nothing. Qutai Credits: 100 credits for $1, 550 for $5, 1,200 for $10; credits never expire.
 - Privacy: tabs, history, bookmarks, chats and the assistant's memory stay on the phone; with your own key, requests go straight from the phone to the provider; with Qutai Credits they pass through Qutai's server, which does not store or log them.
+- Ad blocking: ads and trackers (filter lists downloaded to the phone), cookie banners, and video ads before and during videos on supported video sites; each has its own switch.
+- Planning: it can check your calendar when you ask, add events and reminders after showing them to you, schedule notifications, and find people in your contacts to prepare a call, text, WhatsApp message or email that you send; contact numbers and addresses never reach the AI.
 - Control: every step is shown and can be stopped; it asks before payments and other important actions; it never types passwords, card numbers or one-time codes; per-site permissions; a log of what was sent to the AI.
 - Licence: Apache-2.0. Source: ${REPO_URL}
 - Languages: the app's whole interface is in ten languages: English, Turkish (Türkçe), German (Deutsch), Spanish (Español), Portuguese, Brazil (Português (Brasil)), French (Français), Japanese (日本語), Korean (한국어), Russian (Русский) and Indonesian (Bahasa Indonesia). It follows the device's language by default and can be changed in the app (on iPhone and iPad it is the app's own language setting); the assistant answers in the language you write in. The privacy policy and terms are in all ten. This website is in English and Turkish (/tr/).
@@ -449,6 +465,7 @@ Key facts:
 
 ${list([
   ['Home', `${SITE_URL}/en/`, en['meta.appDescription']],
+  ['More about Qutai', `${SITE_URL}/en/more/`, 'the whole tour: the assistant, memory, privacy, browser features, open source, status'],
   ['Features', `${SITE_URL}/en/features/`, 'everything Qutai does, with example requests and limits'],
   ['Pricing', `${SITE_URL}/en/pricing/`, 'own key free; Qutai Credits packs'],
   ['What is an agentic browser?', `${SITE_URL}/en/agentic-browser/`, 'questions and answers about agentic and AI browsers on phones'],
@@ -565,7 +582,7 @@ await writeFile(
 ${LANGS.map((l) => `  <url>\n    <loc>${pageUrl(l)}</loc>\n    <lastmod>${CHECKED}</lastmod>\n${alternates}\n  </url>`).join('\n')}
 ${LANGS.map((l) => `  <url>\n    <loc>${featuresUrl(l)}</loc>\n    <lastmod>${FEATURES_CHECKED}</lastmod>\n${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${featuresUrl(x)}" />`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${featuresUrl('en')}" />\n  </url>`).join('\n')}
 ${LANGS.map((l) => `  <url>\n    <loc>${pricingUrl(l)}</loc>\n    <lastmod>${PRICING_CHECKED}</lastmod>\n${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${pricingUrl(x)}" />`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${pricingUrl('en')}" />\n  </url>`).join('\n')}
-${['agentic-browser/', ...VS_PATHS].flatMap((p) => LANGS.map((l) => `  <url>\n    <loc>${SITE_URL}/${l}/${p}</loc>\n    <lastmod>${CHECKED}</lastmod>\n${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${SITE_URL}/${x}/${p}" />`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}/en/${p}" />\n  </url>`)).join('\n')}
+${['more/', 'agentic-browser/', ...VS_PATHS].flatMap((p) => LANGS.map((l) => `  <url>\n    <loc>${SITE_URL}/${l}/${p}</loc>\n    <lastmod>${CHECKED}</lastmod>\n${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${SITE_URL}/${x}/${p}" />`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}/en/${p}" />\n  </url>`)).join('\n')}
 ${LANGS.map((l) => `  <url>\n    <loc>${policyUrl(l)}</loc>\n    <lastmod>${privacy.updated}</lastmod>\n${policyAlternates}\n  </url>`).join('\n')}
 ${LANGS.map((l) => `  <url>\n    <loc>${termsUrl(l)}</loc>\n    <lastmod>${terms.updated}</lastmod>\n${termsAlternates}\n  </url>`).join('\n')}
 ${LANGS.map((l) => `  <url>\n    <loc>${deletionUrl(l)}</loc>\n${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${deletionUrl(x)}" />`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${deletionUrl('en')}" />\n  </url>`).join('\n')}
@@ -595,4 +612,4 @@ await writeFile(
 );
 
 await rm(`${client}.vite`, { recursive: true });
-console.log(`Prerendered ${LANGS.map((l) => `/${l}/, /${l}/features/, /${l}/pricing/, /${l}/agentic-browser/, /${l}/vs/…/, /${l}/privacy-policy/, /${l}/terms/, /${l}/delete-account/, /${l}/support/`).join(', ')}, 404.html, robots.txt, llms.txt, sitemap.xml, _headers`);
+console.log(`Prerendered ${LANGS.map((l) => `/${l}/, /${l}/more/, /${l}/features/, /${l}/pricing/, /${l}/agentic-browser/, /${l}/vs/…/, /${l}/privacy-policy/, /${l}/terms/, /${l}/delete-account/, /${l}/support/`).join(', ')}, 404.html, robots.txt, llms.txt, sitemap.xml, _headers`);

@@ -1407,9 +1407,10 @@ Moved to Details (ids retired, not reused): `LEGAL-16`, `LEGAL-17`
 | `WEB-13` | The site has an account deletion page (`/en/delete-account/`, `/tr/delete-account/`, and `/delete-account`… | Owner | 2026-11-21 |
 | `WEB-14` | The site has a terms-of-use page (`/en/terms/`, `/tr/terms/`, `/terms` redirects) with the pro build's terms… | Owner | 2026-11-21 |
 | `WEB-15` | The site has a pricing page (`/en/pricing/`, `/tr/pricing/`, `/pricing` redirects): own key free, Qutai Credits packs 100 / 550 / 1,200 for $1 / $5 / $10… | Owner | 2026-11-26 |
-| `WEB-16` | The home page leads with the agent (knows you, fills in forms, shops, books, researches); tab comparison and PDFs are not headline features… | Owner | 2026-11-26 |
+| `WEB-16` | (Now on `/<lang>/more/`, see `WEB-19`.) The home page leads with the agent (knows you, fills in forms, shops, books, researches); tab comparison and PDFs are not headline features… | Owner | 2026-11-26 |
 | `WEB-17` | SEO and GEO: an agentic-browser guide with FAQ data, a Qutai vs … page per competitor from the table, `/llms.txt`, offers in JSON-LD… | Owner | 2026-11-26 |
 | `WEB-18` | The reviewers' videos under `/review/` are served noindex: reachable by link, not in search results. | Default | 2026-11-26 |
+| `WEB-19` | Short home page: the assistant that knows you, ad blocking with video ads, planning with calendar, reminders and contacts; then the comparison, a link to `/<lang>/more/` (the old home page) and the download block; plain, conversational copy. | Owner | 2026-11-30 |
 
 Moved to Details (ids retired, not reused): `WEB-3`, `WEB-10`
 

@@ -1,4 +1,5 @@
 import { Comparison } from './components/Comparison';
+import { Download, Highlights, HomeHero, LearnMore } from './components/Home';
 import {
   Agent,
   BrowserFeatures,
@@ -13,21 +14,38 @@ import {
   Status,
 } from './components/Sections';
 
-export function App() {
+/** Which page the shared app is: the short home page (`/<lang>/`) or the whole tour of Qutai (`/<lang>/more/`, WEB-19). */
+export type AppPage = 'home' | 'more';
+
+export function App({ page = 'home' }: { page?: AppPage }) {
+  if (page === 'more')
+    return (
+      <>
+        <Header page="more/" />
+        <main id="main">
+          <Hero />
+          <Statement />
+          <Agent />
+          <Memory />
+          <Privacy />
+          <BrowserFeatures />
+          <Comparison />
+          <GetStarted />
+          <OpenSource />
+          <Status />
+        </main>
+        <Footer />
+      </>
+    );
   return (
     <>
       <Header />
       <main id="main">
-        <Hero />
-        <Statement />
-        <Agent />
-        <Memory />
-        <Privacy />
-        <BrowserFeatures />
+        <HomeHero />
+        <Highlights />
         <Comparison />
-        <GetStarted />
-        <OpenSource />
-        <Status />
+        <LearnMore />
+        <Download />
       </main>
       <Footer />
     </>

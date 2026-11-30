@@ -47,6 +47,59 @@ export const tr: Messages = {
   'hero.chip4':
     'Önce sorar',
 
+  // Ana sayfa (WEB-19). Sade, birinin konuşur gibi yazdığı bir dille.
+  'nav.more': 'Qutai hakkında her şey',
+  'home.eyebrow': 'Android ve iPhone için bir tarayıcı',
+  'home.title': 'Sizi tanıyan tarayıcı.',
+  'home.tagline': 'Sonra da angarya işleri sizin yerinize halleder.',
+  'home.lede':
+    'Adresinizi, bedeninizi, neyi nasıl sevdiğinizi Qutai’a bir kez söylersiniz, aklında tutar. Ondan sonra form doldurmak, rezervasyon yapmak ya da sipariş hazırlamak çoğu zaman bir cümleye bakar. Reklamları da engeller, video reklamlar dahil; takviminize bakıp hatırlatıcı da kurar.',
+  'home.chip1': 'Sizi tanır',
+  'home.chip2': 'Reklamları engeller, videodakiler dahil',
+  'home.chip3': 'Takviminize göre plan yapar',
+
+  'home.assistant.kicker': 'Sizi tanıyan asistan',
+  'home.assistant.title': 'Bir kez anlatın, gerisini o halletsin.',
+  'home.assistant.body':
+    'Tarayıcıda yaptığımız işlerin çoğu hep aynı angaryalar: adresi yeniden yazmak, bedeni yeniden seçmek, bir form daha doldurmak. Kendinizi Qutai’a bir kez anlatın, yazarak ya da konuşarak; o da bunları telefonunuzda saklasın. Sonrasında yalnızca ne istediğinizi söylersiniz: “Bu ayakkabıdan benim bedenimde yine sipariş ver”, “Şu başvuru formunu doldur”, “Cuma akşamı dört kişilik bir masa bul.” Sekmelerinizde adım adım çalışırken izlersiniz, istediğiniz an durdurursunuz.',
+  'home.assistant.point1': 'Hakkınızda bildikleri telefonunuzda durur; istediğinize bakar, düzeltir ya da silersiniz.',
+  'home.assistant.point2': 'Bilgilerinizi yeni bir sitede kullanmadan önce sorar; ödeme adımında durur, son düğmeye siz basarsınız.',
+  'home.assistant.point3': 'Şifre, kart numarası ve tek kullanımlık kod asla yazmaz.',
+
+  'home.blocking.kicker': 'Reklam engelleme',
+  'home.blocking.title': 'Reklam yok. Videodan önce bile.',
+  'home.blocking.body':
+    'Qutai, telefonunuza indirdiği bilinen filtre listeleriyle reklamları ve izleyicileri engeller; sayfanın yarısını kaplayan çerez uyarılarını da gizler. Desteklenen video sitelerinde videodan önce ve video sırasında çıkan reklamlardan da kurtarır; doğrudan izlemek istediğiniz şeye geçersiniz.',
+  'home.blocking.point1': 'Her engelleme türünün Ayarlar › Gizlilik ve güvenlik’te kendi düğmesi var.',
+  'home.blocking.point2': 'Bir site düzgün çalışmazsa engellemeyi yalnızca o site için kapatabilirsiniz.',
+  'home.blocking.point3': 'Boş bir reklam kutusu mu gördünüz? Asistana gizlemesini söyleyin, sizin kuralınız olarak kalsın.',
+  'home.blocking.note': 'Bir video sitesi oynatıcısını değiştirdiğinde video reklam engelleme biz yetişene kadar bir süre çalışmayabilir.',
+  'home.blocking.tilesLabel': 'Qutai’ın engelledikleri',
+  'home.blocking.tile1': 'Reklamlar ve izleyiciler',
+  'home.blocking.tile2': 'Video reklamlar',
+  'home.blocking.tile3': 'Çerez uyarıları',
+
+  'home.planning.kicker': 'Planlama',
+  'home.planning.title': 'Takviminizi bilir, planı ona göre yapar.',
+  'home.planning.body':
+    '“Perşembe akşamı boş muyum?” diye sorun, takviminize bakar. Bir masa ayırttığında takviminize eklemeyi önerir. “Saat altıda ev sahibini aramamı hatırlat” deyin, telefonunuz altıda size hatırlatır. Rehberinizden birini bulup arama, SMS, WhatsApp mesajı ya da e-posta hazırlar; göndermek size kalır.',
+  'home.planning.point1': 'Her etkinliği ve hatırlatıcıyı eklenmeden önce görürsünüz.',
+  'home.planning.point2': 'Mesajlar taslak olarak hazırlanır; gönderen her zaman sizsiniz.',
+  'home.planning.point3': 'Rehberinizdeki telefon numaraları ve e-posta adresleri yapay zekâya hiç gönderilmez.',
+
+  'more.metaTitle': 'Qutai hakkında her şey: agentic yapay zekâlı tarayıcı',
+  'more.metaDescription':
+    'Qutai’ın tamamı: asistanın sekmelerinizde neler yaptığı, sizi nasıl hatırladığı, verilerinizin nereye gittiği, tarayıcı özellikleri, açık kaynak kod ve henüz eksik olanlar.',
+  'home.more.title': 'Daha fazlasını mı merak ediyorsunuz?',
+  'home.more.body':
+    'Qutai’da anlatacak daha çok şey var: kaynaklarıyla araştırma raporları, gizliliğin ayrıntıları, sekme grupları, okuma modu, açık kaynak kod ve henüz bitmemiş olanların dürüst bir listesi. Hepsi tek sayfada.',
+  'home.more.link': 'Qutai hakkında her şey',
+  'home.more.features': 'Tüm özellikler',
+
+  'home.get.kicker': 'Qutai’ı edinin',
+  'home.get.title': 'Telefonunuzda deneyin.',
+  'home.get.body': 'Qutai, Google Play’de ücretsiz. iPhone, iPad ve Mac’te şimdilik beta olarak var; katılmak bir dakikanızı alır.',
+
   'statement.kicker': 'Qutai hakkında',
   'statement.text':
     'Qutai, merkezinde bir asistan olan bir tarayıcı. Sizi tanır; anlattıklarınızı telefonunuzda saklar. Formları sizin bilgilerinizle doldurur, alışverişinizi ve rezervasyonlarınızı halleder, web’de araştırıp bulduklarını derler; hepsini sekmelerinizin içinde yapar. Önemli bir adımdan önce de durup size sorar.',

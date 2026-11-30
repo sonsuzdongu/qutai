@@ -29,17 +29,17 @@ export function Header({ page }: { page?: string } = {}) {
           <span>Qutai</span>
         </a>
         <nav aria-label={t('nav.label')} className="main-nav">
-          <a href={`${home}#agent`}>{t('nav.agent')}</a>
+          <a href={`${home}#assistant`}>{t('nav.agent')}</a>
+          <a href={`${home}#compare`}>{t('nav.compare')}</a>
           <a href={`/${lang}/features/`} aria-current={page === 'features/' ? 'page' : undefined}>
             {t('nav.features')}
           </a>
           <a href={`/${lang}/pricing/`} aria-current={page === 'pricing/' ? 'page' : undefined}>
             {t('nav.pricing')}
           </a>
-          <a href={`${home}#privacy`}>{t('nav.privacy')}</a>
-          <a href={`${home}#compare`}>{t('nav.compare')}</a>
-          <a href={`${home}#open-source`}>{t('nav.openSource')}</a>
-          <a href={`${home}#status`}>{t('nav.status')}</a>
+          <a href={`/${lang}/more/`} aria-current={page === 'more/' ? 'page' : undefined}>
+            {t('nav.more')}
+          </a>
         </nav>
         <div className="header-actions">
           <a
@@ -402,6 +402,29 @@ export function BrowserFeatures() {
   );
 }
 
+/** How to join the iPhone, iPad and Mac beta through TestFlight (`#beta`, the target of the hero's beta button). */
+export function Beta() {
+  const { t } = useI18n();
+  return (
+    <div id="beta" className="beta reveal">
+      <h3>{t('beta.title')}</h3>
+      <p>{t('beta.lede')}</p>
+      <ol>
+        <li>{t('beta.step1')}</li>
+        <li>{t('beta.step2')}</li>
+        <li>{t('beta.step3')}</li>
+      </ol>
+      <p className="beta-actions">
+        <a className="button primary" href={TESTFLIGHT_URL}>
+          {t('beta.link')}
+          <Icon name="external" size={18} />
+        </a>
+      </p>
+      <p className="beta-note">{t('beta.note')}</p>
+    </div>
+  );
+}
+
 export function GetStarted() {
   const { t } = useI18n();
   const steps: { n: 1 | 2 | 3; icon: IconName }[] = [
@@ -425,22 +448,7 @@ export function GetStarted() {
             </li>
           ))}
         </ol>
-        <div id="beta" className="beta reveal">
-          <h3>{t('beta.title')}</h3>
-          <p>{t('beta.lede')}</p>
-          <ol>
-            <li>{t('beta.step1')}</li>
-            <li>{t('beta.step2')}</li>
-            <li>{t('beta.step3')}</li>
-          </ol>
-          <p className="beta-actions">
-            <a className="button primary" href={TESTFLIGHT_URL}>
-              {t('beta.link')}
-              <Icon name="external" size={18} />
-            </a>
-          </p>
-          <p className="beta-note">{t('beta.note')}</p>
-        </div>
+        <Beta />
       </div>
     </section>
   );

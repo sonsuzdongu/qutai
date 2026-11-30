@@ -47,6 +47,59 @@ export const en = {
   'hero.chip4':
     'Asks first',
 
+  // The home page (WEB-19). Written plainly, the way a person would say it.
+  'nav.more': 'More about Qutai',
+  'home.eyebrow': 'A browser for Android and iPhone',
+  'home.title': 'The browser that gets to know you.',
+  'home.tagline': 'Then it takes the busywork off your hands.',
+  'home.lede':
+    'Tell Qutai once where you live, what size you wear and how you like things, and it remembers. After that, a form, a booking or an order is mostly a matter of asking. It also blocks ads, video ads included, and can check your calendar and set reminders for you.',
+  'home.chip1': 'Gets to know you',
+  'home.chip2': 'Blocks ads, even in videos',
+  'home.chip3': 'Plans around your calendar',
+
+  'home.assistant.kicker': 'An assistant that knows you',
+  'home.assistant.title': 'Tell it once. It handles the rest.',
+  'home.assistant.body':
+    'So much of what we do in a browser is the same few chores: typing your address again, picking your size again, filling in yet another form. Tell Qutai about yourself once, by typing or just talking, and it keeps it on your phone. From then on you only say what you want: “order these trainers again in my size”, “fill in this application”, “find a table for four on Friday”. You watch it work in your tabs, step by step, and you can stop it whenever you like.',
+  'home.assistant.point1': 'What it knows about you stays on your phone, and you can look at, change or delete any of it.',
+  'home.assistant.point2': 'It asks before using your details on a new site, and it stops at the payment step so you press the last button yourself.',
+  'home.assistant.point3': 'It never types passwords, card numbers or one-time codes.',
+
+  'home.blocking.kicker': 'Ad blocking',
+  'home.blocking.title': 'No ads. Not even before the video.',
+  'home.blocking.body':
+    'Qutai blocks ads and trackers with well-known filter lists it downloads to your phone, and hides the cookie banners that cover half the page. On supported video sites it also gets rid of the ads before and during a video, so you go straight to what you came to watch.',
+  'home.blocking.point1': 'Each kind of blocking has its own switch in Settings › Privacy and security.',
+  'home.blocking.point2': 'If a site misbehaves, you can turn blocking off just for that site.',
+  'home.blocking.point3': 'Spot an empty ad box? Ask the assistant to hide it, and it becomes one of your own rules.',
+  'home.blocking.note': 'When a video site changes its player, video ad blocking can stop working for a while until we catch up.',
+  'home.blocking.tilesLabel': 'What Qutai blocks',
+  'home.blocking.tile1': 'Ads and trackers',
+  'home.blocking.tile2': 'Video ads',
+  'home.blocking.tile3': 'Cookie banners',
+
+  'home.planning.kicker': 'Planning',
+  'home.planning.title': 'It knows your calendar, so it can plan around it.',
+  'home.planning.body':
+    'Ask “am I free on Thursday evening?” and it checks your calendar. Book a table and it offers to put it in your calendar. Say “remind me to call the landlord at six” and your phone will remind you at six. It can find someone in your contacts and get a call, a text, a WhatsApp message or an email ready for you to send.',
+  'home.planning.point1': 'You see every event and reminder before it’s added.',
+  'home.planning.point2': 'Messages are drafts: you’re always the one who sends them.',
+  'home.planning.point3': 'Phone numbers and email addresses from your contacts are never sent to the AI.',
+
+  'more.metaTitle': 'Everything about Qutai, the agentic AI browser',
+  'more.metaDescription':
+    'The whole tour of Qutai: what its assistant does in your tabs, how it remembers you, where your data goes, the browser features, the open-source code and what is still missing.',
+  'home.more.title': 'Want to know more?',
+  'home.more.body':
+    'There’s a lot more to Qutai: research reports with sources, privacy in detail, tab groups, reader mode, the open-source code, and an honest list of what isn’t done yet. It’s all on one page.',
+  'home.more.link': 'Everything about Qutai',
+  'home.more.features': 'All features',
+
+  'home.get.kicker': 'Get Qutai',
+  'home.get.title': 'Try it on your phone.',
+  'home.get.body': 'Qutai is free on Google Play. On iPhone, iPad and Mac it’s in beta for now, and joining takes a minute.',
+
   'statement.kicker': 'About Qutai',
   'statement.text':
     'Qutai is a browser with an assistant at its core. It gets to know you, and keeps what you tell it on your phone. It fills in forms with your details, shops and books for you, and researches the web and writes up what it finds, all right in your tabs. Before anything that matters, it stops and asks.',

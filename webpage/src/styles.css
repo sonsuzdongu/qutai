@@ -721,6 +721,79 @@ h3 {
   }
 }
 
+/* ---------- Home highlights (WEB-19): the memory layout, alternating sides ---------- */
+
+@media (min-width: 861px) {
+  .highlight.flip > :first-child {
+    order: 1;
+  }
+}
+
+.highlight-note {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.blocked-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.blocked-tiles li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--gold) 12%, transparent);
+  font-family: var(--display);
+  font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--coral) 70%, transparent);
+  text-decoration-thickness: 2px;
+}
+
+.blocked-tiles li .icon {
+  flex: none;
+  color: var(--accent);
+}
+
+.learn-more {
+  text-align: center;
+}
+
+.learn-more h2 {
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+}
+
+.learn-more .lede {
+  max-width: 40rem;
+  margin: 18px auto 0;
+}
+
+.learn-more-actions {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.get-play {
+  margin: 0 0 32px;
+}
+
+.get-play .play-badge img {
+  height: 56px;
+  width: auto;
+}
+
 /* ---------- Privacy (lapis band) ---------- */
 
 .privacy-grid {

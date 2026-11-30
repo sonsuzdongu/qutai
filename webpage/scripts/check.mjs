@@ -146,6 +146,12 @@ for (const lang of ['en', 'tr']) {
   expect(!/\sstyle="/.test(pricing), `${lang}/pricing: no inline style (the CSP forbids it)`);
   expect((pricing.match(/class="pack( bonus)?"/g) ?? []).length === 3, `${lang}/pricing: three credit packs`);
   expect(home.includes(`href="/${lang}/pricing/"`), `${lang}: home links to the pricing page`);
+  // The short home page and the whole tour behind "More about Qutai" (WEB-19).
+  const more = await readFile(`${dist}${lang}/more/index.html`, 'utf8').catch(() => '');
+  expect(home.includes(`href="/${lang}/more/"`), `${lang}: home links to the more page`);
+  expect(more.includes('data-page="more"') && more.includes('id="privacy"') && more.includes('id="status"'), `${lang}/more: the whole tour, hydrated as the more page`);
+  expect(more.includes(`rel="canonical" href="${'https://'}`) && more.includes(`/${lang}/more/"`), `${lang}/more: its own canonical`);
+  for (const id of ['assistant', 'blocking', 'planning', 'compare', 'beta']) expect(home.includes(`id="${id}"`), `${lang}: home has #${id}`);
   const guide = await readFile(`${dist}${lang}/agentic-browser/index.html`, 'utf8').catch(() => '');
   expect(guide.includes('"@type":"FAQPage"') && !/<script\b(?![^>]*application\/ld\+json)/.test(guide), `${lang}/agentic-browser: FAQ data, no script`);
   expect(!/\sstyle="/.test(guide), `${lang}/agentic-browser: no inline style`);
