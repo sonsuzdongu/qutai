@@ -93,6 +93,9 @@ assistant panel does while a task works.
 - **`TABS-36`** On a Mac (the iOS build on Apple Silicon) more tabs keep their page (owner, 1 Dec 2026: "evet, sadece mac için yapalım"): 12 instead of 5 in normal use (`TABS-10`), and when the system warns that memory is short the 5 used last keep theirs, where a phone or tablet keeps only the tab on screen. Why: the owner's tabs reloaded when they came back to them after a while; a Mac has far more memory than a phone and macOS sends the warning often, so the phone's rule threw pages away that there was room for. The cost is more memory in use; if the system is truly short it still ends pages' processes itself, and such a tab reloads when shown, as before. Which tabs never sleep is unchanged (`TABS-10`). iPhone, iPad and Android are unchanged. The numbers are `awakeLimits` in src/browser/Browser.ts. The cause was read from the code, not measured on the Mac.
   Status: Decided (owner) · Source: src/browser/Browser.ts, App.tsx
 
+- **`TABS-37`** A new tab group gets its colour at random among the colours no open group has (owner, 1 Dec 2026: "sekme grupları hep mavi renkli oluyor; random ve mümkünse mevcut gruba ait olmayan bir renk"); once all eight are taken, at random among all. Before, the colour followed the number of open groups, so after closing a group the next one got the same colour as another still open, and a user with one group at a time always saw the same colour. Two colours were added to the six (a green and a teal). A group keeps its colour once it has one; restored groups keep theirs.
+  Status: Decided (owner) · Source: `newGroupColor` in src/browser/Browser.ts
+
 ## Details
 
 **Conversations on disk and in memory**

@@ -18,7 +18,17 @@ export const HOME_URL = NEW_TAB_URL;
 
 export type TabGroup = { id: string; name: string; color: string; collapsed?: boolean };
 
-export const GROUP_COLORS = ['#c96442', '#3a86ff', '#2a9d8f', '#d4a72c', '#9b5de5', '#e05780'];
+export const GROUP_COLORS = ['#c96442', '#3a86ff', '#2a9d8f', '#d4a72c', '#9b5de5', '#e05780', '#4c9f38', '#0e9bb5'];
+
+/**
+ * A new group's colour (TABS-37): picked at random among the colours no open group has, so groups side by side are
+ * told apart; once every colour is taken, at random among all of them. `random` is 0 to 1 (the tests give it).
+ */
+export function newGroupColor(used: string[], random: () => number = Math.random): string {
+  const free = GROUP_COLORS.filter((c) => !used.includes(c));
+  const from = free.length > 0 ? free : GROUP_COLORS;
+  return from[Math.min(from.length - 1, Math.floor(random() * from.length))];
+}
 
 /** A new group's name: the opener's site ("trendyol.com"), or "Group n" (in the UI language) for pages without one. */
 export function groupNameFor(url: string, n: number): string {
@@ -510,7 +520,7 @@ export class Browser {
     const group: TabGroup = {
       id: `g${Date.now().toString(36)}${randomBase36(3)}`,
       name,
-      color: GROUP_COLORS[this.groups.length % GROUP_COLORS.length],
+      color: newGroupColor(this.groups.map((g) => g.color)),
     };
     this.groups.push(group);
     // A new group has nothing to read from disk; its first tab with a conversation hands it over.

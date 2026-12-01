@@ -126,3 +126,23 @@ test('a whole group moves before or after another tab, kept together; a target i
   assert.equal(a.groupId, one.id);
   assert.equal(e.groupId, two.id);
 });
+
+test('a new group gets a colour no open group has, at random; any colour once all are taken (TABS-37)', async () => {
+  const { GROUP_COLORS, newGroupColor } = await import('../../src/browser/Browser');
+  assert.equal(newGroupColor([], () => 0), GROUP_COLORS[0]);
+  assert.equal(newGroupColor([], () => 0.999), GROUP_COLORS[GROUP_COLORS.length - 1]);
+  assert.equal(newGroupColor([GROUP_COLORS[0]], () => 0), GROUP_COLORS[1]);
+  for (let i = 0; i < 50; i += 1) {
+    const used = GROUP_COLORS.slice(0, 5);
+    assert.ok(!used.includes(newGroupColor(used)), 'never a colour in use while one is free');
+  }
+  assert.ok(GROUP_COLORS.includes(newGroupColor([...GROUP_COLORS])));
+  // In the browser itself: groups opened one after another all differ while colours last.
+  const browser = new Browser();
+  const colours = new Set<string>();
+  for (let i = 0; i < GROUP_COLORS.length; i += 1) {
+    const tab = browser.openTab(`https://g${i}.example/`, { activate: false });
+    colours.add(browser.createGroup([tab.id], `G${i}`).color);
+  }
+  assert.equal(colours.size, GROUP_COLORS.length);
+});

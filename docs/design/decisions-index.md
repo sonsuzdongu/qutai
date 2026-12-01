@@ -517,6 +517,7 @@ Moved to Details (ids retired, not reused): `LOG-7`
 | `TABS-34` | A page's window is a real pop-up that keeps window.opener (sign-in, payment windows); window.close() closes it and returns to the opener; ads still refused; the opener of a pop-up on screen never sleeps | Default | 2026-11-25 |
 | `TABS-35` | iOS: same-document navigations (pushState, #fragment, Navigation API intercept such as Reddit's links) end the loading state, seen natively from the WebView's address; react-native-webview's pushState-wrapping history shim removed. | Owner | 2026-11-26 |
 | `TABS-36` | Mac only: 12 tabs keep their page (5 elsewhere), and on a memory warning the 5 used last keep theirs (elsewhere only the tab on screen), so tabs reload less when the user comes back. | Owner | 2026-12-01 |
+| `TABS-37` | A new tab group gets a random colour that no open group has (eight colours; any once all are taken). | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `TABS-3`, `TABS-4`, `TABS-5`, `TABS-8`
 
