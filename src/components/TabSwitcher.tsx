@@ -10,6 +10,7 @@ import {
   useWindowDimensions,
   View,
   type ViewProps,
+  ScrollView,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { AppModal } from '../ui/AppModal';
@@ -190,6 +191,8 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
     else browser.reopenClosed(0);
   };
 
+  // The page of recently closed tabs (UI-101): it starts closed each time the tab screen opens.
+  const [showClosed, setShowClosed] = useState(false);
   // The group header's options: ungroup (tabs stay open) or close all of its tabs.
   const [menuGroup, setMenuGroup] = useState<TabGroup | null>(null);
   const groupSize = (group: TabGroup) => browser.tabs.filter((x) => x.groupId === group.id).length;
@@ -341,6 +344,18 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
             }}
           />
         </View>
+        {/* Recently closed tabs have a page of their own, behind this button (UI-101); never for incognito. */}
+        {!incognito && browser.recentlyClosed.length > 0 ? (
+          <Pressable
+            onPress={() => setShowClosed(true)}
+            hitSlop={8}
+            style={({ pressed }) => [styles.closedButton, pressed && styles.dimmed]}
+            accessibilityRole="button"
+            accessibilityLabel={t('tabs.recentlyClosed')}
+          >
+            <Icon name="reopen" size={20} color={iconColors(theme).accent} />
+          </Pressable>
+        ) : null}
       </View>
 
       {allTabs.length > 1 && (
@@ -411,8 +426,27 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
             )
           ) : undefined
         }
-        ListFooterComponent={
-          incognito || searching ? undefined : (
+      />
+      </DraggedRow.Provider>
+
+      {/* The page of recently closed tabs, over the cards. */}
+      {showClosed && !incognito && browser.recentlyClosed.length > 0 ? (
+        <View style={[StyleSheet.absoluteFill, styles.closedPage, theme.container]}>
+          <View style={styles.closedHeader}>
+            <Pressable
+              onPress={() => setShowClosed(false)}
+              hitSlop={8}
+              style={styles.closedBack}
+              accessibilityRole="button"
+              accessibilityLabel={t('address.back')}
+            >
+              <Icon name="back" size={22} color={iconColors(theme).accent} />
+            </Pressable>
+            <Text style={[styles.closedTitle, theme.text]} accessibilityRole="header" numberOfLines={1}>
+              {t('tabs.recentlyClosed')}
+            </Text>
+          </View>
+          <ScrollView contentContainerStyle={styles.closedList}>
             <RecentlyClosed
               browser={browser}
               onReopen={(index) => {
@@ -420,10 +454,9 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
                 onClose();
               }}
             />
-          )
-        }
-      />
-      </DraggedRow.Provider>
+          </ScrollView>
+        </View>
+      ) : null}
 
       <ActionSheet
         title={menuTab ? menuTab.title || menuTab.url : null}
@@ -516,16 +549,15 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
   );
 }
 
-const RECENT_SHOWN = 8;
 
 function RecentlyClosed({ browser, onReopen }: { browser: Browser; onReopen: (index: number) => void }) {
   const styles = useStyles();
   const palette = usePalette();
-  const closed = browser.recentlyClosed.slice(0, RECENT_SHOWN);
+  // Every tab the browser still remembers (at most 25, TABS-9): the page has the room for them.
+  const closed = browser.recentlyClosed;
   if (closed.length === 0) return null;
   return (
     <View style={styles.recent}>
-      <Text style={styles.recentTitle}>{t('tabs.recentlyClosed')}</Text>
       {closed.map((item, index) => (
         <Pressable
           key={`${item.closedAt}-${index}`}
@@ -872,6 +904,12 @@ const useStyles = makeStyles((c) => ({
   group: { borderLeftWidth: 3, paddingLeft: 7, gap: 8 },
   groupHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 32 },
   groupName: { flex: 1, fontSize: 15, fontWeight: '700', paddingVertical: 0 },
+  closedButton: { position: 'absolute', right: 16, top: 0, bottom: 0, justifyContent: 'center', paddingHorizontal: 4 },
+  closedPage: { zIndex: 30 },
+  closedHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  closedBack: { padding: 4 },
+  closedTitle: { flex: 1, fontSize: 17, fontWeight: '700' },
+  closedList: { paddingHorizontal: 12, paddingBottom: 24 },
   dragHint: { paddingHorizontal: 16, paddingBottom: 8, alignItems: 'center' },
   dragHintText: { fontSize: 13, textAlign: 'center' },
   groupCount: { fontSize: 13 },
@@ -924,7 +962,6 @@ const useStyles = makeStyles((c) => ({
   undoText: { flexShrink: 1, fontSize: 14 },
   undoAction: { fontSize: 14, fontWeight: '700' },
   recent: { marginTop: 8, borderRadius: radii.card, backgroundColor: c.surface, paddingVertical: 6 },
-  recentTitle: { fontSize: 13, fontWeight: '600', color: c.textSecondary, paddingHorizontal: 14, paddingVertical: 6 },
   recentRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 8 },
   recentPressed: { backgroundColor: c.pressed },
   recentIcon: { fontSize: 16, color: c.textSecondary, width: 18, textAlign: 'center' },

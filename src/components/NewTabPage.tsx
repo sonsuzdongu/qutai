@@ -68,7 +68,8 @@ export function NewTabPage({ incognito, darkMode, active, onNavigate, onAskForAp
   useEffect(() => onBookmarksChanged(() => setReload((n) => n + 1)), []);
   // Visits deleted in the Library (or by clearing data) leave the recent list and the top sites at once (UI-70).
   useEffect(() => onHistoryRemoved(() => setReload((n) => n + 1)), []);
-  const [recentOpen, setRecentOpen] = useRecentOpen();
+  const [recentOpen, setRecentOpen] = useSectionOpen(RECENT_SECTION);
+  const [bookmarksOpen, setBookmarksOpen] = useSectionOpen(BOOKMARKS_SECTION);
 
   useEffect(() => {
     // Incognito never shows anything from history or bookmarks.
@@ -169,10 +170,16 @@ export function NewTabPage({ incognito, darkMode, active, onNavigate, onAskForAp
               <MyAppsSection active={active} dark={darkUI} onAskForApp={onAskForApp} />
 
               {data.bookmarks.length > 0 && (
-                <Section title={t('library.bookmarks')} onSeeAll={() => onOpenLibrary('bookmarks')}>
-                  {data.bookmarks.map((b) => (
-                    <LinkRow key={b.url} title={b.title} url={b.url} onPress={() => onNavigate(b.url)} />
-                  ))}
+                <Section
+                  title={t('library.bookmarks')}
+                  onSeeAll={() => onOpenLibrary('bookmarks')}
+                  open={bookmarksOpen === true}
+                  onToggle={() => setBookmarksOpen(!bookmarksOpen)}
+                >
+                  {bookmarksOpen === true &&
+                    data.bookmarks.map((b) => (
+                      <LinkRow key={b.url} title={b.title} url={b.url} onPress={() => onNavigate(b.url)} />
+                    ))}
                 </Section>
               )}
 
@@ -197,36 +204,40 @@ export function NewTabPage({ incognito, darkMode, active, onNavigate, onAskForAp
   );
 }
 
-/** Stored on the phone: whether "Recently visited" is open (UI-70); open until the user closes it. */
-const RECENT_OPEN_KEY = 'newtab_recent_open';
-
-// One value for every new tab page (several tabs can show one), read once per launch. Until it is read the list is
-// not drawn, so a closed section never flashes open at start.
-let recentOpen: boolean | null = null;
-const recentListeners = new Set<() => void>();
-const setRecentOpenValue = (open: boolean) => {
-  recentOpen = open;
-  recentListeners.forEach((l) => l());
-};
-SecureStore.getItemAsync(RECENT_OPEN_KEY)
-  .then((v) => recentOpen === null && setRecentOpenValue(v !== '0'))
-  .catch(() => recentOpen === null && setRecentOpenValue(true));
-
-function useRecentOpen(): [boolean | null, (open: boolean) => void] {
-  const open = useSyncExternalStore(
-    (l) => {
-      recentListeners.add(l);
+/**
+ * Stored on the phone: whether a section of the new tab page is open ("Recently visited", UI-70; "Bookmarks",
+ * UI-101); open until the user closes it. One value per section for every new tab page (several tabs can show one),
+ * read once per launch. Until it is read the list is not drawn, so a closed section never flashes open at start.
+ */
+function openSection(key: string) {
+  let open: boolean | null = null;
+  const listeners = new Set<() => void>();
+  const setValue = (next: boolean) => {
+    open = next;
+    listeners.forEach((l) => l());
+  };
+  SecureStore.getItemAsync(key)
+    .then((v) => open === null && setValue(v !== '0'))
+    .catch(() => open === null && setValue(true));
+  return {
+    subscribe: (l: () => void) => {
+      listeners.add(l);
       return () => {
-        recentListeners.delete(l);
+        listeners.delete(l);
       };
     },
-    () => recentOpen,
-  );
-  const set = (next: boolean) => {
-    setRecentOpenValue(next);
-    SecureStore.setItemAsync(RECENT_OPEN_KEY, next ? '1' : '0').catch(() => {});
+    get: () => open,
+    set: (next: boolean) => {
+      setValue(next);
+      SecureStore.setItemAsync(key, next ? '1' : '0').catch(() => {});
+    },
   };
-  return [open, set];
+}
+const RECENT_SECTION = openSection('newtab_recent_open');
+const BOOKMARKS_SECTION = openSection('newtab_bookmarks_open');
+
+function useSectionOpen(section: ReturnType<typeof openSection>): [boolean | null, (open: boolean) => void] {
+  return [useSyncExternalStore(section.subscribe, section.get), section.set];
 }
 
 function Section({
