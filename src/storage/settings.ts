@@ -165,6 +165,11 @@ export type Settings = {
   voiceHoldToTalk: boolean;
   /** The first-run setup was completed (or skipped through). */
   onboarded: boolean;
+  /**
+   * Setup ended with a restore from the account's backup (BACK-21) before "What Qutai may use": that step is shown
+   * on its own at the next start (INTRO-43), then this goes back to false. Never in a backup.
+   */
+  permissionsPending: boolean;
   /** Version of the privacy policy and terms the user accepted (0: none yet). */
   legalAcceptedVersion: number;
 };
@@ -236,6 +241,7 @@ export const DEFAULT_SETTINGS: Settings = {
   voiceLastLanguage: '',
   voiceHoldToTalk: true,
   onboarded: false,
+  permissionsPending: false,
   legalAcceptedVersion: 0,
 };
 
@@ -288,6 +294,7 @@ const KEYS = {
   voiceLastLanguage: 'voice_last_language',
   voiceHoldToTalk: 'voice_hold_to_talk',
   onboarded: 'onboarded',
+  permissionsPending: 'permissions_pending',
   legalAcceptedVersion: 'legal_accepted_version',
   /** '1' once the retired example lines were taken out of the custom instructions (agent/retiredInstructions.ts). */
   retiredInstructionsRemoved: 'retired_instructions_removed',
@@ -394,6 +401,7 @@ export async function loadSettings(): Promise<Settings> {
     voiceLastLanguage,
     voiceHoldToTalk,
     onboarded,
+    permissionsPending,
     legalAcceptedVersion,
     legacyApiKey,
     legacyModel,
@@ -448,6 +456,7 @@ export async function loadSettings(): Promise<Settings> {
     get(KEYS.voiceLastLanguage),
     get(KEYS.voiceHoldToTalk),
     get(KEYS.onboarded),
+    get(KEYS.permissionsPending),
     get(KEYS.legalAcceptedVersion),
     get(KEYS.legacyApiKey),
     get(KEYS.legacyModel),
@@ -515,6 +524,7 @@ export async function loadSettings(): Promise<Settings> {
     voiceLastLanguage: isLanguageTag(voiceLastLanguage) ? voiceLastLanguage : '',
     voiceHoldToTalk: voiceHoldToTalk !== 'false',
     onboarded: onboarded === 'true',
+    permissionsPending: permissionsPending === 'true',
     legalAcceptedVersion: Math.max(0, Math.floor(Number(legalAcceptedVersion) || 0)),
   };
   noteAcceptedLegalVersion(settings.legalAcceptedVersion);
@@ -645,6 +655,7 @@ export async function saveSettings(settings: Settings): Promise<void> {
     set(KEYS.voiceLastLanguage, settings.voiceLastLanguage),
     set(KEYS.voiceHoldToTalk, String(settings.voiceHoldToTalk)),
     set(KEYS.onboarded, String(settings.onboarded)),
+    set(KEYS.permissionsPending, String(settings.permissionsPending)),
     set(KEYS.legalAcceptedVersion, String(settings.legalAcceptedVersion)),
     ...PROVIDER_ORDER.flatMap((id) => [
       setSecret(KEYS.apiKey(id), settings.apiKeys[id]),

@@ -76,3 +76,16 @@ test('protection: HTTPS-only is not part of the group and keeps its default', ()
   assert.equal(protectionOn({ ...DEFAULT_SETTINGS, blockThirdPartyCookies: false }, false), true);
   assert.equal(protectionOn({ ...DEFAULT_SETTINGS, blockThirdPartyCookies: false }, true), false);
 });
+
+test('after a restore that ended setup early, "What Qutai may use" comes alone (INTRO-43)', () => {
+  assert.deepEqual(setupSteps({ ...AI, permissionsOnly: true }), ['permissions']);
+  assert.deepEqual(setupSteps({ ...NO_AI, permissionsOnly: true }), ['permissions']);
+  // A changed privacy policy is asked first; the permissions come at the next start.
+  assert.deepEqual(setupSteps({ ...AI, legalOnly: true, permissionsOnly: true }), ['legal']);
+});
+
+test('the pending permissions step is the phone\'s own: never in a backup, off by default', async () => {
+  const { BACKUP_POLICY } = await import('../../src/backup/backup.ts');
+  assert.equal(BACKUP_POLICY.permissionsPending, 'phone');
+  assert.equal(DEFAULT_SETTINGS.permissionsPending, false);
+});

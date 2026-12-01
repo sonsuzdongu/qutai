@@ -371,13 +371,17 @@ export default function App() {
   // Before the settings are read: the splash's colour, under the native splash.
   if (!boot) return <View style={[styles.flex, { backgroundColor: (dark ? darkPalette : lightPalette).bg }]} />;
   // First run, or the privacy policy / terms changed since the user accepted them.
-  const onboarding = restored && (!restored.settings.onboarded || restored.settings.legalAcceptedVersion < LEGAL_VERSION);
+  const legalDue = !!restored && restored.settings.legalAcceptedVersion < LEGAL_VERSION;
+  const onboarding =
+    restored && (!restored.settings.onboarded || legalDue || restored.settings.permissionsPending);
   let content: ReactNode = null;
   if (restored && onboarding) {
     content = (
       <Onboarding
         settings={restored.settings}
-        legalOnly={restored.settings.onboarded}
+        legalOnly={restored.settings.onboarded && legalDue}
+        // Setup ended with a restore before the permissions step: that step alone (INTRO-43).
+        permissionsOnly={restored.settings.onboarded && !legalDue && restored.settings.permissionsPending}
         onDone={(next) => {
           saveSettings(next).catch(() => {});
           setRestored({ ...restored, settings: next });

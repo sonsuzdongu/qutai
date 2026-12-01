@@ -13,6 +13,8 @@ export const ALL_STEPS: Step[] = ['language', 'welcome', 'ai', 'permissions', 'p
 export type SetupFacts = {
   /** Only the privacy policy and terms changed: that step alone. */
   legalOnly?: boolean;
+  /** Setup ended with a restore before the permissions (INTRO-43): that step alone. */
+  permissionsOnly?: boolean;
   /** An AI was set up in the AI step. False until that step is left, so the list can only change after it. */
   aiSetUp: boolean;
   /** Memory is on (the get-to-know-you step only fills memory). */
@@ -36,6 +38,8 @@ export type SetupFacts = {
 export function setupSteps(facts: SetupFacts): Step[] {
   // A later change of the privacy policy or terms: the legal screen alone, with its summary.
   if (facts.legalOnly) return ['legal'];
+  // After a restore that ended setup early: "What Qutai may use" alone (INTRO-43).
+  if (facts.permissionsOnly) return ['permissions'];
   return ALL_STEPS.filter((step) => {
     if (step === 'language') return facts.languageChoice;
     if (step === 'permissions') return facts.aiSetUp;

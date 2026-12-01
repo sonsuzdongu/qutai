@@ -65,6 +65,8 @@ type Props = {
   settings: Settings;
   /** Only the privacy policy and terms changed: ask for those, skip the rest. */
   legalOnly?: boolean;
+  /** Setup ended with a restore before "What Qutai may use": that step alone (INTRO-43). */
+  permissionsOnly?: boolean;
   onDone: (settings: Settings) => void;
 };
 
@@ -79,12 +81,13 @@ type Props = {
  * short form, `INTRO-36`, `INTRO-39`). No background step, no search engine choice (Google is the default; both are in
  * Settings). Making Qutai the default browser is not a setup step (`INTRO-30`); it stays in Settings.
  */
-export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
+export function Onboarding({ settings, legalOnly = false, permissionsOnly = false, onDone }: Props) {
   const styles = useStyles();
   const palette = usePalette();
   // Whether an AI was set up in the AI step, decided each time that step is left: without one the steps that only
   // serve the assistant are left out (`INTRO-35`). They all come after the AI step, so the dots and Back stay right.
-  const [aiSetUp, setAiSetUp] = useState(false);
+  // After a restore with a Qutai account the AI is set up: the permissions step shows the assistant's permissions too.
+  const [aiSetUp, setAiSetUp] = useState(permissionsOnly);
   // Memory is on unless turned off; the questions only fill memory, so without it they are left out.
   // Something is already known about the user (a memory saved before this setup): not asked again (`INTRO-39`).
   const [known, setKnown] = useState(false);
@@ -96,6 +99,7 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
   }, []);
   const stepFacts = {
     legalOnly,
+    permissionsOnly,
     aiSetUp,
     memoryEnabled: settings.memoryEnabled,
     known,
@@ -244,6 +248,8 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
       // Never Qutai Credits without an account (signed out again before the end of setup).
       provider: providerToSave(ai.provider, signedIn(), settings.provider),
       onboarded: true,
+      // Done here, unless this was the legal screen alone: a step still owed comes after it.
+      permissionsPending: legalOnly ? settings.permissionsPending : false,
       legalAcceptedVersion: LEGAL_VERSION,
     };
   };
@@ -253,7 +259,8 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
   // does not come again after it; leaving the account screen before the dialog shows leaves the offer for the browser.
   const [restoreJob, closeRestore] = useServerRestoreOffer(proAi && setup.screen === 'account' && !legalOnly);
   const restoreFromSetup = {
-    prepare: () => finalSettings({ provider: 'qutai' }),
+    // "What Qutai may use" has not been shown yet: it comes on its own when the app starts again (INTRO-43).
+    prepare: () => ({ ...finalSettings({ provider: 'qutai' }), permissionsPending: true }),
     afterRestore: markAssistantIntroSeen,
   };
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setDraft((d) => ({ ...d, [key]: value }));

@@ -102,6 +102,7 @@ export const BACKUP_POLICY = {
   voiceHoldToTalk: 'backup',
   // First-run and legal state stay with the phone.
   onboarded: 'phone',
+  permissionsPending: 'phone',
   legalAcceptedVersion: 'phone',
 } as const satisfies Record<keyof Settings, 'backup' | 'keys' | 'phone'>;
 
