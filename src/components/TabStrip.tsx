@@ -1,6 +1,6 @@
-import { type ComponentRef, memo, useEffect, useRef, useState } from 'react';
-import { Image, type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { type Browser, useBrowser } from '../browser/Browser';
+import { type ComponentRef, memo, useEffect, useReducer, useRef, useState } from 'react';
+import { Animated, Image, type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { type Browser, type TabGroup, useBrowser } from '../browser/Browser';
 import type { Tab } from '../browser/Tab';
 import { t } from '../i18n';
 import { hostOf } from '../i18n/format';
@@ -10,6 +10,9 @@ import { siteColor } from '../ui/siteColor';
 import { STRIP_TAB_MIN, barSizes, stripItems, stripWidths } from '../ui/tabStrip';
 import { stripDevice } from '../device/macDevice';
 import { makeStyles, radii, usePalette, darkPalette } from '../ui/theme';
+import { ActionSheet, type SheetAction } from './ActionSheet';
+import { dialog } from './Dialog';
+import { dropMarkFor, dropTab, TabDrag } from './tabDrag';
 
 /** Text in the strip grows with the system's text size up to this, like the address bar under it. */
 const MAX_FONT_SCALE = 1.4;
@@ -63,6 +66,36 @@ export function TabStrip({
         animated: true,
       });
   }, [activeId, tabs.length]);
+  // A group label's own menu: a long press, or the secondary mouse button where the system reports it (UI-93).
+  const [menuGroup, setMenuGroup] = useState<TabGroup | null>(null);
+  const secondary = useRef(false);
+  const renameGroup = async (group: TabGroup) => {
+    const name = await dialog.prompt({
+      title: t('tabs.renameGroup'),
+      label: t('tabs.groupNameA11y'),
+      initial: group.name,
+      maxLength: 40,
+    });
+    if (name?.trim()) browser.renameGroup(group.id, name);
+  };
+  const groupActions = (group: TabGroup): SheetAction[] => [
+    { label: t('tabs.renameGroup'), afterClose: true, onPress: () => void renameGroup(group) },
+    { label: t('tabs.ungroup'), onPress: () => browser.ungroup(group.id) },
+  ];
+  // Dragging a tab (press and hold, then move): onto a group's label or one of its tabs to put it in that group, onto
+  // a loose tab to take it out and place it there, or off the tabs altogether to take it out of its group (UI-93).
+  const [drag] = useState(() => new TabDrag());
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    drag.setHandlers({
+      drop: (id, x, y) => {
+        if (!dropTab(browser, id, drag.dropTargets, x, y) && browser.getTab(id)?.groupId) browser.setGroup(id, null);
+      },
+      // A long press without a move does nothing on the strip.
+      menu: () => {},
+      change: redraw,
+    });
+  }, [browser, drag]);
   const remember = (key: string) => (e: LayoutChangeEvent) => {
     const { x, width: w } = e.nativeEvent.layout;
     frames.current.set(key, { x, w });
@@ -87,6 +120,8 @@ export function TabStrip({
         style={styles.flex}
         contentContainerStyle={styles.content}
         scrollEventThrottle={64}
+        scrollEnabled={drag.id === null}
+        {...drag.responder.panHandlers}
         onScroll={(e) => {
           viewport.current = {
             x: e.nativeEvent.contentOffset.x,
@@ -105,9 +140,29 @@ export function TabStrip({
             return (
               <Pressable
                 key={item.key}
+                ref={(view) => drag.register('group', item.groupId, view)}
                 onLayout={remember(item.key)}
-                onPress={() => browser.toggleGroup(item.groupId)}
-                style={({ pressed }) => [styles.group, { borderColor: item.color }, pressed && styles.pressed]}
+                onPress={() => {
+                  // A secondary click opened the menu: it does not also fold the group.
+                  if (secondary.current) {
+                    secondary.current = false;
+                    return;
+                  }
+                  browser.toggleGroup(item.groupId);
+                }}
+                onLongPress={() => setMenuGroup(browser.getGroup(item.groupId) ?? null)}
+                onPointerDown={(e) => {
+                  if (e.nativeEvent.button !== 2) return;
+                  secondary.current = true;
+                  setMenuGroup(browser.getGroup(item.groupId) ?? null);
+                }}
+                style={({ pressed }) => [
+                  styles.group,
+                  { borderColor: item.color },
+                  pressed && styles.pressed,
+                  // A dragged tab is over this label: dropping adds it to the group.
+                  dropMarkFor(drag, browser, 'group', item.groupId) && { backgroundColor: `${item.color}40` },
+                ]}
                 accessibilityRole="button"
                 accessibilityLabel={t('tabStrip.groupA11y', {
                   name: item.name,
@@ -131,8 +186,14 @@ export function TabStrip({
           }
           const tab = browser.getTab(item.tabId);
           if (!tab) return null;
+          const mark = dropMarkFor(drag, browser, 'tab', tab.id);
           return (
-            <View key={item.key} onLayout={remember(item.key)}>
+            <Animated.View
+              key={item.key}
+              ref={(view) => drag.register('tab', tab.id, view)}
+              onLayout={remember(item.key)}
+              style={drag.id === tab.id && [styles.dragging, { transform: [{ translateX: drag.pan.x }] }]}
+            >
               <StripTab
                 tab={tab}
                 title={tab.title}
@@ -146,9 +207,17 @@ export function TabStrip({
                 width={item.groupColor !== null ? widths.compact : widths.tab}
                 dark={incognito || darkMode}
                 onPress={() => browser.switchTab(tab.id)}
+                onLongPress={() => drag.start(tab.id)}
+                onPressOut={() => drag.pressOut(tab.id)}
                 onClose={() => onCloseTab(tab)}
               />
-            </View>
+              {/* Where a dragged tab would land: a line before or after this tab, or a frame when the two would be grouped. */}
+              {mark === 'before' || mark === 'after' ? (
+                <View pointerEvents="none" style={[styles.dropLine, mark === 'before' ? styles.dropBefore : styles.dropAfter]} />
+              ) : mark === 'group' ? (
+                <View pointerEvents="none" style={styles.dropFrame} />
+              ) : null}
+            </Animated.View>
           );
         })}
         <Pressable
@@ -161,6 +230,12 @@ export function TabStrip({
           <Icon name="newTab" size={18} color={palette.text} />
         </Pressable>
       </ScrollView>
+      <ActionSheet
+        title={menuGroup ? menuGroup.name : null}
+        actions={menuGroup ? groupActions(menuGroup) : []}
+        dark={incognito || darkMode}
+        onClose={() => setMenuGroup(null)}
+      />
     </View>
   );
 }
@@ -178,6 +253,8 @@ const StripTab = memo(function StripTab({
   width,
   dark,
   onPress,
+  onLongPress,
+  onPressOut,
   onClose,
 }: {
   tab: Tab;
@@ -191,6 +268,8 @@ const StripTab = memo(function StripTab({
   width: number;
   dark: boolean;
   onPress: () => void;
+  onLongPress: () => void;
+  onPressOut: () => void;
   onClose: () => void;
 }) {
   const styles = useStyles(dark);
@@ -201,6 +280,9 @@ const StripTab = memo(function StripTab({
   return (
     <Pressable
       onPress={onPress}
+      onLongPress={onLongPress}
+      onPressOut={onPressOut}
+      delayLongPress={300}
       style={({ pressed }) => [
         styles.tab,
         compact ? [styles.compactTab, { width }] : { width: Math.max(STRIP_TAB_MIN, width) },
@@ -309,6 +391,22 @@ const useStyles = makeStyles((c) => ({
     borderTopLeftRadius: radii.control,
     borderTopRightRadius: radii.control,
   },
+  dropLine: { position: 'absolute', top: 4, bottom: 2, width: 3, borderRadius: 2, backgroundColor: c.tint },
+  dropBefore: { left: -2 },
+  dropAfter: { right: -2 },
+  dropFrame: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    borderWidth: 2,
+    borderColor: c.tint,
+    borderTopLeftRadius: radii.control,
+    borderTopRightRadius: radii.control,
+  },
+  // The tab being dragged: above the others and a little see-through.
+  dragging: { zIndex: 5, opacity: 0.85 },
   // A tab in a group: only its icon, centred.
   compactTab: { justifyContent: 'center', paddingLeft: 0, paddingRight: 0, gap: 0 },
   activeTab: { backgroundColor: c.chrome },

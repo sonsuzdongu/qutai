@@ -1678,6 +1678,8 @@ export const ko: Record<keyof typeof en, string> = {
   'tabs.addToGroup': '‘{name}’에 추가',
   'tabs.removeFromGroup': '그룹에서 삭제',
   'tabs.ungroup': '그룹 해제(탭은 열린 상태 유지)',
+  'tabs.renameGroup': '그룹 이름 변경',
+  'tabs.dragHint': '탭 위에 놓으면 그룹으로 묶고, 그룹 위에 놓으면 추가하며, 빈 곳에 놓으면 그룹에서 뺍니다.',
   'tabs.groupOptions': '‘{name}’ 그룹 옵션',
   'tabs.groupSheetTitle': '{name} · 탭 {count}개',
   'tabs.groupSheetTitleOne': '{name} · 탭 1개',

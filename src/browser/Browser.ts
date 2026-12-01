@@ -325,14 +325,22 @@ export class Browser {
       // Return to the tab that opened the active one, like regular browsers. Otherwise prefer the
       // next tab in the same mode (else the one before); leaving incognito falls back to the last normal tab.
       const opener = active.openerId ? this.getTab(active.openerId) : undefined;
-      const open = (t: Tab) => !closing.includes(t);
+      // A loose tab (in no group) goes on to another loose tab; a group's tab may go on to any tab. So closing the
+      // last loose tab does not open one of a group's tabs: a new tab opens instead (UI-93).
+      const loose = !active.groupId;
+      const open = (t: Tab) => !closing.includes(t) && (!loose || !t.groupId);
       const next =
-        opener ??
+        (opener && open(opener) ? opener : undefined) ??
         sameMode.slice(indexInMode + 1).find(open) ??
-        sameMode.slice(0, indexInMode).reverse().find(open) ??
-        this.tabs[this.tabs.length - 1];
-      this.setActive(next);
-      next.wake();
+        sameMode.slice(0, indexInMode).reverse().find(open);
+      if (!next && loose && sameMode.some((t) => !closing.includes(t))) {
+        // Only groups are left among this kind's tabs: openTab activates the new tab and tells the listeners.
+        this.openTab(HOME_URL, { incognito: active.incognito });
+        return { remembered, chats };
+      }
+      const target = next ?? this.tabs[this.tabs.length - 1];
+      this.setActive(target);
+      target.wake();
     }
     this.emit();
     return { remembered, chats };

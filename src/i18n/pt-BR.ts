@@ -1680,6 +1680,8 @@ export const ptBR: Record<keyof typeof en, string> = {
   'tabs.addToGroup': 'Adicionar a "{name}"',
   'tabs.removeFromGroup': 'Remover do grupo',
   'tabs.ungroup': 'Remover grupo e manter as guias abertas',
+  'tabs.renameGroup': 'Renomear grupo',
+  'tabs.dragHint': 'Solte sobre uma aba para agrupá-las, sobre um grupo para adicioná-la ou fora para tirá-la do grupo.',
   'tabs.groupOptions': 'Opções do grupo "{name}"',
   'tabs.groupSheetTitle': '{name} · {count} guias',
   'tabs.groupSheetTitleOne': '{name} · 1 guia',

@@ -1670,6 +1670,8 @@ export const tr: Record<keyof typeof en, string> = {
   'tabs.addToGroup': '"{name}" grubuna ekle',
   'tabs.removeFromGroup': 'Gruptan çıkar',
   'tabs.ungroup': 'Grubu kaldır, sekmeler açık kalsın',
+  'tabs.renameGroup': 'Grubu yeniden adlandır',
+  'tabs.dragHint': 'Gruplamak için bir sekmenin, gruba eklemek için grubun üzerine bırakın; gruptan çıkarmak için boş alana bırakın.',
   'tabs.groupOptions': '"{name}" grubunun seçenekleri',
   'tabs.groupSheetTitle': '{name} · {count} sekme',
   'tabs.groupSheetTitleOne': '{name} · 1 sekme',

@@ -190,6 +190,7 @@ Moved to Details (ids retired, not reused): `AI-3`, `AI-20`, `AI-23`, `AI-10`, `
 | `DATA-36` | "Tell sites not to sell or share my data": pages read navigator.globalPrivacyControl as true (on by default from 0.1.43; a stored choice is kept); no Sec-GPC header, the web views can't add one to every request. | Owner | 2026-12-01 |
 | `DATA-37` | Tried and removed: turning on Media Source Extensions in web views on a Mac. An iPad app's WebKit on a Mac exposes no MediaSource whatever the setting (seven settings tried on the Mac), so YouTube after a reload stays a known limit; the non-public setting is gone after 0.1.41. | Owner | 2026-12-01 |
 | `DATA-38` | Mac (no Media Source in the web view): a YouTube watch page opened by address or reloaded plays; a page script asks the site for its own navigation to the same video once the player has given up, then puts the address back. Nothing where Media Source exists. | Owner | 2026-12-01 |
+| `DATA-39` | Mac only: a page's copy (clipboard API, copy/cut events, execCommand) is handed to the app, which puts the text on the clipboard, because the web view's own copy never reaches it there; only right after real input, from the tab on screen, text only. | Owner | 2026-12-01 |
 
 ## [4. Page content is untrusted](04-untrusted-content.md)
 
@@ -957,6 +958,8 @@ Moved to Details (ids retired, not reused): `LANG-4`, `LANG-11`, `LANG-12`, `LAN
 | `UI-90` | Mac only: the address bar and the tab strip are taller with larger text (field 44 pt and 17 pt text, tabs 42 pt and 15 pt), because macOS draws the app at 77%. | Owner | 2026-12-01 |
 | `UI-91` | Address bar inline completion (iPhone, iPad, Mac, Android): the rest of the first history or bookmark address starting with the typed text is filled in as a selection; typing continues, Return goes there, Backspace removes it; never for searches, pasted text or while a keyboard composes. | Owner | 2026-12-01 |
 | `UI-92` | Tab strip: a tab in a group shows its site icon alone (40 pt, no title, no ×), like a pinned tab; other tabs unchanged. | Owner | 2026-12-01 |
+| `UI-93` | Tab groups by hand: drag tabs into, within and out of groups in the strip; a group label's menu (long press or secondary click) renames or dissolves it; closing the last loose tab opens a new tab, not a group's tab; in the tab screen two loose tabs dropped together start a group, a drag hint, clearer group header. | Owner | 2026-12-01 |
+| `UI-94` | The tab screen, Settings and the ⋮ menu open without delay: the page preview is taken after load, not on the tap; no open animation on a Mac; the menu waits 150 ms, not 700, for the reader check. | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `UI-2`, `UI-3`, `UI-5`, `UI-6`, `UI-7`, `UI-8`, `UI-11`, `UI-13`, `UI-20`
 

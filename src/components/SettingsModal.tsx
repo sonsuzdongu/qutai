@@ -103,7 +103,13 @@ class BackRoute {
 export function SettingsModal({ visible, onClose, ...rest }: Props) {
   const [back] = useState(() => new BackRoute());
   return (
-    <AppModal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => back.run()}>
+    <AppModal
+      visible={visible}
+      // On a Mac it opens at once (UI-94); phones and tablets keep the sheet's slide.
+      animationType={isIosAppOnMac ? 'none' : 'slide'}
+      presentationStyle="pageSheet"
+      onRequestClose={() => back.run()}
+    >
       {/* Mounted only while visible, so it always opens on the main page with fresh fields. */}
       {visible && <SettingsPages {...rest} onClose={onClose} back={back} />}
       {/* Buy credits (Account › Qutai Credits): iOS can only present it from inside this modal. */}

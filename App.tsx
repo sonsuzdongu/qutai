@@ -598,6 +598,17 @@ function BrowserApp({
   /** Closes that screen if it is still the one open: a late close never shuts a screen opened since. */
   const closeScreen = useCallback((kind: ScreenKind) => setScreen((open) => (open?.kind === kind ? null : open)), []);
   const settingsVisible = screen?.kind === 'settings';
+  // The page's preview for the tab screen is taken a moment after the page has loaded, while it is on screen, so the
+  // tab button does not have to wait for one (UI-94). Not while a full screen covers the page.
+  const previewUrl = tab.loading || tab.isNewTab || tab.asleep ? null : tab.url;
+  const screenOpen = screen !== null;
+  useEffect(() => {
+    if (!previewUrl || screenOpen || tab.thumbnailUrl === previewUrl) return;
+    const timer = setTimeout(() => {
+      if (browser.active === tab && tab.url === previewUrl && !tab.loading) void tab.captureThumbnail();
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [browser, tab, previewUrl, screenOpen]);
   const tabsVisible = screen?.kind === 'tabs';
   const tasksScreen = screenOf(screen, 'tasks');
   /** The page Settings opens on next (reset to the main page when it closes). */
@@ -2111,7 +2122,8 @@ function BrowserApp({
           .then((db) => isBookmarked(db, tab.url))
           .then(setBookmarked)
           .catch(() => setBookmarked(false));
-        const article = tab.reader || onNewTab ? null : Promise.race([tab.probeReader(), sleep(700)]);
+        // A short wait only: a page that answers later still gets its reader row, the menu just opens without it (UI-94).
+        const article = tab.reader || onNewTab ? null : Promise.race([tab.probeReader(), sleep(150)]);
         Promise.all([bookmark, article]).finally(() => setMenuVisible(true));
       }}
       incognito={tab.incognito}
@@ -2125,8 +2137,9 @@ function BrowserApp({
         browser.switchTab(next.id);
       }}
       onOpenTabs={async () => {
-        // Thumbnails can only be taken while a tab is on screen.
-        await tab.captureThumbnail();
+        // Thumbnails can only be taken while a tab is on screen. One already taken of this page (soon after it loaded,
+        // below) is used as it is, so the screen opens at once; otherwise the tap waits for a new one, but not long (UI-94).
+        if (tab.thumbnailUrl !== tab.url) await Promise.race([tab.captureThumbnail(), sleep(150)]);
         openScreen({ kind: 'tabs' });
       }}
       onToggleAssistant={() => setPanelOpen((v) => !v)}

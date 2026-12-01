@@ -2,7 +2,7 @@
 // one item. Before, every card and thumbnail of every tab was mounted at once.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { rowIndexOf, tabListRows } from '../../src/components/tabRows.ts';
+import { dropOnTab, rowIndexOf, tabListRows } from '../../src/components/tabRows.ts';
 
 const tabs = (...ids: string[]) => ids.map((id) => ({ id }));
 
@@ -38,4 +38,15 @@ test('the dragged tab is found in its row or its group', () => {
   assert.equal(rowIndexOf(rows, '3'), 1);
   assert.equal(rowIndexOf(rows, '4'), 2);
   assert.equal(rowIndexOf(rows, null), -1);
+});
+
+test('a loose tab dropped on the middle of another loose tab starts a group; elsewhere it is placed beside it (UI-93)', () => {
+  assert.equal(dropOnTab(false, false, 0.5), 'group');
+  assert.equal(dropOnTab(false, false, 0.25), 'group');
+  assert.equal(dropOnTab(false, false, 0.1), 'before');
+  assert.equal(dropOnTab(false, false, 0.9), 'after');
+  // A tab of a group, as the dragged one or as the target, is only ever placed: the group it lands in is the target's.
+  assert.equal(dropOnTab(true, false, 0.5), 'before');
+  assert.equal(dropOnTab(false, true, 0.6), 'after');
+  assert.equal(dropOnTab(true, true, 0.5), 'before');
 });

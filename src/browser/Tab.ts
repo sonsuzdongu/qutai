@@ -241,6 +241,10 @@ export class Tab {
   private loadErrorAt = 0;
   /** Data URI kept in memory only, so nothing from incognito tabs touches the disk. */
   thumbnail: string | null = null;
+  /** The address the preview was taken of: one of the page on screen is not taken again to open the tab screen (UI-94). */
+  thumbnailUrl: string | null = null;
+  /** Goes up with every new preview, so a card knows it changed without comparing the picture itself. */
+  thumbnailVersion = 0;
   /**
    * Pixel size of the last screenshot shown to the model, so click_at can map its coordinates, and the window's size
    * then (windowKey): once the screen turns, the coordinates no longer match the page.
@@ -409,6 +413,8 @@ export class Tab {
         width: 360,
         result: 'data-uri',
       });
+      this.thumbnailUrl = this.url;
+      this.thumbnailVersion += 1;
       this.onChange();
     } catch {
       // A failed thumbnail just falls back to the placeholder card.

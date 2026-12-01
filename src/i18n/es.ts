@@ -1676,6 +1676,8 @@ export const es: Record<keyof typeof en, string> = {
   'tabs.addToGroup': 'Agregar a «{name}»',
   'tabs.removeFromGroup': 'Quitar del grupo',
   'tabs.ungroup': 'Quitar el grupo y dejar las pestañas abiertas',
+  'tabs.renameGroup': 'Cambiar nombre del grupo',
+  'tabs.dragHint': 'Suelta sobre una pestaña para agruparlas, sobre un grupo para añadirla o fuera para sacarla de su grupo.',
   'tabs.groupOptions': 'Opciones del grupo «{name}»',
   'tabs.groupSheetTitle': '{name} · {count} pestañas',
   'tabs.groupSheetTitleOne': '{name} · 1 pestaña',

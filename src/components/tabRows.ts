@@ -34,3 +34,14 @@ export function rowIndexOf<T extends { id: string }>(rows: TabListRow<T>[], tabI
     row.kind === 'cards' ? row.tabs.some((tab) => tab.id === tabId) : row.section.tabs.some((tab) => tab.id === tabId),
   );
 }
+
+/**
+ * What dropping a dragged tab on another tab does (UI-93). Two loose tabs (in no group) dropped one on the middle of
+ * the other start a group of the two, as in other browsers; anywhere else the dragged tab is placed before or after
+ * the target, joining or leaving a group as the target is in one or not. `across` is where the tab was dropped along
+ * the target, 0 at its start and 1 at its end.
+ */
+export function dropOnTab(draggedGrouped: boolean, targetGrouped: boolean, across: number): 'group' | 'before' | 'after' {
+  if (!draggedGrouped && !targetGrouped && across >= 0.25 && across <= 0.75) return 'group';
+  return across > 0.5 ? 'after' : 'before';
+}

@@ -1679,6 +1679,8 @@ export const ru: Record<keyof typeof en, string> = {
   'tabs.addToGroup': 'Добавить в «{name}»',
   'tabs.removeFromGroup': 'Убрать из группы',
   'tabs.ungroup': 'Удалить группу, оставив вкладки',
+  'tabs.renameGroup': 'Переименовать группу',
+  'tabs.dragHint': 'Отпустите на вкладке, чтобы сгруппировать их, на группе, чтобы добавить, или в стороне, чтобы убрать из группы.',
   'tabs.groupOptions': 'Параметры группы «{name}»',
   'tabs.groupSheetTitle': '{name} · {count} {count|one:вкладка|few:вкладки|many:вкладок}',
   'tabs.groupSheetTitleOne': '{name} · 1 вкладка',

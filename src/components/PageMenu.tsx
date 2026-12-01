@@ -9,6 +9,7 @@ import { darkPalette, lightPalette, makeStyles, radii } from '../ui/theme';
 import { DialogHost } from './Dialog';
 import { menuFrame, menuScrolls, menuWidth } from './menuFrame';
 import { WholeWordsText } from './WholeWordsText';
+import { isIosAppOnMac } from '../device/macDevice';
 
 export type MenuItem = {
   icon: IconName;
@@ -70,7 +71,8 @@ export function PageMenu({ visible, iconRow, items, incognito, darkMode, anchor 
     <AppModal
       visible={visible}
       transparent
-      animationType="fade"
+      // On a Mac the menu shows and goes at once, so what it opens (Settings…) is not kept waiting behind its fade (UI-94).
+      animationType={isIosAppOnMac ? 'none' : 'fade'}
       onRequestClose={() => (sub ? setSub(null) : close())}
       statusBarTranslucent
       navigationBarTranslucent

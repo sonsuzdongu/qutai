@@ -1671,6 +1671,8 @@ export const en = {
   'tabs.addToGroup': 'Add to "{name}"',
   'tabs.removeFromGroup': 'Remove from group',
   'tabs.ungroup': 'Remove group, keep tabs open',
+  'tabs.renameGroup': 'Rename group',
+  'tabs.dragHint': 'Drop on a tab to group them, on a group to add it, or outside to take it out of its group.',
   'tabs.groupOptions': 'Options for group "{name}"',
   'tabs.groupSheetTitle': '{name} · {count} tabs',
   'tabs.groupSheetTitleOne': '{name} · 1 tab',

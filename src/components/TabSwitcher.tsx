@@ -20,8 +20,9 @@ import type { Tab } from '../browser/Tab';
 import { matchesTabQuery } from '../browser/tabSearch';
 import { bump } from '../device/haptics';
 import { incognitoInfoKey, incognitoIsolated } from '../device/webviewProfile';
+import { isIosAppOnMac } from '../device/macDevice';
 import { ActionSheet, SheetAction } from './ActionSheet';
-import { dropTab, Measurable, sectionsOf, TabDrag } from './tabDrag';
+import { dropMarkFor, type DropMark, dropTab, Measurable, sectionsOf, TabDrag } from './tabDrag';
 import { rowIndexOf, tabListRows, type TabListRow } from './tabRows';
 import { useStableHandlers } from '../utils/useStableHandlers';
 import { t } from '../i18n';
@@ -90,7 +91,13 @@ const GAP = 12;
 
 export function TabSwitcher({ visible, darkMode = false, browser, onClose, onCompare }: Props) {
   return (
-    <AppModal visible={visible} animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose}>
+    <AppModal
+      visible={visible}
+      // On a Mac it opens at once, like a desktop browser's own screens (UI-94); phones and tablets keep the fade.
+      animationType={isIosAppOnMac ? 'none' : 'fade'}
+      presentationStyle="fullScreen"
+      onRequestClose={onClose}
+    >
       {/* Mounted only while visible, so it opens in the mode of the tab on screen. */}
       <DarkMode.Provider value={darkMode}>
         {visible && <TabSwitcherContent browser={browser} onClose={onClose} onCompare={onCompare} />}
@@ -130,7 +137,10 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
   const [menuTab, setMenuTab] = useState<Tab | null>(null);
   useEffect(() => {
     drag.setHandlers({
-      drop: (id, x, y) => dropTab(browser, id, drag.dropTargets, x, y),
+      // Dropped on nothing: a group's tab leaves its group (UI-93).
+      drop: (id, x, y) => {
+        if (!dropTab(browser, id, drag.dropTargets, x, y) && browser.getTab(id)?.groupId) browser.setGroup(id, null);
+      },
       menu: (id) => setMenuTab(browser.getTab(id) ?? null),
       change: () => setDragVersion((v) => v + 1),
     });
@@ -240,22 +250,30 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
       incognito={incognito}
       selected={comparing ? comparing.includes(item.id) : undefined}
       dragging={drag.id === item.id ? drag.pan : undefined}
+      dropMark={dropMarkFor(drag, browser, 'tab', item.id)}
       canDrag={!comparing && !searching}
       handlers={cardHandlers}
-      shown={`${item.title}|${item.url}|${item.thumbnail ?? ''}|${item.thumbnailAspect}|${item.playback.audible}|${item.isNewTab}`}
+      shown={`${item.title}|${item.url}|${item.thumbnail ? item.thumbnailVersion : '-'}|${item.thumbnailAspect}|${item.playback.audible}|${item.isNewTab}`}
     />
   );
   const sections = sectionsOf(tabs, browser);
   const rows = tabListRows(sections, columns);
   const draggedRow = rowIndexOf(rows, drag.id);
   // The list redraws its rows when anything they show changes (a tab's title, the active tab, compare mode…).
-  const listVersion = `${browser.getVersion()}|${browser.activeId}|${comparing?.join(',') ?? '-'}|${drag.id ?? '-'}|${width}`;
+  const listVersion = `${browser.getVersion()}|${browser.activeId}|${comparing?.join(',') ?? '-'}|${drag.id ?? '-'}|${drag.overKey}|${width}`;
   const renderRow = ({ item: row }: { item: TabListRow<Tab> }) => {
     if (row.kind === 'cards') return <View style={styles.cards}>{row.tabs.map((item) => card(item, cardWidth))}</View>;
     const group = browser.getGroup(row.section.groupId ?? undefined);
     if (!group) return <View style={styles.cards}>{row.section.tabs.map((item) => card(item, cardWidth))}</View>;
     return (
-      <View style={[styles.group, { borderColor: group.color }]}>
+      <View
+        style={[
+          styles.group,
+          { borderColor: group.color },
+          // A dragged card is over this group's header: dropping adds it to the group.
+          dropMarkFor(drag, browser, 'group', group.id) && { backgroundColor: `${group.color}30` },
+        ]}
+      >
         <GroupHeader
           group={group}
           count={row.section.tabs.length}
@@ -358,6 +376,13 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
         <View style={styles.warning}>
           <Icon name="insecure" size={16} color={WARNING_TEXT} style={styles.warningIcon} />
           <Text style={styles.warningText}>{t('tabs.androidIncognitoWarning')}</Text>
+        </View>
+      )}
+
+      {/* While a card is being dragged: what dropping it does (UI-93). */}
+      {drag.id !== null && (
+        <View style={styles.dragHint} pointerEvents="none">
+          <Text style={[styles.dragHintText, theme.dimText]}>{t('tabs.dragHint')}</Text>
         </View>
       )}
 
@@ -594,6 +619,9 @@ function GroupHeader({
         onChangeText={setName}
         onEndEditing={() => onRename(name)}
         style={[styles.groupName, { color: group.color }]}
+        placeholder={t('tabs.groupNameA11y')}
+        placeholderTextColor={iconColors(theme).dim}
+        selectTextOnFocus
         maxLength={40}
         returnKeyType="done"
         accessibilityLabel={t('tabs.groupNameA11y')}
@@ -605,7 +633,7 @@ function GroupHeader({
         accessibilityLabel={t('tabs.groupOptions', { name: group.name })}
         accessibilityRole="button"
       >
-        <Icon name="close" size={14} color={iconColors(theme).dim} />
+        <Icon name="more" size={16} color={iconColors(theme).dim} />
       </Pressable>
     </View>
   );
@@ -633,6 +661,7 @@ const TabCard = memo(
     a.incognito === b.incognito &&
     a.selected === b.selected &&
     a.dragging === b.dragging &&
+    a.dropMark === b.dropMark &&
     a.canDrag === b.canDrag &&
     a.handlers === b.handlers &&
     a.shown === b.shown,
@@ -646,6 +675,7 @@ function TabCardView({
   incognito,
   selected,
   dragging,
+  dropMark,
   canDrag,
   handlers,
 }: {
@@ -659,6 +689,8 @@ function TabCardView({
   selected?: boolean;
   /** The finger's offset while this card is being dragged. */
   dragging?: Animated.ValueXY;
+  /** A dragged card is over this one: where it would land (UI-93). */
+  dropMark?: DropMark | null;
   /** A long press picks the card up (not while comparing or searching). */
   canDrag: boolean;
   handlers: CardHandlers;
@@ -682,6 +714,9 @@ function TabCardView({
       ref={(view) => register(view)}
       style={dragging && [styles.dragging, { transform: dragging.getTranslateTransform() }]}
     >
+      {dropMark === 'before' || dropMark === 'after' ? (
+        <View pointerEvents="none" style={[styles.dropLine, dropMark === 'before' ? styles.dropBefore : styles.dropAfter]} />
+      ) : null}
       <Pressable
         accessibilityRole="button"
         onPress={onPress}
@@ -693,6 +728,7 @@ function TabCardView({
           theme.card,
           { width },
           (selection ? selection.selected : active) && theme.activeCard,
+          dropMark === 'group' && styles.dropGroup,
           selection?.disabled && styles.dimmed,
         ]}
         accessibilityLabel={t('tabs.tabA11y', { title: tab.title || host })}
@@ -836,9 +872,16 @@ const useStyles = makeStyles((c) => ({
   group: { borderLeftWidth: 3, paddingLeft: 7, gap: 8 },
   groupHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 32 },
   groupName: { flex: 1, fontSize: 15, fontWeight: '700', paddingVertical: 0 },
+  dragHint: { paddingHorizontal: 16, paddingBottom: 8, alignItems: 'center' },
+  dragHintText: { fontSize: 13, textAlign: 'center' },
   groupCount: { fontSize: 13 },
   groupUngroup: { fontSize: 13, paddingHorizontal: 4 },
   dragging: { zIndex: 20, elevation: 12, opacity: 0.92 },
+  // Where a dragged card would land: a line beside the card, or the card framed when the two would be grouped.
+  dropLine: { position: 'absolute', top: 0, bottom: 0, width: 4, borderRadius: 2, backgroundColor: c.tint, zIndex: 5 },
+  dropBefore: { left: -8 },
+  dropAfter: { right: -8 },
+  dropGroup: { borderColor: c.tint },
   grid: { padding: PADDING, gap: GAP, flexGrow: 1 },
   row: { gap: GAP },
   card: { borderRadius: 14, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent' },

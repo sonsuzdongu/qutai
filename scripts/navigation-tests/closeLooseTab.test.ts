@@ -1,0 +1,57 @@
+// Which tab comes forward when the active one closes (src/browser/Browser.ts closeTabs, UI-93): a loose tab never
+// hands over to a group's tab; with only groups left, a new tab opens.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Browser } from '../../src/browser/Browser';
+
+function setup() {
+  const browser = new Browser();
+  const first = browser.active;
+  first.loadUrl('https://mail.example/');
+  const second = browser.openTab('https://mail.example/inbox', { activate: false });
+  const group = browser.createGroup([first.id, second.id], 'Mail');
+  const loose = browser.openTab('https://admin.example/');
+  return { browser, first, second, group, loose };
+}
+
+test('closing the last loose tab opens a new tab, not one of the group', () => {
+  const { browser, first, second, group, loose } = setup();
+  assert.equal(browser.activeId, loose.id);
+  browser.closeTab(loose.id);
+  const active = browser.active;
+  assert.ok(active.id !== first.id && active.id !== second.id, 'not a tab of the group');
+  assert.equal(active.isNewTab, true);
+  assert.equal(active.groupId, undefined);
+  assert.equal(browser.tabsOf(false).length, 3);
+  assert.equal(browser.getGroup(group.id)?.name, 'Mail');
+});
+
+test('with another loose tab open, that one comes forward', () => {
+  const { browser, loose } = setup();
+  const other = browser.openTab('https://news.example/');
+  browser.switchTab(loose.id);
+  browser.closeTab(loose.id);
+  assert.equal(browser.activeId, other.id);
+  assert.equal(browser.tabsOf(false).length, 3);
+});
+
+test('closing a tab of a group goes on as before, to the next tab', () => {
+  const { browser, first, second } = setup();
+  browser.switchTab(first.id);
+  browser.closeTab(first.id);
+  assert.equal(browser.activeId, second.id);
+});
+
+test('a loose tab opened from a group tab does not go back into the group when it closes', () => {
+  const { browser, first, loose } = setup();
+  browser.closeTab(loose.id); // leaves a new tab
+  const child = browser.openTab('https://link.example/', { openerId: first.id });
+  browser.closeTab(child.id);
+  assert.equal(browser.active.groupId, undefined);
+});
+
+test('closing a tab that is not the active one changes nothing on screen', () => {
+  const { browser, second, loose } = setup();
+  browser.closeTab(second.id);
+  assert.equal(browser.activeId, loose.id);
+});

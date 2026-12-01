@@ -1679,6 +1679,8 @@ export const id: Record<keyof typeof en, string> = {
   'tabs.addToGroup': 'Tambahkan ke "{name}"',
   'tabs.removeFromGroup': 'Hapus dari grup',
   'tabs.ungroup': 'Hapus grup, biarkan tab tetap terbuka',
+  'tabs.renameGroup': 'Ganti nama grup',
+  'tabs.dragHint': 'Lepaskan di atas tab untuk mengelompokkannya, di atas grup untuk menambahkannya, atau di luar untuk mengeluarkannya dari grup.',
   'tabs.groupOptions': 'Opsi untuk grup "{name}"',
   'tabs.groupSheetTitle': '{name} · {count} tab',
   'tabs.groupSheetTitleOne': '{name} · 1 tab',

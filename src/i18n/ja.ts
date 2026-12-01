@@ -1680,6 +1680,8 @@ export const ja: Record<keyof typeof en, string> = {
   'tabs.addToGroup': '「{name}」に追加',
   'tabs.removeFromGroup': 'グループから削除',
   'tabs.ungroup': 'グループを解除（タブは開いたまま）',
+  'tabs.renameGroup': 'グループ名を変更',
+  'tabs.dragHint': 'タブに重ねるとグループ化、グループに重ねると追加、何もない場所で離すとグループから外れます。',
   'tabs.groupOptions': 'グループ「{name}」のオプション',
   'tabs.groupSheetTitle': '{name} · {count} 個のタブ',
   'tabs.groupSheetTitleOne': '{name} · 1 個のタブ',

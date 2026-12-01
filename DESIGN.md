@@ -19,6 +19,10 @@ Last updated: 2026-12-01
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-01:** On a Mac a page's "Copy" button now works: the web view's own copy never reached the Mac's clipboard, so the app puts the copied text there itself, only right after the user's own click or key (`DATA-39`; owner).
+- **2026-12-01:** Dragging a tab shows where it would land: a line before or after a tab, a frame when two tabs would be grouped, a tinted group when it would join one (`UI-93`; owner: "nereye drop edeceğimizi highlight etsek").
+- **2026-12-01:** Tab groups can be arranged by hand: tabs are dragged into and out of groups in the tab strip, a group's label has a menu to rename it, closing the last loose tab opens a new tab instead of a group's tab, and the tab screen groups two tabs dropped together and says what a drop does (`UI-93`; owner).
+- **2026-12-01:** The tab screen, Settings and the ⋮ menu open without the 300 to 500 ms delay: previews are taken after a page loads instead of on the tap, a Mac shows these screens without animation, and the menu no longer waits 0.7 s for the reader check (`UI-94`; owner: "çok yavaş = 300 500ms delayli").
 - **2026-12-01:** Setup ends at the AI step when no AI is set up: the screen that then held only the blocking switch is gone, blocking keeps its default (`INTRO-42`; owner: "bu durumda bu adımı da göstermeye gerek yok").
 - **2026-12-01:** In the tab strip a tab in a group shows its site icon alone, like a pinned tab (`UI-92`; owner: "chrome'daki pinned tab gibi gözüksün").
 - **2026-12-01:** "Tell sites not to sell or share my data" (Global Privacy Control) is now on by default, for existing users too unless they chose otherwise (`DATA-36` changed; owner: "bunu true yapalım").

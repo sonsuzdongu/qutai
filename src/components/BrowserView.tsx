@@ -35,6 +35,8 @@ import { releasePopup } from '../device/popupWindows';
 import { HttpAuthQueue, httpAuthDialogParts, parseHttpAuthRequest, type HttpAuthRequest } from '../browser/httpAuth';
 import { answerHttpAuth, cancelHttpAuth } from '../device/httpAuth';
 import { parseShareMessage, shareDoneScript, webShareScript } from '../browser/webShare';
+import { parseCopyMessage, pageCopyScript } from '../browser/pageCopy';
+import * as Clipboard from 'expo-clipboard';
 import { shareFromPage } from '../device/link';
 import { FORM_ANSWER_IDLE, formAnswer } from '../browser/formResubmission';
 import { parseScrollMessage, restoreScrollScript, SCROLL_MEMORY_SCRIPT } from '../browser/scrollMemory';
@@ -292,10 +294,13 @@ function TabWebView({
   const agentScript = tab.agentInstallScript;
   // navigator.share for pages (Android's WebView has none; iOS keeps WebKit's own): main frame, at document start.
   const shareScript = webShareScript(tab.messageNonce);
+  // A page's "copy" on a Mac, where the web view's own copy never reaches the clipboard (DATA-39). Every frame.
+  const copyScript = isIosAppOnMac ? pageCopyScript(tab.messageNonce) : '';
   const earlyScript = [
     privacyScript,
     agentScript,
     shareScript,
+    copyScript,
     videoScript,
     WATCH_AGAIN_SCRIPT,
     geoScript,
@@ -467,6 +472,12 @@ function TabWebView({
                 const done = (ok: boolean) => tab.webview?.injectJavaScript(shareDoneScript(tab.messageNonce, share.id, ok));
                 if (!active || !touchedRecently(tab)) return done(false);
                 shareFromPage(share).then(done, () => done(false));
+                return;
+              }
+              // What a page copied on a Mac (pageCopy.ts): only from the tab on screen.
+              const copied = parseCopyMessage(e.nativeEvent.data, tab.messageNonce);
+              if (copied !== null) {
+                if (active) Clipboard.setStringAsync(copied).catch(() => {});
                 return;
               }
               if (tab.handleMessage(e.nativeEvent.data)) return;
