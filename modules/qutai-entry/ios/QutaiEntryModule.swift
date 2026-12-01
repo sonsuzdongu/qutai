@@ -80,6 +80,14 @@ public class QutaiEntryModule: Module {
       DispatchQueue.main.async { KeyShortcuts.shared.set(items) }
     }
 
+    /// Whether the focused text field is composing text (marked text from a Japanese, Korean or Chinese keyboard):
+    /// the address bar does not fill in an inline completion then, since changing the text would break it (UI-91).
+    AsyncFunction("isComposingText") { () -> Bool in
+      guard let field = UIResponder.qutaiFirstResponder() as? UITextInput else { return false }
+      return field.markedTextRange != nil
+    }
+    .runOnQueue(.main)
+
     OnStartObserving("onEntry") {
       EntryQueue.shared.setListener { [weak self] in
         self?.sendEvent("onEntry", [:])
@@ -385,5 +393,20 @@ enum SystemCloseMenu {
       // The menu bar was built at launch, before this ran.
       UIMenuSystem.main.setNeedsRebuild()
     }
+  }
+}
+
+/// The view that has the keyboard, found by sending an action nobody else answers down the responder chain.
+private weak var qutaiFoundResponder: UIResponder?
+
+extension UIResponder {
+  static func qutaiFirstResponder() -> UIResponder? {
+    qutaiFoundResponder = nil
+    UIApplication.shared.sendAction(#selector(qutaiNoteFirstResponder), to: nil, from: nil, for: nil)
+    return qutaiFoundResponder
+  }
+
+  @objc fileprivate func qutaiNoteFirstResponder() {
+    qutaiFoundResponder = self
   }
 }

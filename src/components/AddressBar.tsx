@@ -29,6 +29,17 @@ import { showKeyboardFor } from '../utils/showKeyboard';
 import { BarOverlay } from './BarOverlay';
 import { OmniboxSuggestions, type SuggestionRow } from './OmniboxSuggestions';
 import { fieldText, moveHighlight } from '../browser/omniboxSelection';
+import {
+  completionSelection,
+  dropCompletion,
+  fieldState,
+  offer,
+  selectionChanged,
+  shownText as completedText,
+  textChanged,
+  wantsOffer,
+} from '../browser/inlineCompletion';
+import { canTellComposing, isComposingText } from '../device/composingText';
 import { useSuggestionKeys } from '../device/keyShortcuts';
 import { omniboxOverlayFrame } from './overlaySlot';
 import type { HoldHandlers } from './PushToTalk';
@@ -139,7 +150,13 @@ export function AddressBar({
   onToggleAssistant,
 }: Props) {
   const styles = useStyles();
-  const [text, setText] = useState(url);
+  // What was typed, and the inline completion after it (UI-91, browser/inlineCompletion.ts). `text` is what was
+  // typed: what the suggestion list looks up.
+  const [field, setField] = useState(() => fieldState(url));
+  const text = field.typed;
+  const setText = (next: string) => setField(fieldState(next));
+  // The history and bookmark addresses in the suggestion list, best first: what the field may complete to.
+  const [addresses, setAddresses] = useState<string[]>([]);
   // What the clear button removed, so one tap can bring it back (an accidental clear is common).
   const [cleared, setCleared] = useState<string | null>(null);
   // The suggestion the arrow keys highlight (UI-88): the field shows its text, and what was typed (`text`) stays
@@ -153,11 +170,18 @@ export function AddressBar({
   const suggestionRows = useRef<SuggestionRow[]>([]);
   const noteSuggestionRows = useCallback((rows: SuggestionRow[]) => {
     suggestionRows.current = rows;
+    if (!INLINE_COMPLETION) return;
+    const next = rows.flatMap((row) => (row.address ? [row.address] : []));
+    setAddresses((prev) => (prev.length === next.length && prev.every((a, i) => a === next[i]) ? prev : next));
   }, []);
   const changeText = (next: string) => {
-    setText(next);
     setCleared(null);
-    setHighlighted(null);
+    if (highlighted || !INLINE_COMPLETION) {
+      setHighlighted(null);
+      setText(next);
+      return;
+    }
+    setField((prev) => textChanged(prev, next, addresses));
   };
   const [editing, setEditing] = useState(false);
   const inputRef = useRef<TextInputInstance>(null);
@@ -221,19 +245,40 @@ export function AddressBar({
     setEditing(false);
   };
 
+  // Inline completion (UI-91): after a typed letter, and when the list's answer lands, the rest of the first matching
+  // address is filled in, unless the keyboard is composing text (asked first: changing the text would break it).
+  if (!editing && addresses.length > 0) setAddresses([]);
+  useEffect(() => {
+    if (!editing || !wantsOffer(field, addresses)) return;
+    let cancelled = false;
+    const typed = field.typed;
+    void isComposingText().then((composing) => {
+      if (!cancelled && !composing) setField((prev) => offer(prev, typed, addresses));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [editing, field, addresses]);
+
   // Mac and iPad keyboards (UI-88): ↑ / ↓ move through the suggestions the way they point on screen (the list opens
   // above a bottom bar), Return opens the highlighted row, Esc takes the highlight away and then ends editing.
   const suggestionsShown = editing && text.trim() !== '';
   if (!suggestionsShown && highlighted !== null) setHighlighted(null);
   useSuggestionKeys(suggestionsShown, (key) => {
     if (key === 'escape') {
+      // Esc takes away the highlight, then the inline completion, then ends editing.
       if (highlight !== null) setHighlight(null);
+      else if (field.completion) setField(dropCompletion);
       else finishEditing();
       return;
     }
+    // In the list the field shows the row; back at the field it shows what was typed, without a completion.
+    setField(dropCompletion);
     setHighlight(moveHighlight(highlight, suggestionRows.current.length, key, bottom));
   });
-  const shownText = highlighted ? highlighted.fill : text;
+  const shownText = highlighted ? highlighted.fill : completedText(field);
+  // The completion is the field's selection, so the next letter replaces it; otherwise the selection is the user's.
+  const completed = highlighted ? null : completionSelection(field);
 
   return (
     <View
@@ -258,6 +303,15 @@ export function AddressBar({
             placeholderTextColor={darkUI ? '#a9a8b3' : '#6b6862'}
             value={shownText}
             onChangeText={changeText}
+            selection={completed ?? undefined}
+            onSelectionChange={
+              INLINE_COMPLETION && !highlighted
+                ? (e) => {
+                    const { start, end } = e.nativeEvent.selection;
+                    setField((prev) => selectionChanged(prev, { start, end }));
+                  }
+                : undefined
+            }
             onBlur={() => {
               endNudge();
               setEditing(false);
@@ -268,7 +322,8 @@ export function AddressBar({
               if (row) return row.activate();
               if (!text.trim()) return;
               finishEditing();
-              onSubmit(toUrl(text, searchEngine));
+              // With an inline completion showing, Return goes to the completed address (UI-91).
+              onSubmit(field.completion ? field.completion.url : toUrl(text, searchEngine));
             }}
             ref={inputRef}
             // Focused from an effect instead of autoFocus: on iOS (Fabric) autoFocus focuses the field when it joins the
@@ -278,6 +333,8 @@ export function AddressBar({
               startNudge();
               const length = textRef.current.length;
               requestAnimationFrame(() => inputRef.current?.setSelection(0, length));
+              // Set from here, so the field does not report it: the first letter typed replaces the whole address.
+              if (INLINE_COMPLETION) setField((prev) => selectionChanged(prev, { start: 0, end: length }));
             }}
             selectTextOnFocus
             // A tap on the field while it has focus and the keyboard was closed (Back) opens the keyboard again.
@@ -478,6 +535,12 @@ export function AddressBar({
     </View>
   );
 }
+
+/**
+ * Inline completion (UI-91) is on where the app can tell that the keyboard is composing text: iPhone, iPad and Mac
+ * with a binary that has the native check. Not on Android.
+ */
+const INLINE_COMPLETION = canTellComposing;
 
 /** Line height in points; a little thicker than the old indeterminate line (2). */
 const LINE = 3;

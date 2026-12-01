@@ -32,7 +32,13 @@ type Props = {
 };
 
 /** One row of the list, top to bottom: what the field shows while it is highlighted, and what Return does with it. */
-export type SuggestionRow = { key: string; fill: string; activate: () => void };
+export type SuggestionRow = {
+  key: string;
+  fill: string;
+  activate: () => void;
+  /** History and bookmark rows: the address the field may complete to inline (UI-91). Never on search rows. */
+  address?: string;
+};
 
 type RowSpec = SuggestionRow & {
   icon: IconName;
@@ -143,6 +149,7 @@ export function OmniboxSuggestions({
       title: item.title || hostOf(item.url),
       subtitle: item.url.replace(/^https?:\/\/(www\.)?/i, ''),
       fill: item.url,
+      address: item.url,
       activate: () => onNavigate(item.url),
       animated: true,
     });
