@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, ScrollView } from 'react-native';
 import { PersonalSetting, SITE_LEVELS, SiteLevel } from '../agent/sitePolicy';
 import { t } from '../i18n';
 import { LocationSetting, MediaKind, PERMISSION_SETTINGS, PermissionSetting } from '../storage/sitePermissions';
@@ -7,7 +7,11 @@ import { Segment } from '../ui/SettingsRows';
 import { makeStyles, common } from '../ui/theme';
 import { Radio } from '../ui/Radio';
 import { ThemedSwitch } from '../ui/ThemedSwitch';
-import { BottomSheet } from './BottomSheet';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppModal } from '../ui/AppModal';
+import { MODAL_SCREEN_EDGES } from './BottomSheet';
+import { DialogHost } from './Dialog';
+import { ScreenHeader } from './ScreenHeader';
 
 type Props = {
   /** The site being set; null hides the sheet. */
@@ -100,16 +104,12 @@ export function SitePermissionSheet({
   const [scriptChangedFor, setScriptChangedFor] = useState<string | null>(null);
   const scriptChanged = host !== null && scriptChangedFor === host;
   return (
-    <BottomSheet
-      visible={host !== null}
-      onClose={onClose}
-      style={styles.sheet}
-      bottomPadding={12}
-      // A long sheet: it keeps to two thirds of the window, scrolls inside, and has its own Done (UI-103).
-      done
-      maxHeight={0.66}
-    >
-      <Text style={styles.title}>{t('site.title')}</Text>
+    // A page like Downloads and the other screens (UI-103): a header with the title and Done, the settings scrolling
+    // under it.
+    <AppModal visible={host !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <SafeAreaView style={styles.container} edges={MODAL_SCREEN_EDGES}>
+        <ScreenHeader title={t('site.title')} right={{ label: t('common.done'), onPress: onClose }} />
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={styles.host} numberOfLines={1}>
         {host}
       </Text>
@@ -286,7 +286,10 @@ export function SitePermissionSheet({
           <Text style={styles.link}>{t('site.allSites')} ›</Text>
         </Pressable>
       )}
-    </BottomSheet>
+        </ScrollView>
+      </SafeAreaView>
+      <DialogHost />
+    </AppModal>
   );
 }
 
@@ -320,8 +323,8 @@ function SettingSegment({
 }
 
 const useStyles = makeStyles((c) => ({
-  sheet: { paddingTop: 16 },
-  title: { fontSize: 17, fontWeight: '700', color: c.text, paddingHorizontal: 20 },
+  container: { flex: 1, backgroundColor: c.bg },
+  content: { paddingTop: 8, paddingBottom: 24 },
   host: { fontSize: 13, color: c.textSecondary, paddingHorizontal: 20, marginTop: 2, marginBottom: 6 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 20, paddingVertical: 10 },
   pressed: { backgroundColor: c.pressed },
