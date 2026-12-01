@@ -14,6 +14,30 @@ export const STRIP_TAB_MAX = 220;
 export type StripDevice = 'mac' | 'tablet' | 'android' | 'phone';
 
 /**
+ * The heights and text sizes of the address bar and the tab strip, in points (UI-90). macOS draws an iPad app at 77%
+ * (UI-84), so on a Mac the same points come out smaller than Safari's own bar: there the field, its buttons, the tabs
+ * and their text are larger. Every other device keeps the sizes it always had.
+ */
+export type BarSizes = {
+  /** The address field's and its buttons' height. */
+  field: number;
+  /** The address field's text. */
+  fieldFont: number;
+  /** A tab's smallest height in the strip. */
+  tab: number;
+  /** A tab's title. */
+  tabFont: number;
+  /** The strip's round "new tab" button. */
+  newTab: number;
+};
+
+export function barSizes(device: StripDevice): BarSizes {
+  return device === 'mac'
+    ? { field: 44, fieldFont: 17, tab: 42, tabFont: 15, newTab: 38 }
+    : { field: 36, fieldFont: 15, tab: 34, tabFont: 13, newTab: 32 };
+}
+
+/**
  * Whether the device is a Mac (the iOS build on Apple Silicon) or an iPad: those start with the address bar at the top
  * and offer the tab strip. Decided by the kind of device, never by the window's width, so a large phone on its side or
  * an Android device never gets them (owner, 25 Nov 2026).

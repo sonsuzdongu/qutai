@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   addressBarPositionFor,
+  barSizes,
   offersTabStrip,
   showTabStrip,
   STRIP_TAB_MAX,
@@ -115,4 +116,13 @@ test('keys stay unique when a group is split in two runs', () => {
   const items = stripItems([{ id: 'a', groupId: 'g1' }, { id: 'b' }, { id: 'c', groupId: 'g1' }], groups, 'a');
   const keys = items.map((i) => i.key);
   assert.equal(new Set(keys).size, keys.length);
+});
+
+test('the bar and the tabs are taller on a Mac only (UI-90)', () => {
+  const phone = barSizes('phone');
+  assert.deepEqual(barSizes('tablet'), phone);
+  assert.deepEqual(barSizes('android'), phone);
+  assert.deepEqual(phone, { field: 36, fieldFont: 15, tab: 34, tabFont: 13, newTab: 32 });
+  const mac = barSizes('mac');
+  for (const key of Object.keys(phone) as (keyof typeof phone)[]) assert.ok(mac[key] > phone[key], key);
 });

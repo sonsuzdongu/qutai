@@ -14,11 +14,12 @@ for the map, then only the area files you need; never load all of them at once.
 
 ## Changelog
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-01:** On a Mac the address bar and the tab strip are taller and their text larger (the field 44 points instead of 36, tabs 42 instead of 34), since macOS draws the app at 77%; other devices are unchanged (`UI-90`; owner: "biraz daha height'ı büyük olabilir mi?").
 - **2026-11-30:** Website: the English text was rewritten the same way as the Turkish, in plain conversational sentences; facts unchanged, site permission levels on the features page now use the app's labels. The Google Play listing text in docs/marketing/play-listing.md now leads with the three home page highlights, with a list of what the live listing gets wrong (machine-translated Turkish, "books" as "kitap okur") (owner).
 - **2026-11-30:** Website: every Turkish text on the site was rewritten to read like native Turkish rather than a translation (home page, features, comparison, guide, pricing, support and account pages); facts unchanged, and two settings labels on the features page now match the app (owner: "türkçe native konuşmaya çok yakın olsun").
 - **2026-11-30:** Website: the home page now says three things in plain words (an assistant that gets to know you and does your chores, ad blocking with video ads, planning with your calendar, reminders and contacts), keeps the comparison table, and links to everything else on the new `/<lang>/more/` page, which holds the old home page unchanged (`WEB-19`; owner: "web sayfamız çok karmaşık", "gerçek bir insan yazmış gibi").

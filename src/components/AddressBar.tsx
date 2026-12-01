@@ -19,6 +19,8 @@ import { toUrl } from '../browser/url';
 import { addressDisplay } from '../browser/addressDisplay';
 import { t } from '../i18n';
 import { darkPalette, makeStyles, usePalette } from '../ui/theme';
+import { barSizes } from '../ui/tabStrip';
+import { stripDevice } from '../device/macDevice';
 import { Icon, IconName } from '../ui/Icon';
 import { AssistantButton } from './AssistantButton';
 import { useReduceMotion } from '../utils/useReduceMotion';
@@ -636,6 +638,9 @@ function IconButton({
   );
 }
 
+/** Taller, with larger text, on a Mac (UI-90). */
+const SIZES = barSizes(stripDevice);
+
 const useStyles = makeStyles((c) => ({
   bar: {
     // Above the page, so the suggestion dropdown can overlap it.
@@ -651,15 +656,15 @@ const useStyles = makeStyles((c) => ({
   },
   field: {
     flex: 1,
-    height: 36,
-    borderRadius: 18,
+    height: SIZES.field,
+    borderRadius: SIZES.field / 2,
     paddingHorizontal: 14,
     paddingVertical: 0,
     backgroundColor: c.surface,
     justifyContent: 'center',
   },
   fieldText: {
-    fontSize: 15,
+    fontSize: SIZES.fieldFont,
     color: c.text,
     textAlign: 'left',
     textAlignVertical: 'center',
@@ -697,7 +702,7 @@ const useStyles = makeStyles((c) => ({
   domain: { fontWeight: '600' },
   dim: { color: c.textSecondary, fontWeight: '400' },
   dimDark: { color: '#a9a8b3', fontWeight: '400' },
-  icon: { width: 32, height: 36, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 32, height: SIZES.field, alignItems: 'center', justifyContent: 'center' },
   iconText: { fontSize: 22, color: c.text },
   disabled: { opacity: 0.35 },
   loadingTrack: { position: 'absolute', left: 0, right: 0, bottom: 0, height: LINE, overflow: 'hidden' },

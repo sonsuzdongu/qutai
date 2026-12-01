@@ -7,7 +7,8 @@ import { hostOf } from '../i18n/format';
 import { useSiteIcon } from '../storage/siteIcons';
 import { Icon } from '../ui/Icon';
 import { siteColor } from '../ui/siteColor';
-import { STRIP_TAB_MIN, stripItems, stripTabWidth } from '../ui/tabStrip';
+import { STRIP_TAB_MIN, barSizes, stripItems, stripTabWidth } from '../ui/tabStrip';
+import { stripDevice } from '../device/macDevice';
 import { makeStyles, radii, usePalette, darkPalette } from '../ui/theme';
 
 /** Text in the strip grows with the system's text size up to this, like the address bar under it. */
@@ -270,6 +271,9 @@ function SiteIcon({ host, dark }: { host: string; dark: boolean }) {
   );
 }
 
+/** Taller tabs, with larger titles, on a Mac (UI-90). */
+const SIZES = barSizes(stripDevice);
+
 const useStyles = makeStyles((c) => ({
   flex: { flex: 1 },
   // A shade under the bar's own colour, so the active tab (in the bar's colour) reads as part of the bar.
@@ -290,7 +294,7 @@ const useStyles = makeStyles((c) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    minHeight: 34,
+    minHeight: SIZES.tab,
     paddingLeft: 10,
     paddingRight: 6,
     paddingVertical: 6,
@@ -299,7 +303,7 @@ const useStyles = makeStyles((c) => ({
   },
   activeTab: { backgroundColor: c.chrome },
   pressed: { backgroundColor: c.pressed },
-  title: { flex: 1, fontSize: 13, color: c.textSecondary },
+  title: { flex: 1, fontSize: SIZES.tabFont, color: c.textSecondary },
   activeTitle: { color: c.text, fontWeight: '600' },
   icon: {
     width: 18,
@@ -345,9 +349,9 @@ const useStyles = makeStyles((c) => ({
   groupName: { fontSize: 12, fontWeight: '700' },
   groupCount: { fontSize: 12, fontWeight: '600' },
   newTab: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: SIZES.newTab,
+    height: SIZES.newTab,
+    borderRadius: SIZES.newTab / 2,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
