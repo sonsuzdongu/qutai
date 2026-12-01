@@ -96,6 +96,9 @@ assistant panel does while a task works.
 - **`TABS-37`** A new tab group gets its colour at random among the colours no open group has (owner, 1 Dec 2026: "sekme grupları hep mavi renkli oluyor; random ve mümkünse mevcut gruba ait olmayan bir renk"); once all eight are taken, at random among all. Before, the colour followed the number of open groups, so after closing a group the next one got the same colour as another still open, and a user with one group at a time always saw the same colour. Two colours were added to the six (a green and a teal). A group keeps its colour once it has one; restored groups keep theirs.
   Status: Decided (owner) · Source: `newGroupColor` in src/browser/Browser.ts
 
+- **`TABS-38`** Tab groups always stand before the loose tabs (owner, 1 Dec 2026: "tab grupları hep sola align olmalı, yani solda gruplar, diğer sekmeler sağda"): each group's tabs together, the groups in the order their first tab stands, then the tabs in no group; every tab keeps its place among its own. The browser keeps this order after every change (`Browser.arrange`), so the tab strip, the tab screen, the keyboard's ⌘1…⌘9 and a saved session all see it. A loose tab dragged in front of a group goes back behind the groups; a tab that leaves its group joins the loose tabs; a tab opened from a group's tab into that group stays in it. Incognito and normal tabs are ordered the same way, each among its own kind.
+  Status: Decided (owner) · Source: src/browser/Browser.ts
+
 ## Details
 
 **Conversations on disk and in memory**

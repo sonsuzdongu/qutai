@@ -518,6 +518,7 @@ Moved to Details (ids retired, not reused): `LOG-7`
 | `TABS-35` | iOS: same-document navigations (pushState, #fragment, Navigation API intercept such as Reddit's links) end the loading state, seen natively from the WebView's address; react-native-webview's pushState-wrapping history shim removed. | Owner | 2026-11-26 |
 | `TABS-36` | Mac only: 12 tabs keep their page (5 elsewhere), and on a memory warning the 5 used last keep theirs (elsewhere only the tab on screen), so tabs reload less when the user comes back. | Owner | 2026-12-01 |
 | `TABS-37` | A new tab group gets a random colour that no open group has (eight colours; any once all are taken). | Owner | 2026-12-01 |
+| `TABS-38` | Tab groups always stand before the loose tabs, in the strip, the tab screen and the tab order itself; a loose tab dragged in front of a group goes back behind them. | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `TABS-3`, `TABS-4`, `TABS-5`, `TABS-8`
 

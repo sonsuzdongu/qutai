@@ -221,9 +221,27 @@ export class Browser {
   }
 
   private emit = () => {
+    this.arrange();
     this.version++;
     this.listeners.forEach((l) => l());
   };
+
+  /**
+   * Groups first, loose tabs after them (TABS-38): the tabs of each group together, the groups in the order their
+   * first tab stands, then the tabs in no group, every tab keeping its place among its own. Kept after every change,
+   * so the tab strip and the tab screen always show the groups on the left.
+   */
+  private arrange() {
+    const order: string[] = [];
+    for (const tab of this.tabs) {
+      if (tab.groupId && this.getGroup(tab.groupId) && !order.includes(tab.groupId)) order.push(tab.groupId);
+    }
+    if (order.length === 0) return;
+    const grouped = order.flatMap((id) => this.tabs.filter((t) => t.groupId === id));
+    const loose = this.tabs.filter((t) => !t.groupId || !order.includes(t.groupId));
+    const next = [...grouped, ...loose];
+    if (next.some((t, i) => t !== this.tabs[i])) this.tabs = next;
+  }
 
   get active(): Tab {
     return this.getTab(this.activeId) ?? this.tabs[0];

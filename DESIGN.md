@@ -19,6 +19,7 @@ Last updated: 2026-12-01
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-01:** Tab groups always stand first, loose tabs after them (`TABS-38`; owner).
 - **2026-12-01:** A new tab group gets a random colour that no open group has (`TABS-37`; owner).
 - **2026-12-01:** On a Mac screens close with their animation again (closing without one glitched); they still open at once (`UI-105`; owner).
 - **2026-12-01:** The new tab page's aurora is drawn as waving curtains of light with rays (`UI-104`; owner).

@@ -112,17 +112,21 @@ test('a whole group moves before or after another tab, kept together; a target i
   const one = browser.createGroup([a.id, b.id], 'One');
   const two = browser.createGroup([d.id, e.id], 'Two');
   const order = () => browser.tabs.map((t) => new URL(t.url).hostname[0]).join('');
-  assert.equal(order(), 'abcde');
-  browser.moveGroup(one.id, c.id, true);
-  assert.equal(order(), 'cabde');
-  // Onto a tab of another group: after that whole group, not into the middle of it.
+  // Groups stand before loose tabs (TABS-38), so the loose tab c is last from the start.
+  assert.equal(order(), 'abdec');
+  // After the other group: by one of its tabs, never into the middle of it.
   browser.moveGroup(one.id, d.id, true);
-  assert.equal(order(), 'cdeab');
+  assert.equal(order(), 'deabc');
+  browser.moveGroup(one.id, e.id, false);
+  assert.equal(order(), 'abdec');
+  // Beside a loose tab: the group goes there, and the groups are then put back before the loose tabs, in that order.
+  browser.moveGroup(one.id, c.id, true);
+  assert.equal(order(), 'deabc');
   browser.moveGroup(two.id, c.id, false);
-  assert.equal(order(), 'decab');
+  assert.equal(order(), 'abdec');
   // Onto one of its own tabs: nothing moves.
   browser.moveGroup(one.id, b.id, true);
-  assert.equal(order(), 'decab');
+  assert.equal(order(), 'abdec');
   assert.equal(a.groupId, one.id);
   assert.equal(e.groupId, two.id);
 });
@@ -145,4 +149,26 @@ test('a new group gets a colour no open group has, at random; any colour once al
     colours.add(browser.createGroup([tab.id], `G${i}`).color);
   }
   assert.equal(colours.size, GROUP_COLORS.length);
+});
+
+test('groups stand first and loose tabs after them, each keeping its order (TABS-38)', () => {
+  const browser = new Browser();
+  const a = browser.active;
+  a.loadUrl('https://a.example/');
+  const b = browser.openTab('https://b.example/', { activate: false });
+  const c = browser.openTab('https://c.example/', { activate: false });
+  const d = browser.openTab('https://d.example/', { activate: false });
+  const order = () => browser.tabs.map((t) => new URL(t.url).hostname[0]).join('');
+  assert.equal(order(), 'abcd', 'no group: as opened');
+  browser.createGroup([c.id], 'One');
+  assert.equal(order(), 'cabd', 'a group moves to the front');
+  browser.createGroup([b.id, d.id], 'Two');
+  assert.equal(order(), 'cbda', 'a second group stands after the first, loose tabs last');
+  const e = browser.openTab('https://e.example/', { activate: false });
+  assert.equal(order(), 'cbdae', 'a new loose tab goes to the end');
+  // Dragged in front of a group, a loose tab goes back behind the groups.
+  browser.moveTab(e.id, c.id, false);
+  assert.equal(order(), 'cbdea');
+  browser.setGroup(c.id, null);
+  assert.equal(order(), 'bdcea', 'a tab that leaves its group joins the loose tabs');
 });
