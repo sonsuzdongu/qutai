@@ -191,6 +191,7 @@ Moved to Details (ids retired, not reused): `AI-3`, `AI-20`, `AI-23`, `AI-10`, `
 | `DATA-37` | Tried and removed: turning on Media Source Extensions in web views on a Mac. An iPad app's WebKit on a Mac exposes no MediaSource whatever the setting (seven settings tried on the Mac), so YouTube after a reload stays a known limit; the non-public setting is gone after 0.1.41. | Owner | 2026-12-01 |
 | `DATA-38` | Mac (no Media Source in the web view): a YouTube watch page opened by address or reloaded plays; a page script asks the site for its own navigation to the same video once the player has given up, then puts the address back. Nothing where Media Source exists. | Owner | 2026-12-01 |
 | `DATA-39` | Mac only: a page's copy (clipboard API, copy/cut events, execCommand) is handed to the app, which puts the text on the clipboard, because the web view's own copy never reaches it there; only right after real input, from the tab on screen, text only. | Owner | 2026-12-01 |
+| `DATA-40` | Before the restart after a restore, every presented screen is closed and the restart waits for it (an empty sheet stayed over the restarted app on a Mac). | Owner | 2026-12-02 |
 
 ## [4. Page content is untrusted](04-untrusted-content.md)
 

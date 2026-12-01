@@ -6,6 +6,7 @@ import type { ProviderId } from '../ai/types';
 import type { ReaderFont, ReaderTheme } from '../browser/reader';
 import type { SearchEngineId } from '../browser/search';
 import { appVersion } from '../device/appVersion';
+import { dismissPresentedScreens } from '../device/dismissScreens';
 import { loadScriptKey } from '../device/scriptKey';
 import { shareBackupFile } from '../device/backupFile';
 import { getDb, holdDb } from '../storage/db';
@@ -324,6 +325,8 @@ export async function restoreBackup(
 /** Starts the app again from storage, so every screen, tab and conversation shows the restored data. */
 export async function reloadApp(): Promise<boolean> {
   try {
+    // Settings and the backup screen in it are closed first: left presented, they stayed over the restarted app (DATA-40).
+    await dismissPresentedScreens();
     await reloadAppAsync('Backup restored');
     return true;
   } catch {

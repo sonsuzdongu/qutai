@@ -26,6 +26,30 @@ public class QutaiEntryModule: Module {
 
     /// Whether this iPhone/iPad build runs on an Apple Silicon Mac ("Designed for iPad"): the address bar starts at the
     /// top there and wide windows get the tab strip (UI-73, UI-74; src/device/macDevice.ts).
+    /// Closes every screen presented over the app (Settings, and Backup inside it) at once, and answers when they are
+    /// gone (DATA-40). Called just before the app starts again after a restore: a screen still presented then stayed on
+    /// the Mac as an empty dark sheet over the restarted app, with nothing to close it (the owner, 2 Dec 2026).
+    AsyncFunction("dismissPresented") { (promise: Promise) in
+      DispatchQueue.main.async {
+        let roots = UIApplication.shared.connectedScenes
+          .compactMap { $0 as? UIWindowScene }
+          .flatMap { $0.windows }
+          .compactMap { $0.rootViewController }
+          .filter { $0.presentedViewController != nil }
+        guard !roots.isEmpty else {
+          promise.resolve(false)
+          return
+        }
+        var left = roots.count
+        for root in roots {
+          root.dismiss(animated: false) {
+            left -= 1
+            if left == 0 { promise.resolve(true) }
+          }
+        }
+      }
+    }
+
     Function("isiOSAppOnMac") { () -> Bool in
       ProcessInfo.processInfo.isiOSAppOnMac
     }

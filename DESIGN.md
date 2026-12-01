@@ -19,6 +19,7 @@ Last updated: 2026-12-01
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-02:** After a restore, Settings and the backup screen are closed before the app starts again; on a Mac an empty dark sheet stayed over the restarted app (`DATA-40`; owner).
 - **2026-12-02:** When setup ends with a restore from the account's backup, "What Qutai may use" is shown on its own as the app starts again; it used to be skipped (`INTRO-43`; owner).
 - **2026-12-01:** The aurora no longer jumps up when the keyboard opens (`UI-107`; owner).
 - **2026-12-01:** The page is no longer dimmed while the address field is empty; the last empty tab outside a group cannot be closed (`UI-106`, `TABS-39`; owner).
