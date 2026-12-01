@@ -1,7 +1,15 @@
 // Keyboard shortcuts on a Mac and an iPad (UI-76): src/ui/keyShortcuts.ts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isShortcutEvent, isShortcutId, SHORTCUTS, shortcutTab, TEXT_EDITING } from '../../src/ui/keyShortcuts';
+import {
+  isShortcutEvent,
+  isShortcutId,
+  shortcutKeys,
+  shortcutList,
+  SHORTCUTS,
+  shortcutTab,
+  TEXT_EDITING,
+} from '../../src/ui/keyShortcuts';
 
 const combo = (s: { input: string; modifiers: string[] }) => `${[...s.modifiers].sort().join('+')}+${s.input}`;
 
@@ -94,4 +102,16 @@ test('with no tabs, or an active tab not in the list, nothing odd happens', () =
   assert.equal(shortcutTab('nextTab', [], 'a'), null);
   assert.equal(shortcutTab('nextTab', ids, 'zz'), 'a');
   assert.equal(shortcutTab('reload', ids, 'a'), null);
+});
+
+test('the list in Settings shows each shortcut once, in the signs a Mac uses, with ⌘1 to ⌘8 as one line (UI-102)', () => {
+  assert.equal(shortcutKeys({ input: 't', modifiers: ['command', 'shift'] }), '⇧⌘T');
+  assert.equal(shortcutKeys({ input: 'tab', modifiers: ['control'] }), '⌃Tab');
+  assert.equal(shortcutKeys({ input: ' ', modifiers: ['alternate'] }), '⌥Space');
+  assert.equal(shortcutKeys({ input: ',', modifiers: ['command'] }), '⌘,');
+  const keys = shortcutList().map((l) => l.keys);
+  assert.equal(new Set(keys).size, keys.length);
+  assert.ok(keys.includes('⌘1 – ⌘8') && keys.includes('⌘9') && !keys.includes('⌘1'));
+  assert.ok(keys.includes('⌘+') && !keys.includes('⌘='));
+  assert.ok(keys.includes('⌘,') && keys.includes('⌘D') && keys.includes('⌘Y'));
 });

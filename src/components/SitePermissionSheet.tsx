@@ -100,7 +100,15 @@ export function SitePermissionSheet({
   const [scriptChangedFor, setScriptChangedFor] = useState<string | null>(null);
   const scriptChanged = host !== null && scriptChangedFor === host;
   return (
-    <BottomSheet visible={host !== null} onClose={onClose} style={styles.sheet} bottomPadding={12}>
+    <BottomSheet
+      visible={host !== null}
+      onClose={onClose}
+      style={styles.sheet}
+      bottomPadding={12}
+      // A long sheet: it keeps to two thirds of the window, scrolls inside, and has its own Done (UI-103).
+      done
+      maxHeight={0.66}
+    >
       <Text style={styles.title}>{t('site.title')}</Text>
       <Text style={styles.host} numberOfLines={1}>
         {host}

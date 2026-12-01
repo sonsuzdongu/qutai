@@ -22,6 +22,7 @@ import { STRIP_TAB_MIN, barSizes, stripItems, stripWidths } from '../ui/tabStrip
 import { stripDevice } from '../device/macDevice';
 import { makeStyles, radii, usePalette, darkPalette } from '../ui/theme';
 import { ActionSheet, type SheetAction } from './ActionSheet';
+import { PointMenu } from './PointMenu';
 import { dialog } from './Dialog';
 import { dropMarkFor, dropTab, TabDrag } from './tabDrag';
 import { useMouseButtons } from '../device/mouseButtons';
@@ -98,6 +99,13 @@ export function TabStrip({
     { label: t('tabs.ungroup'), onPress: () => browser.ungroup(group.id) },
   ];
   // A tab's own menu (UI-100): the secondary mouse button, or a long press without a move.
+  // Where the mouse opened it: the menu then shows there, not as a sheet from the bottom.
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
+  const closeMenus = () => {
+    setMenuTab(null);
+    setMenuGroup(null);
+    setMenuAt(null);
+  };
   const [menuTab, setMenuTab] = useState<Tab | null>(null);
   // Dragging a tab (press and hold, then move): onto a group's label or one of its tabs to put it in that group, onto
   // a loose tab to take it out and place it there, or off the tabs altogether to take it out of its group (UI-93).
@@ -176,14 +184,18 @@ export function TabStrip({
     drag.hit(x, y, (target) => {
       if (!target) return;
       if (target.kind === 'group') {
-        if (button === 'secondary') setMenuGroup(browser.getGroup(target.id) ?? null);
+        if (button !== 'secondary') return;
+        setMenuAt({ x, y });
+        setMenuGroup(browser.getGroup(target.id) ?? null);
         return;
       }
       const tab = browser.getTab(target.id);
       if (!tab) return;
       endHover();
-      if (button === 'secondary') setMenuTab(tab);
-      else onCloseTab(tab);
+      if (button === 'secondary') {
+        setMenuAt({ x, y });
+        setMenuTab(tab);
+      } else onCloseTab(tab);
     });
   });
   const remember = (key: string) => (e: LayoutChangeEvent) => {
@@ -365,17 +377,24 @@ export function TabStrip({
           </View>
         );
       })()}
-      <ActionSheet
-        title={menuTab ? menuTab.title || hostOf(menuTab.url) || t('menu.newTab') : null}
-        actions={menuTab ? tabActions(menuTab) : []}
+      {/* A mouse gets a menu at the pointer; a finger's long press the sheet from the bottom. */}
+      <PointMenu
+        at={menuAt && (menuTab || menuGroup) ? menuAt : null}
+        actions={menuTab ? tabActions(menuTab) : menuGroup ? groupActions(menuGroup) : []}
         dark={incognito || darkMode}
-        onClose={() => setMenuTab(null)}
+        onClose={closeMenus}
       />
       <ActionSheet
-        title={menuGroup ? menuGroup.name : null}
-        actions={menuGroup ? groupActions(menuGroup) : []}
+        title={menuTab && !menuAt ? menuTab.title || hostOf(menuTab.url) || t('menu.newTab') : null}
+        actions={menuTab && !menuAt ? tabActions(menuTab) : []}
         dark={incognito || darkMode}
-        onClose={() => setMenuGroup(null)}
+        onClose={closeMenus}
+      />
+      <ActionSheet
+        title={menuGroup && !menuAt ? menuGroup.name : null}
+        actions={menuGroup && !menuAt ? groupActions(menuGroup) : []}
+        dark={incognito || darkMode}
+        onClose={closeMenus}
       />
     </View>
   );

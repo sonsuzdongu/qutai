@@ -38,5 +38,6 @@
   "apps.importDataTitle",
   "account.methodWithAddress",
   "shortcuts.tab",
-  "menu.zoom"
+  "menu.zoom",
+  "shortcuts.mouse"
 ]

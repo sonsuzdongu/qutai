@@ -19,6 +19,7 @@ public class QutaiEntryModule: Module {
       MacMouseButtons.shared.installIfNeeded()
     }
 
+
     Function("takePending") { () -> [[String: Any]] in
       EntryQueue.shared.take()
     }
@@ -380,7 +381,7 @@ enum MacSafeArea {
 /// middle button closes a tab. UIKit hands such clicks only to recognizers that ask for that button, so React Native's
 /// own touch and pointer handling never sees them (seen on the owner's Mac, 1 Dec 2026: hover arrived, the secondary
 /// button did not). The recognizers never take the click away: a page's own context menu still opens.
-final class MacMouseButtons: NSObject, UIGestureRecognizerDelegate {
+final class MacMouseButtons: NSObject, UIGestureRecognizerDelegate, UIContextMenuInteractionDelegate {
   static let shared = MacMouseButtons()
   /// (button, place): 2 is the secondary button, 1 the middle one, as in a web page's `MouseEvent.button`.
   var listener: ((Int, CGPoint) -> Void)?
@@ -403,6 +404,10 @@ final class MacMouseButtons: NSObject, UIGestureRecognizerDelegate {
   private func attach(_ window: UIWindow) {
     guard !windows.contains(window) else { return }
     windows.add(window)
+    // The secondary button reaches an iPad app on a Mac as a request for a context menu, not as a click a recognizer
+    // can ask for (seen in the log on the owner's Mac: no touch with that button ever arrived). So the window answers
+    // that request: it reports the place and shows no menu of its own.
+    window.addInteraction(UIContextMenuInteraction(delegate: self))
     for (mask, action) in [
       (UIEvent.ButtonMask.secondary, #selector(secondary(_:))),
       (UIEvent.ButtonMask.button(3), #selector(middle(_:))),
@@ -416,6 +421,14 @@ final class MacMouseButtons: NSObject, UIGestureRecognizerDelegate {
       tap.delegate = self
       window.addGestureRecognizer(tap)
     }
+  }
+
+  func contextMenuInteraction(
+    _ interaction: UIContextMenuInteraction,
+    configurationForMenuAtLocation location: CGPoint
+  ) -> UIContextMenuConfiguration? {
+    listener?(2, location)
+    return nil
   }
 
   @objc private func secondary(_ tap: UITapGestureRecognizer) { report(2, tap) }
@@ -478,6 +491,10 @@ enum SystemCloseMenu {
         previous?(object, selector, builder)
         guard builder.system == .main else { return }
         builder.remove(menu: .close)
+        // The system's Format menu (Font › Show Fonts is ⌘T, Bold ⌘B, …) took ⌘T from "New tab" while a text
+        // field had the cursor, as the address bar does on a new tab (seen on the owner's Mac, 1 Dec 2026). A browser
+        // has no use for it, so it goes (UI-86).
+        builder.remove(menu: .format)
         NSLog("Qutai menu: system Close (⌘W) removed")
       }
       let imp = imp_implementationWithBlock(block)
@@ -504,3 +521,4 @@ extension UIResponder {
     qutaiFoundResponder = self
   }
 }
+

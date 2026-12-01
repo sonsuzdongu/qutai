@@ -19,5 +19,6 @@
   "scripts.editTitle",
   "backup.kind.apps",
   "account.methodWithAddress",
-  "menu.zoom"
+  "menu.zoom",
+  "shortcuts.mouse"
 ]

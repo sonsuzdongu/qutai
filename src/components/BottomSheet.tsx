@@ -1,5 +1,15 @@
 import type { ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleProp,
+  StyleSheet,
+  View,
+  ViewStyle,
+  Text,
+  useWindowDimensions,
+} from 'react-native';
 import { AppModal } from '../ui/AppModal';
 import { Edge, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '../i18n';
@@ -38,6 +48,10 @@ type Props = {
   bottomPadding?: number;
   /** The sheet has gone from the screen (iOS: its modal is dismissed; see ActionSheet's afterClose). */
   onDismiss?: () => void;
+  /** A "Done" button that stays at the top of the sheet while its content scrolls (long sheets: UI-103). */
+  done?: boolean;
+  /** The tallest the sheet gets, as a part of the window's height (0 to 1); taller content scrolls inside it. */
+  maxHeight?: number;
   children: ReactNode;
 };
 
@@ -49,7 +63,18 @@ type Props = {
  * keeps clear of a landscape notch, and never grows past the status bar (or the keyboard) — its
  * content scrolls instead, at any font size.
  */
-export function BottomSheet({ visible, onClose, style, contentStyle, bottomPadding = 8, onDismiss, children }: Props) {
+export function BottomSheet({
+  visible,
+  onClose,
+  style,
+  contentStyle,
+  bottomPadding = 8,
+  onDismiss,
+  done,
+  maxHeight,
+  children,
+}: Props) {
+  const window = useWindowDimensions();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
@@ -80,8 +105,16 @@ export function BottomSheet({ visible, onClose, style, contentStyle, bottomPaddi
             paddingLeft: insets.left,
             paddingRight: insets.right,
           },
+          maxHeight ? { maxHeight: Math.round(window.height * maxHeight) } : null,
         ]}
       >
+        {done ? (
+          <View style={styles.doneRow}>
+            <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button">
+              <Text style={styles.doneText}>{t('common.done')}</Text>
+            </Pressable>
+          </View>
+        ) : null}
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={contentStyle}
@@ -99,6 +132,8 @@ export function BottomSheet({ visible, onClose, style, contentStyle, bottomPaddi
 const useStyles = makeStyles((c) => ({
   backdrop: { backgroundColor: c.backdrop },
   gap: { flex: 1 },
+  doneRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 2, paddingBottom: 8 },
+  doneText: { fontSize: 16, fontWeight: '600', color: c.tintText },
   sheet: {
     flexShrink: 1,
     // On a tablet the sheet stays phone-sized in the middle, over the dimmed page.

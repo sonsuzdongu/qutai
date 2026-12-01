@@ -24,6 +24,7 @@ import { incognitoInfoKey, incognitoIsolated } from '../device/webviewProfile';
 import { isIosAppOnMac } from '../device/macDevice';
 import { useMouseButtons } from '../device/mouseButtons';
 import { ActionSheet, SheetAction } from './ActionSheet';
+import { PointMenu } from './PointMenu';
 import { dropMarkFor, type DropMark, dropTab, Measurable, sectionsOf, TabDrag } from './tabDrag';
 import { rowIndexOf, tabListRows, type TabListRow } from './tabRows';
 import { useStableHandlers } from '../utils/useStableHandlers';
@@ -196,6 +197,13 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
   const [showClosed, setShowClosed] = useState(false);
   // The group header's options: ungroup (tabs stay open) or close all of its tabs.
   const [menuGroup, setMenuGroup] = useState<TabGroup | null>(null);
+  // Where the mouse opened a card's or a group's menu: it then shows there, not as a sheet from the bottom (UI-100).
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
+  const closeMenus = () => {
+    setMenuTab(null);
+    setMenuGroup(null);
+    setMenuAt(null);
+  };
   const groupSize = (group: TabGroup) => browser.tabs.filter((x) => x.groupId === group.id).length;
 
   const closeGroupTabs = async (group: TabGroup) => {
@@ -220,13 +228,17 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
       if (!target) return;
       if (target.kind === 'group') {
         const group = browser.getGroup(target.id);
-        if (group && button === 'secondary') setMenuGroup(group);
+        if (!group || button !== 'secondary') return;
+        setMenuAt({ x, y });
+        setMenuGroup(group);
         return;
       }
       const tab = browser.getTab(target.id);
       if (!tab) return;
-      if (button === 'secondary') setMenuTab(tab);
-      else closeTab(tab);
+      if (button === 'secondary') {
+        setMenuAt({ x, y });
+        setMenuTab(tab);
+      } else closeTab(tab);
     });
   });
   const groupActions = (group: TabGroup): SheetAction[] => {
@@ -474,25 +486,31 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
         </View>
       ) : null}
 
-      <ActionSheet
-        title={menuTab ? menuTab.title || menuTab.url : null}
-        actions={menuTab ? cardActions(menuTab) : []}
+      <PointMenu
+        at={menuAt && (menuTab || menuGroup) ? menuAt : null}
+        actions={menuTab ? cardActions(menuTab) : menuGroup ? groupActions(menuGroup) : []}
         dark={incognito || darkMode}
-        onClose={() => setMenuTab(null)}
+        onClose={closeMenus}
+      />
+      <ActionSheet
+        title={menuTab && !menuAt ? menuTab.title || menuTab.url : null}
+        actions={menuTab && !menuAt ? cardActions(menuTab) : []}
+        dark={incognito || darkMode}
+        onClose={closeMenus}
       />
 
       <ActionSheet
         title={
-          menuGroup
+          menuGroup && !menuAt
             ? t(groupSize(menuGroup) === 1 ? 'tabs.groupSheetTitleOne' : 'tabs.groupSheetTitle', {
                 name: menuGroup.name,
                 count: groupSize(menuGroup),
               })
             : null
         }
-        actions={menuGroup ? groupActions(menuGroup) : []}
+        actions={menuGroup && !menuAt ? groupActions(menuGroup) : []}
         dark={incognito || darkMode}
-        onClose={() => setMenuGroup(null)}
+        onClose={closeMenus}
       />
 
       {/* The toolbar, with the undo bar standing on it (never behind it, at any text size or inset: UI-48). */}

@@ -128,3 +128,37 @@ export function shortcutTab(id: ShortcutId, ids: string[], activeId: string | nu
   }
   return target && target !== activeId ? target : null;
 }
+
+const MODIFIER_SIGNS: [ShortcutModifier, string][] = [
+  ['control', '⌃'],
+  ['alternate', '⌥'],
+  ['shift', '⇧'],
+  ['command', '⌘'],
+];
+
+/** The keys of a shortcut as a Mac writes them: "⇧⌘T", "⌃Tab", "⌥Space", "⌘,". */
+export function shortcutKeys(s: Pick<Shortcut, 'input' | 'modifiers'>): string {
+  const signs = MODIFIER_SIGNS.filter(([m]) => s.modifiers.includes(m))
+    .map(([, sign]) => sign)
+    .join('');
+  const key = s.input === 'tab' ? 'Tab' : s.input === ' ' ? 'Space' : s.input.toUpperCase();
+  return `${signs}${key}`;
+}
+
+/**
+ * The shortcuts as the list in Settings › About shows them (UI-102): each once (not the second keys of ⌘+), and
+ * ⌘1 to ⌘8 as one line.
+ */
+export function shortcutList(): { keys: string; title: ShortcutTitle }[] {
+  const out: { keys: string; title: ShortcutTitle }[] = [];
+  for (const s of SHORTCUTS) {
+    if (s.hidden) continue;
+    const digit = /^tab([1-8])$/.exec(s.id);
+    if (digit) {
+      if (digit[1] === '1') out.push({ keys: '⌘1 – ⌘8', title: { key: 'shortcuts.tab', values: { n: '1 – 8' } } });
+      continue;
+    }
+    out.push({ keys: shortcutKeys(s), title: s.title });
+  }
+  return out;
+}

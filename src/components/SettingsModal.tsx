@@ -52,6 +52,7 @@ import { ClearDataScreen, ClearOptions } from './ClearDataScreen';
 import { UserAgentSetting } from './UserAgentSetting';
 import { LegalScreen } from './LegalScreen';
 import { LicencesScreen } from './LicencesScreen';
+import { ShortcutsScreen } from './ShortcutsScreen';
 import { MemoryScreen } from './MemoryScreen';
 import { TasksScreen } from './TasksScreen';
 import type { SavedTask } from '../storage/savedTasks';
@@ -157,6 +158,7 @@ function SettingsPages({
   const [clearDataVisible, setClearDataVisible] = useState(false);
   const [legal, setLegal] = useState<LegalKind | null>(null);
   const [licencesVisible, setLicencesVisible] = useState(false);
+  const [shortcutsVisible, setShortcutsVisible] = useState(false);
   const [calendarVisible, setCalendarVisible] = useState(false);
   const [backupJob, setBackupJob] = useState<'export' | Uint8Array | ServerRestoreJob | null>(null);
   const account = useAccountState();
@@ -830,6 +832,10 @@ function SettingsPages({
               {settings.showAssistantButton && (
                 <GroupLink icon="info" title={t('settings.assistantIntro')} chevron={false} onPress={onShowAssistantIntro} />
               )}
+              {/* Where a keyboard is usual, a Mac and an iPad: what its shortcuts are (UI-102). */}
+              {offersTabStrip(stripDevice) && (
+                <GroupLink icon="info" title={t('settings.shortcuts')} onPress={() => setShortcutsVisible(true)} />
+              )}
               {/* The only place in the app for it since setup's step went (INTRO-30); the phone's own screen decides.
                   Not on iOS (INTRO-32): without Apple's com.apple.developer.web-browser entitlement Qutai isn't in the
                   phone's Default Browser App list, so the row would lead nowhere. Here since UI-58 (was under Search). */}
@@ -854,6 +860,7 @@ function SettingsPages({
       </KeyboardAwareScrollView>
       <LegalScreen kind={legal} onClose={() => setLegal(null)} />
       <LicencesScreen visible={licencesVisible} onClose={() => setLicencesVisible(false)} />
+      <ShortcutsScreen visible={shortcutsVisible} onClose={() => setShortcutsVisible(false)} />
       <CalendarChoiceScreen visible={calendarVisible} onClose={() => setCalendarVisible(false)} />
       <MemoryScreen
         visible={memoryVisible}

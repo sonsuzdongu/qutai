@@ -19,6 +19,8 @@ Last updated: 2026-12-01
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-01:** The site's settings sheet no longer fills the window: two thirds at most, scrolling inside, with a Done button; on a Mac ⌘T opens a new tab again (the system's Format menu, whose Show Fonts took the key, is removed) (`UI-103`, `UI-86`; owner).
+- **2026-12-01:** On a Mac the secondary mouse button now opens a tab's or a group's menu, at the pointer (it reaches an iPad app as a context-menu request, which the window now answers); Settings › About lists the keyboard shortcuts and what the mouse does (`UI-100`, `UI-102`; owner).
 - **2026-12-01:** The new tab page's Bookmarks section folds and remembers it; the tab screen shows recently closed tabs on their own page behind a header button (`UI-101`; owner).
 - **2026-12-01:** On a Mac the app's own controls now hear the mouse: a tab's menu on the secondary button, the middle button closes a tab, dragging starts at once, an icon-only tab shows its title on hover, a group is dragged whole; ⌘-click and middle-click open a link in a new tab; ⌘, ⌘D ⌘Y; no modal animations on a Mac (`UI-99`, `UI-100`; owner).
 - **2026-12-01:** A folded group in the tab strip shows only its label: no tab of it, no count; tinted when the tab on screen is inside (`UI-98`; owner).
