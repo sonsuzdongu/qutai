@@ -36,6 +36,8 @@ import { HttpAuthQueue, httpAuthDialogParts, parseHttpAuthRequest, type HttpAuth
 import { answerHttpAuth, cancelHttpAuth } from '../device/httpAuth';
 import { parseShareMessage, shareDoneScript, webShareScript } from '../browser/webShare';
 import { parseCopyMessage, pageCopyScript } from '../browser/pageCopy';
+import { linkOpenScript, parseLinkOpenMessage } from '../browser/linkOpen';
+import { offersTabStrip } from '../ui/tabStrip';
 import * as Clipboard from 'expo-clipboard';
 import { shareFromPage } from '../device/link';
 import { FORM_ANSWER_IDLE, formAnswer } from '../browser/formResubmission';
@@ -128,6 +130,8 @@ export type TabActions = {
   keptScripts: boolean;
   /** A link or image was long-pressed in this tab. */
   onContextMenu: (tab: Tab, target: ContextTarget) => void;
+  /** A link clicked with ⌘ or the middle button: opens in a new tab, behind unless `front` (UI-100). */
+  onOpenLink: (tab: Tab, url: string, front: boolean) => void;
   /** The text selection in this tab changed ("" when cleared). */
   onSelection: (tab: Tab, text: string) => void;
   /** The page offered a file the WebView can't show (a download; on Android with what the WebView knows). */
@@ -296,11 +300,14 @@ function TabWebView({
   const shareScript = webShareScript(tab.messageNonce);
   // A page's "copy" on a Mac, where the web view's own copy never reaches the clipboard (DATA-39). Every frame.
   const copyScript = isIosAppOnMac ? pageCopyScript(tab.messageNonce) : '';
+  // ⌘-click and middle-click on a link, where a keyboard or mouse is usual: a Mac and an iPad (UI-100).
+  const linkScript = offersTabStrip(stripDevice) ? linkOpenScript(tab.messageNonce) : '';
   const earlyScript = [
     privacyScript,
     agentScript,
     shareScript,
     copyScript,
+    linkScript,
     videoScript,
     WATCH_AGAIN_SCRIPT,
     geoScript,
@@ -472,6 +479,12 @@ function TabWebView({
                 const done = (ok: boolean) => tab.webview?.injectJavaScript(shareDoneScript(tab.messageNonce, share.id, ok));
                 if (!active || !touchedRecently(tab)) return done(false);
                 shareFromPage(share).then(done, () => done(false));
+                return;
+              }
+              // A link clicked with ⌘ or the middle button (linkOpen.ts): only from the tab on screen.
+              const link = parseLinkOpenMessage(e.nativeEvent.data, tab.messageNonce);
+              if (link) {
+                if (active) newTabActions.onOpenLink(tab, link.url, link.front);
                 return;
               }
               // What a page copied on a Mac (pageCopy.ts): only from the tab on screen.

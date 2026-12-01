@@ -20,6 +20,10 @@ export type ShortcutId =
   | 'find'
   | 'back'
   | 'forward'
+  /** ⌘, Settings; ⌘D add or remove the page's bookmark; ⌘Y History (UI-99). */
+  | 'settings'
+  | 'bookmark'
+  | 'history'
   /** ⌘E: open or close the assistant panel, as a tap on the Qutai button (UI-89). */
   | 'toggleAssistant'
   | 'nextTab'
@@ -59,6 +63,9 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'back', input: '[', modifiers: ['command'], title: { key: 'address.back' } },
   { id: 'forward', input: ']', modifiers: ['command'], title: { key: 'menu.forward' } },
   { id: 'toggleAssistant', input: 'e', modifiers: ['command'], title: { key: 'shortcuts.toggleAssistant' } },
+  { id: 'bookmark', input: 'd', modifiers: ['command'], title: { key: 'menu.addBookmark' } },
+  { id: 'history', input: 'y', modifiers: ['command'], title: { key: 'menu.history' } },
+  { id: 'settings', input: ',', modifiers: ['command'], title: { key: 'settings.title' } },
   { id: 'nextTab', input: 'tab', modifiers: ['control'], title: { key: 'shortcuts.nextTab' } },
   { id: 'prevTab', input: 'tab', modifiers: ['control', 'shift'], title: { key: 'shortcuts.prevTab' } },
   { id: 'zoomIn', input: '+', modifiers: ['command'], title: { key: 'shortcuts.zoomIn' } },

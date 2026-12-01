@@ -1,7 +1,18 @@
 import { type ComponentRef, memo, useEffect, useReducer, useRef, useState } from 'react';
-import { Animated, Image, type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Animated,
+  Image,
+  type LayoutChangeEvent,
+  type PointerEvent,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { type Browser, type TabGroup, useBrowser } from '../browser/Browser';
 import type { Tab } from '../browser/Tab';
+import { groupNameFor } from '../browser/Browser';
 import { t } from '../i18n';
 import { hostOf } from '../i18n/format';
 import { useSiteIcon } from '../storage/siteIcons';
@@ -82,20 +93,79 @@ export function TabStrip({
     { label: t('tabs.renameGroup'), afterClose: true, onPress: () => void renameGroup(group) },
     { label: t('tabs.ungroup'), onPress: () => browser.ungroup(group.id) },
   ];
+  // A tab's own menu (UI-100): the secondary mouse button, or a long press without a move.
+  const [menuTab, setMenuTab] = useState<Tab | null>(null);
   // Dragging a tab (press and hold, then move): onto a group's label or one of its tabs to put it in that group, onto
   // a loose tab to take it out and place it there, or off the tabs altogether to take it out of its group (UI-93).
   const [drag] = useState(() => new TabDrag());
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   useEffect(() => {
     drag.setHandlers({
-      drop: (id, x, y) => {
-        if (!dropTab(browser, id, drag.dropTargets, x, y) && browser.getTab(id)?.groupId) browser.setGroup(id, null);
+      drop: (id, x, y, dragging) => {
+        const landed = dropTab(browser, id, drag.dropTargets, x, y, dragging);
+        if (!landed && dragging === 'tab' && browser.getTab(id)?.groupId) browser.setGroup(id, null);
       },
-      // A long press without a move does nothing on the strip.
-      menu: () => {},
+      // A long press without a move (a finger; a mouse uses its secondary button): the tab's menu (UI-100).
+      menu: (id) => setMenuTab(browser.getTab(id) ?? null),
       change: redraw,
     });
   }, [browser, drag]);
+  const tabActions = (tab: Tab): SheetAction[] => {
+    const others = browser.tabsOf(tab.incognito).filter((x) => x.id !== tab.id);
+    return [
+      ...(tab.groupId
+        ? [{ label: t('tabs.removeFromGroup'), onPress: () => browser.setGroup(tab.id, null) }]
+        : [
+            {
+              label: t('tabs.newGroup'),
+              onPress: () => void browser.createGroup([tab.id], groupNameFor(tab.url, browser.groups.length + 1)),
+            },
+          ]),
+      ...browser.groups
+        .filter((g) => g.id !== tab.groupId && browser.tabs.some((x) => x.groupId === g.id && x.incognito === tab.incognito))
+        .map((g) => ({ label: t('tabs.addToGroup', { name: g.name }), onPress: () => browser.setGroup(tab.id, g.id) })),
+      ...(!tab.incognito && browser.recentlyClosed.length > 0
+        ? [{ label: t('shortcuts.reopenTab'), onPress: () => void browser.reopenClosed(0) }]
+        : []),
+      ...(others.length > 0
+        ? [{ label: t('tabs.closeOthers'), destructive: true, onPress: () => void browser.closeTabs(others.map((x) => x.id)) }]
+        : []),
+      { label: t('tabs.closeTab'), destructive: true, onPress: () => onCloseTab(tab) },
+    ];
+  };
+  // What a mouse button other than the main one did is not also a click on the tab.
+  const swallowPress = () => {
+    secondary.current = true;
+    setTimeout(() => {
+      secondary.current = false;
+    }, 500);
+  };
+  // The pointer resting on an icon-only tab shows its title (UI-100).
+  const [hoverTab, setHoverTab] = useState<{ id: string; left: number } | null>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const endHover = () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+    setHoverTab((shown) => (shown === null ? shown : null));
+  };
+  useEffect(() => () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+  }, []);
+  const tabPointerDown = (tab: Tab) => (e: PointerEvent) => {
+    endHover();
+    const { button, pointerType } = e.nativeEvent;
+    if (button === 2) {
+      swallowPress();
+      setMenuTab(tab);
+    } else if (button === 1) {
+      // The middle button closes the tab, as in desktop browsers.
+      swallowPress();
+      onCloseTab(tab);
+    } else if (button === 0 && pointerType === 'mouse') {
+      // A mouse picks the tab up at once; a finger after a press-and-hold.
+      drag.start(tab.id, 'tab', true);
+    }
+  };
   const remember = (key: string) => (e: LayoutChangeEvent) => {
     const { x, width: w } = e.nativeEvent.layout;
     frames.current.set(key, { x, w });
@@ -103,7 +173,7 @@ export function TabStrip({
 
   return (
     <View
-      style={styles.strip}
+      style={[styles.strip, hoverTab !== null && styles.stripWithTip]}
       onLayout={(e) => onHeight?.(Math.round(e.nativeEvent.layout.height))}
       accessibilityRole="tablist"
       accessibilityLabel={t(incognito ? 'tabStrip.incognitoLabel' : 'tabStrip.label')}
@@ -151,10 +221,16 @@ export function TabStrip({
                   browser.foldGroup(item.groupId);
                 }}
                 onLongPress={() => setMenuGroup(browser.getGroup(item.groupId) ?? null)}
+                onPressOut={() => drag.pressOut(item.groupId)}
                 onPointerDown={(e) => {
-                  if (e.nativeEvent.button !== 2) return;
-                  secondary.current = true;
-                  setMenuGroup(browser.getGroup(item.groupId) ?? null);
+                  const { button, pointerType } = e.nativeEvent;
+                  if (button === 2) {
+                    swallowPress();
+                    setMenuGroup(browser.getGroup(item.groupId) ?? null);
+                  } else if (button === 0 && pointerType === 'mouse') {
+                    // The label picks the whole group up (UI-100).
+                    drag.start(item.groupId, 'group', true);
+                  }
                 }}
                 style={({ pressed }) => [
                   styles.group,
@@ -164,6 +240,7 @@ export function TabStrip({
                   dropMarkFor(drag, browser, 'group', item.groupId) && { backgroundColor: `${item.color}40` },
                   // Folded with the tab on screen inside: the label carries the mark its hidden tab would have.
                   item.collapsed && item.holdsActive && { backgroundColor: `${item.color}40` },
+                  drag.moving && drag.dragging === 'group' && drag.id === item.groupId && styles.draggedGroup,
                 ]}
                 accessibilityRole="button"
                 accessibilityLabel={t('tabStrip.groupA11y', {
@@ -189,7 +266,11 @@ export function TabStrip({
               key={item.key}
               ref={(view) => drag.register('tab', tab.id, view)}
               onLayout={remember(item.key)}
-              style={drag.id === tab.id && [styles.dragging, { transform: [{ translateX: drag.pan.x }] }]}
+              style={
+                drag.moving &&
+                drag.dragging === 'tab' &&
+                drag.id === tab.id && [styles.dragging, { transform: [{ translateX: drag.pan.x }] }]
+              }
             >
               <StripTab
                 tab={tab}
@@ -203,9 +284,34 @@ export function TabStrip({
                 compact={item.groupColor !== null}
                 width={item.groupColor !== null ? widths.compact : widths.tab}
                 dark={incognito || darkMode}
-                onPress={() => browser.switchTab(tab.id)}
-                onLongPress={() => drag.start(tab.id)}
+                onPress={() => {
+                  if (secondary.current) {
+                    secondary.current = false;
+                    return;
+                  }
+                  browser.switchTab(tab.id);
+                }}
+                // A finger's press-and-hold; a mouse has already picked the tab up.
+                onLongPress={() => {
+                  if (drag.id === null) drag.start(tab.id);
+                }}
                 onPressOut={() => drag.pressOut(tab.id)}
+                onPointerDown={tabPointerDown(tab)}
+                onPointerEnter={
+                  item.groupColor !== null
+                    ? () => {
+                        if (hoverTimer.current) clearTimeout(hoverTimer.current);
+                        hoverTimer.current = setTimeout(() => {
+                          // Where the tab is now, measured when the title is about to show.
+                          const frame = frames.current.get(`tab-${tab.id}`);
+                          if (!frame) return;
+                          const x = frame.x - viewport.current.x + (incognito ? 28 : 0);
+                          setHoverTab({ id: tab.id, left: Math.max(4, Math.min(width - 248, x)) });
+                        }, 450);
+                      }
+                    : undefined
+                }
+                onPointerLeave={item.groupColor !== null ? endHover : undefined}
                 onClose={() => onCloseTab(tab)}
               />
               {/* Where a dragged tab would land: a line before or after this tab, or a frame when the two would be grouped. */}
@@ -227,6 +333,24 @@ export function TabStrip({
           <Icon name="newTab" size={18} color={palette.text} />
         </Pressable>
       </ScrollView>
+      {(() => {
+        // The title of the icon-only tab under the pointer, just below the strip.
+        const shown = hoverTab && drag.id === null ? browser.getTab(hoverTab.id) : undefined;
+        if (!shown || !hoverTab) return null;
+        return (
+          <View pointerEvents="none" style={[styles.tip, { left: hoverTab.left }]}>
+            <Text style={styles.tipText} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+              {shown.title || hostOf(shown.url) || t('menu.newTab')}
+            </Text>
+          </View>
+        );
+      })()}
+      <ActionSheet
+        title={menuTab ? menuTab.title || hostOf(menuTab.url) || t('menu.newTab') : null}
+        actions={menuTab ? tabActions(menuTab) : []}
+        dark={incognito || darkMode}
+        onClose={() => setMenuTab(null)}
+      />
       <ActionSheet
         title={menuGroup ? menuGroup.name : null}
         actions={menuGroup ? groupActions(menuGroup) : []}
@@ -252,6 +376,9 @@ const StripTab = memo(function StripTab({
   onPress,
   onLongPress,
   onPressOut,
+  onPointerDown,
+  onPointerEnter,
+  onPointerLeave,
   onClose,
 }: {
   tab: Tab;
@@ -267,6 +394,10 @@ const StripTab = memo(function StripTab({
   onPress: () => void;
   onLongPress: () => void;
   onPressOut: () => void;
+  /** Mouse buttons and the pointer coming over the tab (a Mac; never sent for touches elsewhere): UI-100. */
+  onPointerDown: (e: PointerEvent) => void;
+  onPointerEnter?: () => void;
+  onPointerLeave?: () => void;
   onClose: () => void;
 }) {
   const styles = useStyles(dark);
@@ -279,6 +410,9 @@ const StripTab = memo(function StripTab({
       onPress={onPress}
       onLongPress={onLongPress}
       onPressOut={onPressOut}
+      onPointerDown={onPointerDown}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
       delayLongPress={300}
       style={({ pressed }) => [
         styles.tab,
@@ -402,6 +536,21 @@ const useStyles = makeStyles((c) => ({
     borderTopLeftRadius: radii.control,
     borderTopRightRadius: radii.control,
   },
+  // The group whose label is being dragged: dimmed where it was.
+  draggedGroup: { opacity: 0.45 },
+  // Above the address bar while a title is shown under the strip.
+  stripWithTip: { zIndex: 12 },
+  tip: {
+    position: 'absolute',
+    top: '100%',
+    marginTop: 4,
+    maxWidth: 240,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    backgroundColor: c.text,
+  },
+  tipText: { fontSize: 12, color: c.chrome },
   // The tab being dragged: above the others and a little see-through.
   dragging: { zIndex: 5, opacity: 0.85 },
   // A tab in a group: only its icon, centred.

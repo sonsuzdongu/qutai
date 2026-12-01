@@ -1670,6 +1670,7 @@ export const de: Record<keyof typeof en, string> = {
   'tabs.removeFromGroup': 'Aus Gruppe entfernen',
   'tabs.ungroup': 'Gruppe auflösen, Tabs behalten',
   'tabs.renameGroup': 'Gruppe umbenennen',
+  'tabs.closeOthers': 'Andere Tabs schließen',
   'tabs.dragHint': 'Auf einen Tab ziehen, um beide zu gruppieren, auf eine Gruppe, um ihn hinzuzufügen, oder daneben ablegen, um ihn aus der Gruppe zu nehmen.',
   'tabs.groupOptions': 'Optionen für Gruppe „{name}“',
   'tabs.groupSheetTitle': '{name} · {count} Tabs',

@@ -20,18 +20,45 @@ export function sectionsOf(tabs: Tab[], browser: Browser): TabSection[] {
   return out;
 }
 
-/** The tab or group label under the point, the dragged tab itself left out. */
-export function dropTargetAt(id: string, targets: DropTarget[], x: number, y: number): DropTarget | undefined {
-  return targets.find((r) => r.id !== id && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+/** What is being dragged: one tab, or a whole group by its label. */
+export type DragKind = 'tab' | 'group';
+
+/** The tab or group label under the point; the dragged tab or group itself is left out. */
+export function dropTargetAt(
+  id: string,
+  targets: DropTarget[],
+  x: number,
+  y: number,
+  dragging: DragKind = 'tab',
+): DropTarget | undefined {
+  return targets.find(
+    (r) => !(r.kind === dragging && r.id === id) && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h,
+  );
 }
 
 /**
  * Where a dragged tab lands: before/after the tab under the finger (joining or leaving a group as that tab is in one
- * or not), or into a group via its header. Returns whether it landed on anything.
+ * or not), or into a group via its header. A dragged group lands, whole, before or after the tab or the group under
+ * the pointer. Returns whether it landed on anything.
  */
-export function dropTab(browser: Browser, id: string, targets: DropTarget[], x: number, y: number): boolean {
-  const hit = dropTargetAt(id, targets, x, y);
+export function dropTab(
+  browser: Browser,
+  id: string,
+  targets: DropTarget[],
+  x: number,
+  y: number,
+  dragging: DragKind = 'tab',
+): boolean {
+  const hit = dropTargetAt(id, targets, x, y, dragging);
   if (!hit) return false;
+  const across = hit.w > 0 ? (x - hit.x) / hit.w : 0.5;
+  if (dragging === 'group') {
+    // Onto a group's label: before that group. Onto a tab: before or after it (or the group it is in).
+    const anchor = hit.kind === 'group' ? browser.tabs.find((t) => t.groupId === hit.id) : browser.getTab(hit.id);
+    if (!anchor || anchor.groupId === id) return false;
+    browser.moveGroup(id, anchor.id, hit.kind === 'tab' && across > 0.5);
+    return true;
+  }
   if (hit.kind === 'group') {
     browser.setGroup(id, hit.id);
     return true;
@@ -39,7 +66,7 @@ export function dropTab(browser: Browser, id: string, targets: DropTarget[], x: 
   const target = browser.getTab(hit.id);
   const tab = browser.getTab(id);
   if (!target || !tab) return false;
-  const where = dropOnTab(!!tab.groupId, !!target.groupId, hit.w > 0 ? (x - hit.x) / hit.w : 0.5);
+  const where = dropOnTab(!!tab.groupId, !!target.groupId, across);
   if (where === 'group') {
     // Two loose tabs, one dropped on the other: a new group named after the target's site.
     browser.createGroup([target.id, id], groupNameFor(target.url, browser.groups.length + 1));
@@ -50,16 +77,17 @@ export function dropTab(browser: Browser, id: string, targets: DropTarget[], x: 
   return true;
 }
 
-/**
- * Long-press-and-drag for tab cards. A long press picks the card up; moving drags it and
- * releasing drops it. A long press released without moving opens the card's menu instead.
- */
 /** What dropping the dragged tab would do to the tab or group label under it (UI-93): shown as a highlight. */
 export type DropMark = 'into' | 'group' | 'before' | 'after';
 
 export function dropMarkFor(drag: TabDrag, browser: Browser, kind: 'tab' | 'group', id: string): DropMark | null {
   const over = drag.over;
   if (!over || !drag.id || over.target.kind !== kind || over.target.id !== id) return null;
+  if (drag.dragging === 'group') {
+    // A whole group lands beside what is under the pointer, never inside it.
+    const own = kind === 'tab' && browser.getTab(id)?.groupId === drag.id;
+    return own ? null : kind === 'group' || over.across <= 0.5 ? 'before' : 'after';
+  }
   if (kind === 'group') return 'into';
   const dragged = browser.getTab(drag.id);
   const target = browser.getTab(id);
@@ -69,6 +97,10 @@ export function dropMarkFor(drag: TabDrag, browser: Browser, kind: 'tab' | 'grou
 
 export class TabDrag {
   id: string | null = null;
+  /** Whether `id` is a tab's or a group's. */
+  dragging: DragKind = 'tab';
+  /** Picked up with a mouse button, at once: letting go without moving is a plain click, not a long press. */
+  private byMouse = false;
   /** The tab or group label under the pointer while dragging, and how far across it the pointer is (0 to 1). */
   over: { target: DropTarget; across: number; zone: number } | null = null;
   readonly pan = new Animated.ValueXY();
@@ -76,7 +108,7 @@ export class TabDrag {
   private targets: DropTarget[] = [];
   private views = new Map<string, { kind: 'tab' | 'group'; view: Measurable }>();
   private handlers: {
-    drop: (id: string, x: number, y: number) => void;
+    drop: (id: string, x: number, y: number, dragging: DragKind) => void;
     menu: (id: string) => void;
     change: () => void;
   } = {
@@ -86,9 +118,11 @@ export class TabDrag {
   };
 
   readonly responder = PanResponder.create({
-    onMoveShouldSetPanResponderCapture: () => this.id !== null,
+    // Only once the pointer has really moved: a click with a slightly unsteady hand is still a click.
+    onMoveShouldSetPanResponderCapture: (_e, g) => this.id !== null && Math.abs(g.dx) + Math.abs(g.dy) > 6,
     onPanResponderGrant: () => {
       this.granted = true;
+      this.handlers.change();
     },
     onPanResponderMove: (_e, g) => {
       this.pan.setValue({ x: g.dx, y: g.dy });
@@ -96,8 +130,9 @@ export class TabDrag {
     },
     onPanResponderRelease: (_e, g) => {
       const id = this.id;
+      const dragging = this.dragging;
       this.end();
-      if (id) this.handlers.drop(id, g.moveX, g.moveY);
+      if (id) this.handlers.drop(id, g.moveX, g.moveY, dragging);
     },
     onPanResponderTerminate: () => this.end(),
   });
@@ -113,8 +148,11 @@ export class TabDrag {
     else this.views.delete(key);
   }
 
-  start(id: string) {
+  /** `byMouse`: picked up by a mouse button going down (no long press), so nothing shows until it moves. */
+  start(id: string, dragging: DragKind = 'tab', byMouse = false) {
     this.id = id;
+    this.dragging = dragging;
+    this.byMouse = byMouse;
     this.granted = false;
     this.pan.setValue({ x: 0, y: 0 });
     this.targets = [];
@@ -130,14 +168,20 @@ export class TabDrag {
     // The drag gesture takes over (and ends the press) only after a move, so wait a moment.
     setTimeout(() => {
       if (this.id === id && !this.granted) {
+        const byMouse = this.byMouse;
         this.end();
-        this.handlers.menu(id);
+        if (!byMouse) this.handlers.menu(id);
       }
     }, 80);
   }
 
   get dropTargets(): DropTarget[] {
     return this.targets;
+  }
+
+  /** The dragged thing has left its place (the pointer moved): only then is it drawn as dragged. */
+  get moving(): boolean {
+    return this.id !== null && this.granted;
   }
 
   /** Changes only when the highlight would: the target, or the part of it the pointer is over. */
@@ -147,7 +191,7 @@ export class TabDrag {
 
   private track(x: number, y: number) {
     if (!this.id) return;
-    const target = dropTargetAt(this.id, this.targets, x, y);
+    const target = dropTargetAt(this.id, this.targets, x, y, this.dragging);
     const across = target && target.w > 0 ? (x - target.x) / target.w : 0;
     // The parts dropOnTab tells apart: before, the middle half (first and second quarter of it), after.
     const zone = !target ? -1 : across < 0.25 ? 0 : across <= 0.5 ? 1 : across <= 0.75 ? 2 : 3;
@@ -158,6 +202,7 @@ export class TabDrag {
 
   private end() {
     this.id = null;
+    this.byMouse = false;
     this.over = null;
     this.granted = false;
     this.pan.setValue({ x: 0, y: 0 });

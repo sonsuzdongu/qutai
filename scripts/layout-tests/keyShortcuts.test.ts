@@ -19,6 +19,10 @@ test('the shortcuts are the agreed keys', () => {
   assert.equal(byId.prevTab, 'control+shift+tab');
   assert.equal(byId.newIncognitoTab, 'command+shift+n');
   assert.equal(byId.voice, 'alternate+ ');
+  // UI-99: as in desktop browsers.
+  assert.equal(byId.settings, 'command+,');
+  assert.equal(byId.bookmark, 'command+d');
+  assert.equal(byId.history, 'command+y');
   for (let n = 1; n <= 9; n++) assert.equal(byId[`tab${n}`], `command+${n}`);
 });
 

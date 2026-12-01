@@ -585,6 +585,22 @@ export class Browser {
     this.emit();
   }
 
+  /**
+   * Moves a whole group, its tabs kept together and in order, before or after another tab (UI-100). A target inside
+   * another group stands for that whole group, so no group is split.
+   */
+  moveGroup(id: string, targetId: string, after = false) {
+    const members = this.tabs.filter((t) => t.groupId === id);
+    const target = this.getTab(targetId);
+    if (!members.length || !target || target.groupId === id) return;
+    const block = target.groupId ? this.tabs.filter((t) => t.groupId === target.groupId) : [target];
+    const anchor = after ? block[block.length - 1] : block[0];
+    const rest = this.tabs.filter((t) => t.groupId !== id);
+    const at = rest.indexOf(anchor) + (after ? 1 : 0);
+    this.tabs = [...rest.slice(0, at), ...members, ...rest.slice(at)];
+    this.emit();
+  }
+
   /** Dissolves a group; its tabs stay open. */
   ungroup(id: string) {
     const members = this.tabs.filter((t) => t.groupId === id);

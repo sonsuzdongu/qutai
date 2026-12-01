@@ -2280,6 +2280,25 @@ function BrowserApp({
       case 'toggleAssistant':
         // ⌘E, as a tap on the Qutai button (UI-89): also when the button is hidden, as the ⋮ menu's Ask Qutai.
         return setPanelOpen((v) => !v);
+      case 'settings':
+        return openSettings();
+      case 'history':
+        return openScreen({ kind: 'library', tab: 'history' });
+      case 'bookmark': {
+        // ⌘D adds the page to the bookmarks, or takes it out when it is there (UI-99), and says which in a toast.
+        const url = tab.url;
+        const title = tab.title;
+        if (!/^https?:\/\//i.test(url)) return;
+        return void runAction(async () => {
+          const db = await getDb();
+          if (await isBookmarked(db, url)) {
+            await removeBookmark(db, url);
+            return t('menu.bookmarkRemoved');
+          }
+          await addBookmark(db, url, title);
+          return t('menu.bookmarkAdded');
+        });
+      }
       case 'back':
         if (tab.canGoBack) tab.historyBack();
         else if (tab.openedFromNewTab) tab.showNewTab();
@@ -2532,6 +2551,10 @@ function BrowserApp({
                     bump();
                     setContext({ tab: source, target });
                   },
+                  // ⌘-click or the middle button on a link (UI-100): a new tab of the same kind, behind this one
+                  // unless Shift was held too.
+                  onOpenLink: (source, url, front) =>
+                    void browser.openTab(url, { activate: front, incognito: source.incognito, openerId: source.id }),
                   // The download indicator and the Downloads screen show it meanwhile.
                   onDownload: (source, download) => runAction(() => downloadRequests.fromPage(source, download)),
                   onSelection: (source, text) =>

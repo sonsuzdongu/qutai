@@ -100,3 +100,29 @@ test('a Mac keeps more tabs awake than a phone, also after a memory warning (TAB
   assert.equal(awake(), 5);
   assert.equal(browser.active.asleep, false);
 });
+
+test('a whole group moves before or after another tab, kept together; a target in another group stands for that group (UI-100)', () => {
+  const browser = new Browser();
+  const a = browser.active;
+  a.loadUrl('https://a.example/');
+  const b = browser.openTab('https://b.example/', { activate: false });
+  const c = browser.openTab('https://c.example/', { activate: false });
+  const d = browser.openTab('https://d.example/', { activate: false });
+  const e = browser.openTab('https://e.example/', { activate: false });
+  const one = browser.createGroup([a.id, b.id], 'One');
+  const two = browser.createGroup([d.id, e.id], 'Two');
+  const order = () => browser.tabs.map((t) => new URL(t.url).hostname[0]).join('');
+  assert.equal(order(), 'abcde');
+  browser.moveGroup(one.id, c.id, true);
+  assert.equal(order(), 'cabde');
+  // Onto a tab of another group: after that whole group, not into the middle of it.
+  browser.moveGroup(one.id, d.id, true);
+  assert.equal(order(), 'cdeab');
+  browser.moveGroup(two.id, c.id, false);
+  assert.equal(order(), 'decab');
+  // Onto one of its own tabs: nothing moves.
+  browser.moveGroup(one.id, b.id, true);
+  assert.equal(order(), 'decab');
+  assert.equal(a.groupId, one.id);
+  assert.equal(e.groupId, two.id);
+});

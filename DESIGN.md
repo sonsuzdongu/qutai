@@ -19,6 +19,7 @@ Last updated: 2026-12-01
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-01:** On a Mac the app's own controls now hear the mouse: a tab's menu on the secondary button, the middle button closes a tab, dragging starts at once, an icon-only tab shows its title on hover, a group is dragged whole; ⌘-click and middle-click open a link in a new tab; ⌘, ⌘D ⌘Y; no modal animations on a Mac (`UI-99`, `UI-100`; owner).
 - **2026-12-01:** A folded group in the tab strip shows only its label: no tab of it, no count; tinted when the tab on screen is inside (`UI-98`; owner).
 - **2026-12-01:** A Mac keeps its own address bar place, so restoring a phone's backup no longer moves it (`UI-96`); the ⋮ menu on a Mac no longer flashes in the middle of the window before it lands (`UI-97`; owner).
 - **2026-12-01:** On a Mac more tabs keep their page (12, and 5 after a memory warning), so a tab left for a while reloads less often when the user comes back; other devices unchanged (`TABS-36`; owner).

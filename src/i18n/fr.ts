@@ -1680,6 +1680,7 @@ export const fr: Record<keyof typeof en, string> = {
   'tabs.removeFromGroup': 'Retirer du groupe',
   'tabs.ungroup': 'Supprimer le groupe, garder les onglets',
   'tabs.renameGroup': 'Renommer le groupe',
+  'tabs.closeOthers': 'Fermer les autres onglets',
   'tabs.dragHint': 'Déposez sur un onglet pour les grouper, sur un groupe pour l’y ajouter, ou à côté pour le sortir de son groupe.',
   'tabs.groupOptions': 'Options du groupe « {name} »',
   'tabs.groupSheetTitle': '{name} · {count} onglets',
