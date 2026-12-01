@@ -120,7 +120,7 @@ export function NewTabPage({ incognito, darkMode, active, onNavigate, onAskForAp
   return (
     <View style={[styles.flex, theme.page]}>
       {/* Incognito keeps its own plain look. */}
-      {!incognito && <Aurora base={darkUI ? '#1c1b22' : '#f5f4ef'} dark={darkUI} fade={0.5} animate={active} />}
+      {!incognito && <Aurora base={darkUI ? '#1c1b22' : '#f5f4ef'} dark={darkUI} fade={0.5} animate={active} curtains />}
       <ScrollView style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {incognito ? (
           <View style={styles.logoRow}>

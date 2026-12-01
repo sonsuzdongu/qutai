@@ -970,6 +970,7 @@ Moved to Details (ids retired, not reused): `LANG-4`, `LANG-11`, `LANG-12`, `LAN
 | `UI-101` | New tab page: "Bookmarks" folds like "Recently visited", kept on the phone. Tab screen: recently closed tabs on their own page behind a header button (all 25), no longer under the cards. | Owner | 2026-12-01 |
 | `UI-102` | Settings › About › Keyboard shortcuts (Mac and iPad): every registered shortcut, built from the same list; on a Mac also what the mouse does. | Owner | 2026-12-01 |
 | `UI-103` | The site's sheet is at most two thirds of the window high, scrolls inside, and has a Done button at its top. | Owner | 2026-12-01 |
+| `UI-104` | New tab page: the light is drawn as waving curtains with rays (blue, teal, violet); moves and stops as before; setup and Buy credits keep the plain light. | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `UI-2`, `UI-3`, `UI-5`, `UI-6`, `UI-7`, `UI-8`, `UI-11`, `UI-13`, `UI-20`
 
