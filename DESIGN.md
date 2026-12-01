@@ -19,6 +19,7 @@ Last updated: 2026-12-01
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-01:** On a Mac a YouTube video now plays after a reload: once the player has given up, a page script asks the site for its own navigation to the same video (which brings a stream that needs no Media Source) and puts the address back; found and checked on the owner's Mac with a diagnostic build (`DATA-38`; owner: "Evet, devam et").
 - **2026-12-01:** The Media Source trial on a Mac is removed: on the owner's Mac no WebKit setting made `MediaSource` appear in pages (seven tried in a diagnostic build), so the non-public setting shipped in 0.1.41 is gone and YouTube not playing after a reload on a Mac is written down as a known limit (`DATA-37`, tried and removed).
 - **2026-12-01:** Inline completion in the address bar now also works on Android (it was iPhone, iPad and Mac only); while the keyboard is composing a word nothing is filled in (`UI-91` changed; owner: "android'deki tarayıcılar da yapıyor, biz de yapalım").
 - **2026-12-01:** On a Mac, web views now turn on Media Source Extensions, which WebKit leaves off for an iPad app there (YouTube could not play a video after a reload); done through a WebKit setting that is not public API, as a trial the owner accepted with its store review risk (`DATA-37`; owner: "Evet, dene").

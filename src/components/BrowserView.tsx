@@ -11,6 +11,7 @@ import { adBlockScript, COOKIE_BANNER_SCRIPT, isAdUrl, isHostIn } from '../conte
 import { AD_HOSTS } from '../content/adBlock';
 import { PageRule, siteRulesScript } from '../content/siteRules';
 import { VIDEO_AD_RULES, videoAdScript } from '../content/videoAds';
+import { watchAgainScript } from '../content/watchAgain';
 import { PageStyle, userStylesScript } from '../content/userStyles';
 import { keptScriptsReadyScript } from '../content/userScripts';
 import { keptScripts } from '../browser/keptScripts';
@@ -67,6 +68,9 @@ import { ReaderPrefs, ReaderView } from './ReaderView';
 
 /** iOS: the page zoom that shows pages at their normal size (a Mac: Safari's size, UI-84). */
 const IOS_BASE_PAGE_ZOOM = baseZoomFor(stripDevice);
+// A video site's watch page where the web view has no Media Source (the iOS build on a Mac): DATA-38. iOS only; the
+// script itself does nothing on iPhone and iPad, where Media Source exists.
+const WATCH_AGAIN_SCRIPT = Platform.OS === 'ios' ? watchAgainScript() : '';
 /** iPhone: the Settings text size is text-size-adjust; a Mac and an iPad ignore that, so it is page zoom there. */
 const IOS_TEXT_SIZE_ADJUST = Platform.OS === 'ios' && !textSizeByPageZoom(stripDevice);
 /** A Mac and an iPad zoom pages through the viewport (UI-84); iPhone and Android don't. */
@@ -293,6 +297,7 @@ function TabWebView({
     agentScript,
     shareScript,
     videoScript,
+    WATCH_AGAIN_SCRIPT,
     geoScript,
     mediaScript,
     autoplayScript,
