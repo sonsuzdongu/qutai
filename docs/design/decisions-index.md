@@ -403,6 +403,7 @@ Moved to Details (ids retired, not reused): `BLK-5`, `BLK-8`, `BLK-9`, `BLK-10`,
 | `WPERM-20` | "Allow developer tools": Safari's Web Inspector / Chrome's DevTools may see Qutai's tabs; on by default on a Mac only, never incognito tabs on iOS, not in backups, not in the settings tool; steps shown under it. | Owner | 2026-11-25 |
 | `WPERM-21` | The camera, location, share, playback and autoplay scripts call kept functions directly (Reflect.apply), never through Function.prototype.call/.apply a page can replace. | Default | 2026-11-26 |
 | `WPERM-22` | Per-site "Run JavaScript here" switch: off, the site's own scripts never run (decided natively per navigation); Qutai's own page help (long-press menu, assistant's page actions) stops there too; in backups; needs a new native build. | Owner | 2026-12-01 |
+| `WPERM-23` | Known limit: on a Mac pages have no camera, microphone or WebRTC (measured; no WebKit setting exists); sites using navigator.mediaDevices unchecked throw a script error. | Measured | 2026-12-02 |
 
 Moved to Details (ids retired, not reused): `WPERM-8`, `WPERM-11`
 
