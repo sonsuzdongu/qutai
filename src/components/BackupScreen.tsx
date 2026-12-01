@@ -14,6 +14,7 @@ import {
 import { BackupError } from '../backup/crypto';
 import type { ApplyMode } from '../backup/database';
 import { BackupPayload, BackupSummary, PayloadError, summarize } from '../backup/payload';
+import { afterServerRestore } from '../backup/server';
 import { authenticate } from '../device/biometric';
 import { MessageKey, t } from '../i18n';
 import { formatDateTime, formatList, formatPercent, formatSize } from '../i18n/format';
@@ -263,6 +264,9 @@ function ImportFlow({
   const [mode, setMode] = useState<ApplyMode>('merge');
   const [withKeys, setWithKeys] = useState(true);
   const progress = useProgress();
+  // The password that opened the backup: kept as this phone's backup password after the restore when it qualifies
+  // (BACK-25); never shown or stored anywhere else.
+  const openedWith = useRef<string | null>(null);
 
   const open = async (typed = password, kept = false) => {
     if (!typed || busy) return;
@@ -271,6 +275,7 @@ function ImportFlow({
     progress.reset();
     try {
       setPayload(await openBackup(file, typed, progress.report));
+      openedWith.current = typed;
       setPassword('');
     } catch (e) {
       // The kept password may be newer than this backup ("change password" leaves older server copies as they were).
@@ -352,6 +357,15 @@ function ImportFlow({
       dialog.alert(t('backup.restoreFailed'), e instanceof Error ? e.message : String(e));
       return;
     }
+    // The server backup's choices from the backup, and the password that opened it when it came from the account's own
+    // copies and none is kept here (BACK-24, BACK-25). Never fails the restore.
+    await afterServerRestore({
+      prefs: payload.serverBackup,
+      mode,
+      fromServer: keptPassword !== undefined,
+      password: openedWith.current,
+    }).catch(() => {});
+    openedWith.current = null;
     // The database is held from here on; the app starts again to read everything back.
     await dialog.show({
       title: t('backup.restored'),

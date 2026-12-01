@@ -1279,6 +1279,8 @@ Moved to Details (ids retired, not reused): `BUY-14`, `BUY-20`
 | `BACK-21` | The restore offer appears once after each fresh sign-in to an account with a backup, counted only once answered; asked in setup right after signing in… | Owner | 2026-11-20 |
 | `BACK-22` | The pro privacy policy describes server backups, and its version was raised so every pro user accepts… | **Waiting** |  |
 | `BACK-23` | A failed removal of the kept backup password is retried, and marked so the next start removes it | Default | 2026-11-21 |
+| `BACK-24` | The server backup's choices (daily, Wi-Fi only, what goes in) travel in backups; replace takes them, merge only while nothing is chosen here. | Owner | 2026-12-02 |
+| `BACK-25` | The password that opened a restored backup from the account's own server copies is kept as the backup password when none is kept and it has at least 10 characters; never from a file, never replacing one. | Owner | 2026-12-02 |
 
 Moved to Details (ids retired, not reused): `BACK-2`, `BACK-16`, `BACK-14`
 

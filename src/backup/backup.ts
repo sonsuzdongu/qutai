@@ -8,6 +8,9 @@ import type { SearchEngineId } from '../browser/search';
 import { appVersion } from '../device/appVersion';
 import { dismissPresentedScreens } from '../device/dismissScreens';
 import { readNewTabSections, restoreNewTabSections } from '../storage/newTabSections';
+import * as SecureStore from 'expo-secure-store';
+import { parseState, STATE_KEY } from './server/logic';
+
 import { loadScriptKey } from '../device/scriptKey';
 import { shareBackupFile } from '../device/backupFile';
 import { getDb, holdDb } from '../storage/db';
@@ -15,6 +18,9 @@ import { clampTextZoom, DEFAULT_SETTINGS, loadSettings, saveSettings, Settings }
 import { decryptBackup, encryptBackup, Progress } from './crypto';
 import { applyBackup, ApplyMode, collectBackup, ExportChoice } from './database';
 import { BackupPayload, BackupSettings, PAYLOAD_VERSION, parseBackup, serializeBackup } from './payload';
+
+// The server backup's state is read with the options it is written with (src/backup/server/index.ts).
+const SERVER_STATE_OPTIONS: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
 
 /** The installed development build has no expo-crypto yet (it was added after the build was made). */
 export class CryptoUnavailableError extends Error {
@@ -187,6 +193,9 @@ export async function buildBackupFile(options: ExportOptions, password: string, 
   // Whether the new tab page's sections are open (DATA-41): kept outside the settings, so added here.
   const newTab = await readNewTabSections();
   if (newTab) payload.newTab = newTab;
+  // The server backup's choices (BACK-24), kept outside the settings too; only on a phone that has made any.
+  const serverState = await SecureStore.getItemAsync(STATE_KEY, SERVER_STATE_OPTIONS).catch(() => null);
+  if (serverState) payload.serverBackup = parseState(serverState).prefs;
   if (options.apiKeys) {
     const keys: Partial<Record<ProviderId, string>> = {};
     for (const id of PROVIDER_ORDER) if (settings.apiKeys[id]) keys[id] = settings.apiKeys[id];

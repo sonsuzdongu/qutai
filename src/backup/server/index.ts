@@ -29,6 +29,9 @@ import {
   type ServerBackupPrefs,
   type ServerBackupState,
   type StoredPassword,
+  prefsAfterRestore,
+  STATE_KEY,
+  keepRestorePassword,
 } from './logic';
 
 /**
@@ -42,7 +45,7 @@ export type { ServerBackupErrorKind, ServerBackupPrefs, RunRecord } from './logi
 
 /** Secure storage keys (also listed in storage/installCheck.ts, so an iOS reinstall starts clean). */
 export const PASSWORD_KEY = 'server_backup_password';
-export const STATE_KEY = 'server_backup_state';
+export { STATE_KEY } from './logic';
 const OPTIONS: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
 
 /** The job running now (one at a time: a backup, a download for a restore). */
@@ -207,6 +210,31 @@ export function keptPassword(): string | null {
 
 export function savePrefs(prefs: ServerBackupPrefs): Promise<void> {
   return saveState({ ...snapshot.state, prefs });
+}
+
+/**
+ * After a restore (BACK-24, BACK-25): the backup's choices (as `prefsAfterRestore` decides), and the password that
+ * opened a backup from the account's server copies, when none is kept here. Never fails the restore.
+ */
+export async function afterServerRestore(i: {
+  prefs: ServerBackupPrefs | undefined;
+  mode: 'merge' | 'replace';
+  fromServer: boolean;
+  password: string | null;
+}): Promise<void> {
+  if (!serverBackupEnabled) return;
+  await loadServerBackup().catch(() => {});
+  if (i.prefs) {
+    const next = prefsAfterRestore(snapshot.state.prefs, i.prefs, i.mode);
+    if (next !== snapshot.state.prefs) await savePrefs(next).catch(() => {});
+  }
+  const keep = keepRestorePassword({
+    fromServer: i.fromServer,
+    signedIn: currentUserId() !== null,
+    alreadyKept: keptPassword() !== null,
+    password: i.password,
+  });
+  if (keep && i.password) await keepPassword(i.password).catch(() => {});
 }
 
 // ---------- List, delete ----------

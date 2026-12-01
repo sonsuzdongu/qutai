@@ -1,3 +1,4 @@
+import { parsePrefs, type ServerBackupPrefs } from './server/logic';
 import { isSiteLevel, type SiteLevel } from '../agent/sitePolicy';
 import { cleanCustomHeaders, type CustomHeader, headerProblems, MAX_CUSTOM_HEADERS } from '../ai/customHeaders';
 import { restoredCustomInstructions } from '../agent/retiredInstructions';
@@ -203,6 +204,8 @@ export type BackupPayload = {
   apiKeys?: Partial<Record<ProviderId, string>>;
   customHeaders?: CustomHeader[];
   tabs?: { tabs: BackupTab[]; activeIndex: number; groups: BackupGroup[] };
+  /** The server backup's choices: daily backup, Wi-Fi only, what goes in (BACK-24); not in backups made before 2 Dec 2026. */
+  serverBackup?: ServerBackupPrefs;
   /** Whether the new tab page's sections are open (DATA-41); not in backups made before 2 Dec 2026. */
   newTab?: { recentOpen?: boolean; bookmarksOpen?: boolean };
   chats?: BackupChat[];
@@ -786,6 +789,7 @@ export function parseBackup(json: string): BackupPayload {
     activity: parseActivity(raw.activity),
     apps: readBackupApps(raw.apps),
     newTab: parseNewTab(raw.newTab),
+    serverBackup: parsePrefs(raw.serverBackup),
   };
   for (const [key, value] of Object.entries(sections)) {
     if (value !== undefined) (payload as Record<string, unknown>)[key] = value;

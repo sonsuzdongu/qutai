@@ -7,6 +7,9 @@
 /** Shortest password accepted for a backup (the file export uses the same). */
 export const MIN_BACKUP_PASSWORD = 10;
 
+/** Where the server backup's choices and per-account records are kept on the phone (secure storage). */
+export const STATE_KEY = 'server_backup_state';
+
 /** How often the automatic backup runs. */
 export const AUTO_INTERVAL_MS = 24 * 60 * 60 * 1000;
 /** After a failed automatic run, the next try waits this long (no hammering a server that refused). */
@@ -171,6 +174,41 @@ export function parseState(raw: string | null): ServerBackupState {
     }
   }
   return { prefs, accounts, ...(o.forgetPassword === true ? { forgetPassword: true as const } : {}) };
+}
+
+/** The choices as a backup file carries them (BACK-24); undefined when there are none worth reading. */
+export function parsePrefs(v: unknown): ServerBackupPrefs | undefined {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return undefined;
+  return parseState(JSON.stringify({ prefs: v })).prefs;
+}
+
+/**
+ * The choices after a restore (BACK-24; pure, tested): replace takes the backup's; merge takes them only while this
+ * phone still has the defaults (nothing chosen here yet), as for the settings.
+ */
+export function prefsAfterRestore(
+  current: ServerBackupPrefs,
+  backup: ServerBackupPrefs | undefined,
+  mode: 'merge' | 'replace',
+): ServerBackupPrefs {
+  if (!backup) return current;
+  if (mode === 'replace') return { ...backup };
+  const untouched = (Object.keys(DEFAULT_PREFS) as (keyof ServerBackupPrefs)[]).every((k) => current[k] === DEFAULT_PREFS[k]);
+  return untouched ? { ...backup } : current;
+}
+
+/**
+ * Whether the password that opened a restored backup is kept as this phone's backup password (BACK-25): only for a
+ * backup from the signed-in account's own server copies (never a file, which may be someone else's), only while no
+ * password is kept here (a kept one is never replaced silently), and only one that meets the rule for new passwords.
+ */
+export function keepRestorePassword(i: {
+  fromServer: boolean;
+  signedIn: boolean;
+  alreadyKept: boolean;
+  password: string | null;
+}): boolean {
+  return i.fromServer && i.signedIn && !i.alreadyKept && !!i.password && i.password.length >= MIN_BACKUP_PASSWORD;
 }
 
 // ---------- The automatic backup ----------
