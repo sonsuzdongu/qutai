@@ -11,6 +11,7 @@ import { removeDefaultStyleLine, removeRetiredInstructionLines } from '../agent/
 import { cleanCustomInstructions } from '../agent/systemPrompt';
 import { secureStoreReady } from './secureStoreGate';
 import { isIosAppOnMac, stripDevice } from '../device/macDevice';
+import { customUserAgentToSave } from '../browser/customUserAgent';
 import { devToolsFor } from '../browser/devTools';
 import { voiceOnlineFor } from '../device/voiceOnlineDefault';
 import { addressBarPositionFor, offersTabStrip } from '../ui/tabStrip';
@@ -99,6 +100,11 @@ export type Settings = {
   /** The address bar stays on screen while a page is scrolled down (off: it slides away, `UI` rules). */
   /** Pinch-zoom every page, even those that turn zooming off. */
   forceZoom: boolean;
+  /**
+   * The User-Agent browser tabs send instead of the default; '' is the default (DATA-35, browser/customUserAgent.ts).
+   * Never used for requests to Qutai's server (DATA-23).
+   */
+  userAgent: string;
   /** Sound a page plays keeps playing when Qutai is in the background or the screen locks. */
   backgroundPlayback: boolean;
   /** Sites may start media with sound before the user touches the page (off: muted autoplay only, browser/autoplay.ts). */
@@ -188,6 +194,7 @@ export const DEFAULT_SETTINGS: Settings = {
   incognitoLock: false,
   showAssistantButton: true,
   forceZoom: false,
+  userAgent: '',
   backgroundPlayback: true,
   autoplaySound: false,
   pictureInPicture: true,
@@ -238,6 +245,7 @@ const KEYS = {
   incognitoLock: 'incognito_lock',
   showAssistantButton: 'show_assistant_button',
   forceZoom: 'force_zoom',
+  userAgent: 'user_agent',
   backgroundPlayback: 'background_playback',
   autoplaySound: 'autoplay_sound',
   pictureInPicture: 'picture_in_picture',
@@ -341,6 +349,7 @@ export async function loadSettings(): Promise<Settings> {
     incognitoLock,
     showAssistantButton,
     forceZoom,
+    userAgent,
     backgroundPlayback,
     autoplaySound,
     pictureInPicture,
@@ -392,6 +401,7 @@ export async function loadSettings(): Promise<Settings> {
     get(KEYS.incognitoLock),
     get(KEYS.showAssistantButton),
     get(KEYS.forceZoom),
+    get(KEYS.userAgent),
     get(KEYS.backgroundPlayback),
     get(KEYS.autoplaySound),
     get(KEYS.pictureInPicture),
@@ -455,6 +465,7 @@ export async function loadSettings(): Promise<Settings> {
     incognitoLock: incognitoLock === 'true',
     showAssistantButton: showAssistantButton !== 'false',
     forceZoom: forceZoom === 'true',
+    userAgent: customUserAgentToSave(userAgent),
     backgroundPlayback: backgroundPlayback !== 'false',
     autoplaySound: autoplaySound === 'true',
     pictureInPicture: pictureInPicture !== 'false',
@@ -582,6 +593,7 @@ export async function saveSettings(settings: Settings): Promise<void> {
     set(KEYS.incognitoLock, String(settings.incognitoLock)),
     set(KEYS.showAssistantButton, String(settings.showAssistantButton)),
     set(KEYS.forceZoom, String(settings.forceZoom)),
+    set(KEYS.userAgent, customUserAgentToSave(settings.userAgent)),
     set(KEYS.backgroundPlayback, String(settings.backgroundPlayback)),
     set(KEYS.autoplaySound, String(settings.autoplaySound)),
     set(KEYS.pictureInPicture, String(settings.pictureInPicture)),

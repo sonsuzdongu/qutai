@@ -2517,6 +2517,7 @@ function BrowserApp({
                     ),
                   textZoom: settings.textZoom,
                   forceZoom: settings.forceZoom,
+                  userAgent: settings.userAgent,
                   backgroundPlayback: settings.backgroundPlayback,
                   autoplaySound: settings.autoplaySound,
                   onNotice: toast.show,

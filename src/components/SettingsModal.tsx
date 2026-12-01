@@ -48,6 +48,7 @@ import { AiChoice, aiChoiceProblem, AiProviderFields, cleanAiChoice } from './Ai
 import { ensureAiConsent } from './AiConsent';
 import { backStep, pickAi as pickAiFields, type SettingsPage } from './settingsNavigation';
 import { ClearDataScreen, ClearOptions } from './ClearDataScreen';
+import { UserAgentSetting } from './UserAgentSetting';
 import { LegalScreen } from './LegalScreen';
 import { LicencesScreen } from './LicencesScreen';
 import { MemoryScreen } from './MemoryScreen';
@@ -615,6 +616,8 @@ function SettingsPages({
               <AnalyticsSwitch />
               <GroupLink title={t('settings.clearData')} onPress={() => setClearDataVisible(true)} />
             </SettingsSection>
+            {/* The User-Agent browser tabs send: shown, editable, one button back to the default (DATA-35). */}
+            <UserAgentSetting value={settings.userAgent} onSave={(userAgent) => set({ userAgent })} />
             <SettingsSection title={t('settings.security')}>
               <GroupSwitch
                 title={t('settings.appLock')}

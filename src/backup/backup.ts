@@ -79,6 +79,8 @@ export const BACKUP_POLICY = {
   incognitoLock: 'phone',
   showAssistantButton: 'backup',
   forceZoom: 'backup',
+  // A user agent describes this device's browser; an Android one restored onto an iPhone would break sites (DATA-35).
+  userAgent: 'phone',
   backgroundPlayback: 'backup',
   autoplaySound: 'backup',
   pictureInPicture: 'backup',

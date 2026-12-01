@@ -48,6 +48,7 @@ import { openExternal } from '../browser/openExternal';
 import { takeSignInLink } from './AccountLinks';
 import { PULL_STATE_SCRIPT } from '../browser/pullToRefresh';
 import { handleUserAgentMessage, USER_AGENT_SCRIPT, useChromeUserAgent } from '../browser/userAgent';
+import { tabUserAgent } from '../browser/customUserAgent';
 import type { Tab } from '../browser/Tab';
 import { t } from '../i18n';
 import { usePalette } from '../ui/theme';
@@ -121,6 +122,8 @@ export type TabActions = {
   textZoom: number;
   /** Pinch-zoom pages that turn zooming off. */
   forceZoom: boolean;
+  /** The user's own User-Agent for tabs ('' is the default; DATA-35). */
+  userAgent: string;
   /** "Keep playing in the background" (iOS: videos paused by WebKit on leaving the app play on as sound). */
   backgroundPlayback: boolean;
   /** "Let sites play videos with sound automatically": off, the autoplay guard holds sound back (autoplay.ts). */
@@ -320,11 +323,13 @@ function TabWebView({
   const palette = usePalette();
   // Android: Chrome's own user agent instead of the WebView's "embedded browser" one (fewer bot checks).
   const chromeUserAgent = useChromeUserAgent();
-  const userAgent = tab.desktop
-    ? desktopModeUserAgent(chromeUserAgent)
-    : Platform.OS === 'android'
-      ? chromeUserAgent
-      : undefined;
+  // The user's own (Settings › Privacy and security) replaces it, except on a tab in desktop-site mode (DATA-35).
+  const userAgent = tabUserAgent({
+    desktop: tab.desktop,
+    desktopUserAgent: desktopModeUserAgent(chromeUserAgent),
+    custom: newTabActions.userAgent,
+    platformDefault: Platform.OS === 'android' ? chromeUserAgent : undefined,
+  });
   // Downloads started outside the WebView's listener (long-press menu, the assistant) send the same user agent.
   useEffect(() => {
     tab.setUserAgent(userAgent);
