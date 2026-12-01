@@ -165,7 +165,14 @@ export function Aurora({ base, dark, fade = 1, animate = false, curtains = false
     return () => cancelAnimation(t);
   }, [moving, t]);
   const width = size?.width ?? 1;
-  const height = size?.height ?? 1;
+  // The light is laid out against the tallest the view has been at this width (UI-107): when the keyboard opens the
+  // view gets shorter, and laid out against that the light jumped up. A new width (turning the phone, resizing the
+  // window) starts over.
+  const [tallest, setTallest] = useState<{ width: number; height: number } | null>(null);
+  if (size && (!tallest || tallest.width !== size.width || size.height > tallest.height)) {
+    setTallest({ width: size.width, height: size.height });
+  }
+  const height = tallest && size && tallest.width === size.width ? tallest.height : (size?.height ?? 1);
   const baseRgb = rgb(base);
   const uniforms = useDerivedValue(() => ({
     size: [width, height],

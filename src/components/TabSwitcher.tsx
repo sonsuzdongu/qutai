@@ -459,7 +459,15 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
 
       {/* The page of recently closed tabs, over the cards. */}
       {showClosed && !incognito && browser.recentlyClosed.length > 0 ? (
-        <View style={[StyleSheet.absoluteFill, styles.closedPage, theme.container]}>
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            styles.closedPage,
+            theme.container,
+            // Over the whole screen, so it keeps clear of the status bar, the notch and the home indicator itself.
+            { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right },
+          ]}
+        >
           <View style={styles.closedHeader}>
             <Pressable
               onPress={() => setShowClosed(false)}

@@ -976,6 +976,7 @@ Moved to Details (ids retired, not reused): `LANG-4`, `LANG-11`, `LANG-12`, `LAN
 | `UI-104` | New tab page: the light is drawn as waving curtains with rays (blue, teal, violet); moves and stops as before; setup and Buy credits keep the plain light. | Owner | 2026-12-01 |
 | `UI-105` | A screen keeps its content until it has gone (it used to close empty: a white sheet flashed on a Mac); with that, every screen, sheet and menu appears and goes at once on a Mac. | Owner | 2026-12-01 |
 | `UI-106` | Editing the address dims the page only once something is typed; an empty field leaves the page as it is. | Owner | 2026-12-01 |
+| `UI-107` | The aurora no longer jumps up when the keyboard opens: laid out against the tallest its view has been at that width. | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `UI-2`, `UI-3`, `UI-5`, `UI-6`, `UI-7`, `UI-8`, `UI-11`, `UI-13`, `UI-20`
 
