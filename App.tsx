@@ -2610,6 +2610,7 @@ function BrowserApp({
       onCloseTab={closeStripTab}
       onNewTab={(incognito) => browser.openTab(undefined, { incognito })}
       onHeight={setStripHeight}
+      mouse={screen === null && !menuVisible && !lock}
     />
   ) : null;
   const barStatus = findOpen ? null : navStatus;

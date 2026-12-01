@@ -24,6 +24,7 @@ import { makeStyles, radii, usePalette, darkPalette } from '../ui/theme';
 import { ActionSheet, type SheetAction } from './ActionSheet';
 import { dialog } from './Dialog';
 import { dropMarkFor, dropTab, TabDrag } from './tabDrag';
+import { useMouseButtons } from '../device/mouseButtons';
 
 /** Text in the strip grows with the system's text size up to this, like the address bar under it. */
 const MAX_FONT_SCALE = 1.4;
@@ -43,6 +44,7 @@ export function TabStrip({
   onCloseTab,
   onNewTab,
   onHeight,
+  mouse = true,
 }: {
   browser: Browser;
   /** The room across, between the side safe areas. */
@@ -51,6 +53,8 @@ export function TabStrip({
   onCloseTab: (tab: Tab) => void;
   onNewTab: (incognito: boolean) => void;
   onHeight?: (height: number) => void;
+  /** Whether the strip takes the secondary and middle mouse buttons: not while a full screen or a menu covers it. */
+  mouse?: boolean;
 }) {
   useBrowser(browser);
   const incognito = browser.active.incognito;
@@ -166,6 +170,22 @@ export function TabStrip({
       drag.start(tab.id, 'tab', true);
     }
   };
+  // The secondary and middle mouse buttons (a Mac; reported for the whole window, UI-100): a tab's or a group's menu,
+  // and the middle button closes the tab under it. Not while a screen covers the strip.
+  useMouseButtons(mouse, (button, x, y) => {
+    drag.hit(x, y, (target) => {
+      if (!target) return;
+      if (target.kind === 'group') {
+        if (button === 'secondary') setMenuGroup(browser.getGroup(target.id) ?? null);
+        return;
+      }
+      const tab = browser.getTab(target.id);
+      if (!tab) return;
+      endHover();
+      if (button === 'secondary') setMenuTab(tab);
+      else onCloseTab(tab);
+    });
+  });
   const remember = (key: string) => (e: LayoutChangeEvent) => {
     const { x, width: w } = e.nativeEvent.layout;
     frames.current.set(key, { x, w });

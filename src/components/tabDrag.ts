@@ -148,6 +148,23 @@ export class TabDrag {
     else this.views.delete(key);
   }
 
+  /** The tab or group label at this place in the window, measured now (for a mouse button's click, UI-100). */
+  hit(x: number, y: number, found: (target: { kind: 'tab' | 'group'; id: string } | null) => void) {
+    const all = [...this.views.entries()];
+    if (all.length === 0) return found(null);
+    let left = all.length;
+    let hit: { kind: 'tab' | 'group'; id: string } | null = null;
+    for (const [key, { kind, view }] of all) {
+      view.measureInWindow((vx, vy, w, h) => {
+        if (!hit && w > 0 && h > 0 && x >= vx && x <= vx + w && y >= vy && y <= vy + h) {
+          hit = { kind, id: key.slice(kind.length + 1) };
+        }
+        left -= 1;
+        if (left === 0) found(hit);
+      });
+    }
+  }
+
   /** `byMouse`: picked up by a mouse button going down (no long press), so nothing shows until it moves. */
   start(id: string, dragging: DragKind = 'tab', byMouse = false) {
     this.id = id;

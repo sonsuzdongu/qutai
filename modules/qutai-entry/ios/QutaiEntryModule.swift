@@ -9,13 +9,14 @@ import UIKit
 public class QutaiEntryModule: Module {
   public func definition() -> ModuleDefinition {
     Name("QutaiEntry")
-    Events("onEntry", "onShortcut")
+    Events("onEntry", "onShortcut", "onMouseButton")
 
     // On a Mac: no phantom status-bar / home-indicator insets (UI-79). Before JavaScript lays anything out.
     OnCreate {
       MacSafeArea.installIfNeeded()
       SystemCloseMenu.installIfNeeded()
       MacInputBar.installIfNeeded()
+      MacMouseButtons.shared.installIfNeeded()
     }
 
     Function("takePending") { () -> [[String: Any]] in
@@ -103,6 +104,17 @@ public class QutaiEntryModule: Module {
       KeyShortcuts.shared.listener = { [weak self] id in
         self?.sendEvent("onShortcut", ["id": id])
       }
+    }
+
+    // A Mac's secondary and middle mouse buttons on Qutai's own controls (UI-100).
+    OnStartObserving("onMouseButton") {
+      MacMouseButtons.shared.listener = { [weak self] button, point in
+        self?.sendEvent("onMouseButton", ["button": button, "x": point.x, "y": point.y])
+      }
+    }
+
+    OnStopObserving("onMouseButton") {
+      MacMouseButtons.shared.listener = nil
     }
 
     OnStopObserving("onShortcut") {
@@ -363,6 +375,65 @@ enum MacSafeArea {
     NSLog("Qutai Mac safe area (window or root view, before UI-79): %@", key)
   }
 }
+/// On a Mac, a click with the secondary or the middle mouse button anywhere in Qutai's window is reported to JavaScript
+/// with its place in the window (UI-100): the tab strip and the tab screen open a tab's or a group's menu there, and the
+/// middle button closes a tab. UIKit hands such clicks only to recognizers that ask for that button, so React Native's
+/// own touch and pointer handling never sees them (seen on the owner's Mac, 1 Dec 2026: hover arrived, the secondary
+/// button did not). The recognizers never take the click away: a page's own context menu still opens.
+final class MacMouseButtons: NSObject, UIGestureRecognizerDelegate {
+  static let shared = MacMouseButtons()
+  /// (button, place): 2 is the secondary button, 1 the middle one, as in a web page's `MouseEvent.button`.
+  var listener: ((Int, CGPoint) -> Void)?
+  private var installed = false
+  private let windows = NSHashTable<UIWindow>.weakObjects()
+
+  func installIfNeeded() {
+    guard ProcessInfo.processInfo.isiOSAppOnMac, !installed else { return }
+    installed = true
+    NotificationCenter.default.addObserver(forName: UIWindow.didBecomeKeyNotification, object: nil, queue: .main) { [weak self] note in
+      if let window = note.object as? UIWindow { self?.attach(window) }
+    }
+    DispatchQueue.main.async { [weak self] in
+      for scene in UIApplication.shared.connectedScenes {
+        (scene as? UIWindowScene)?.windows.forEach { self?.attach($0) }
+      }
+    }
+  }
+
+  private func attach(_ window: UIWindow) {
+    guard !windows.contains(window) else { return }
+    windows.add(window)
+    for (mask, action) in [
+      (UIEvent.ButtonMask.secondary, #selector(secondary(_:))),
+      (UIEvent.ButtonMask.button(3), #selector(middle(_:))),
+    ] {
+      let tap = UITapGestureRecognizer(target: self, action: action)
+      tap.buttonMaskRequired = mask
+      tap.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)]
+      tap.cancelsTouchesInView = false
+      tap.delaysTouchesBegan = false
+      tap.delaysTouchesEnded = false
+      tap.delegate = self
+      window.addGestureRecognizer(tap)
+    }
+  }
+
+  @objc private func secondary(_ tap: UITapGestureRecognizer) { report(2, tap) }
+  @objc private func middle(_ tap: UITapGestureRecognizer) { report(1, tap) }
+
+  private func report(_ button: Int, _ tap: UITapGestureRecognizer) {
+    guard tap.state == .ended, let view = tap.view else { return }
+    listener?(button, tap.location(in: view))
+  }
+
+  func gestureRecognizer(
+    _ gestureRecognizer: UIGestureRecognizer,
+    shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
+  ) -> Bool {
+    true
+  }
+}
+
 /// On a Mac, Qutai's own text fields (the address bar, the message field, Settings) show no iPad-style bar at the bottom
 /// of the window while they have the cursor (UI-77, UI-95): the bar with shortcut buttons is for an iPad's on-screen
 /// keyboard and is useless with a real one. The web views hide theirs themselves (react-native-webview patch); this

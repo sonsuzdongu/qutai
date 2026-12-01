@@ -22,6 +22,7 @@ import { matchesTabQuery } from '../browser/tabSearch';
 import { bump } from '../device/haptics';
 import { incognitoInfoKey, incognitoIsolated } from '../device/webviewProfile';
 import { isIosAppOnMac } from '../device/macDevice';
+import { useMouseButtons } from '../device/mouseButtons';
 import { ActionSheet, SheetAction } from './ActionSheet';
 import { dropMarkFor, type DropMark, dropTab, Measurable, sectionsOf, TabDrag } from './tabDrag';
 import { rowIndexOf, tabListRows, type TabListRow } from './tabRows';
@@ -213,6 +214,21 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
     if (closed) showUndo({ count: closed.tabs.length, group: closed });
   };
 
+  // The secondary mouse button on a card or a group's header opens its menu; the middle button closes the tab (UI-100).
+  useMouseButtons(true, (button, x, y) => {
+    drag.hit(x, y, (target) => {
+      if (!target) return;
+      if (target.kind === 'group') {
+        const group = browser.getGroup(target.id);
+        if (group && button === 'secondary') setMenuGroup(group);
+        return;
+      }
+      const tab = browser.getTab(target.id);
+      if (!tab) return;
+      if (button === 'secondary') setMenuTab(tab);
+      else closeTab(tab);
+    });
+  });
   const groupActions = (group: TabGroup): SheetAction[] => {
     const count = groupSize(group);
     return [
