@@ -162,6 +162,8 @@ export function TabStrip({
                   pressed && styles.pressed,
                   // A dragged tab is over this label: dropping adds it to the group.
                   dropMarkFor(drag, browser, 'group', item.groupId) && { backgroundColor: `${item.color}40` },
+                  // Folded with the tab on screen inside: the label carries the mark its hidden tab would have.
+                  item.collapsed && item.holdsActive && { backgroundColor: `${item.color}40` },
                 ]}
                 accessibilityRole="button"
                 accessibilityLabel={t('tabStrip.groupA11y', {
@@ -176,11 +178,6 @@ export function TabStrip({
                 >
                   {item.name}
                 </Text>
-                {item.collapsed ? (
-                  <Text style={[styles.groupCount, { color: item.color }]} maxFontSizeMultiplier={MAX_FONT_SCALE}>
-                    {item.count}
-                  </Text>
-                ) : null}
               </Pressable>
             );
           }
@@ -455,7 +452,6 @@ const useStyles = makeStyles((c) => ({
     borderWidth: StyleSheet.hairlineWidth * 2,
   },
   groupName: { fontSize: 12, fontWeight: '700' },
-  groupCount: { fontSize: 12, fontWeight: '600' },
   newTab: {
     width: SIZES.newTab,
     height: SIZES.newTab,

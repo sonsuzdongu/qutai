@@ -100,12 +100,15 @@ test("a group's label comes before its tabs, which keep its colour", () => {
   assert.equal(d?.kind === 'tab' && d.groupColor, null);
 });
 
-test('a collapsed group shows only its label, and the active tab if it is in it', () => {
+test('a collapsed group shows only its label, also when the active tab is in it; the label is then marked (UI-98)', () => {
   const tabs = [{ id: 'a' }, { id: 'x', groupId: 'g2' }, { id: 'y', groupId: 'g2' }];
   const names = (active: string) =>
     stripItems(tabs, groups, active).map((i) => (i.kind === 'tab' ? i.tabId : `[${i.name}${i.collapsed ? '-' : ''}]`));
   assert.deepEqual(names('a'), ['a', '[Trip-]']);
-  assert.deepEqual(names('y'), ['a', '[Trip-]', 'y']);
+  assert.deepEqual(names('y'), ['a', '[Trip-]']);
+  const label = (active: string) => stripItems(tabs, groups, active).find((i) => i.kind === 'group');
+  assert.equal(label('y')?.kind === 'group' && label('y')?.holdsActive, true);
+  assert.equal(label('a')?.kind === 'group' && label('a')?.holdsActive, false);
 });
 
 test('a tab whose group is gone is a plain tab', () => {

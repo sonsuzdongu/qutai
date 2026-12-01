@@ -964,6 +964,7 @@ Moved to Details (ids retired, not reused): `LANG-4`, `LANG-11`, `LANG-12`, `LAN
 | `UI-95` | Editing the address ends when another tab comes forward; folding a group in the strip moves off its tabs (the last used loose tab, else a new tab); on a Mac Qutai's own text fields show no iPad keyboard bar. | Owner | 2026-12-01 |
 | `UI-96` | A Mac has its own setting for the address bar's place; both values travel in backups, each to its own setting, so a phone's backup no longer moves a Mac's bar. Starts at the top on a Mac. | Owner | 2026-12-01 |
 | `UI-97` | Mac: the ⋮ menu is not seen until its place has settled (60 ms), so it no longer flashes in the middle of the window first. | Owner | 2026-12-01 |
+| `UI-98` | Tab strip: a folded group shows its label alone, without any of its tabs (the active one included) and without a count; the label is tinted when the tab on screen is inside. Changes `UI-74`. | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `UI-2`, `UI-3`, `UI-5`, `UI-6`, `UI-7`, `UI-8`, `UI-11`, `UI-13`, `UI-20`
 

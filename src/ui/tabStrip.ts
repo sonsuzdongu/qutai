@@ -100,6 +100,8 @@ export type StripItem =
       color: string;
       collapsed: boolean;
       count: number;
+      /** The tab on screen is one of the group's: a folded group's label is then marked, as none of its tabs shows. */
+      holdsActive: boolean;
     }
   | {
       kind: 'tab';
@@ -111,7 +113,7 @@ export type StripItem =
 
 /**
  * What the strip draws, in the tabs' order: a group's coloured label before its tabs (they keep the group's colour on
- * their edge), and a collapsed group as its label alone, except the active tab, which always stays visible. Tabs whose
+ * their edge), and a collapsed group as its label alone, even when the active tab is one of its tabs. Tabs whose
  * group no longer exists are plain tabs.
  */
 export function stripItems(tabs: StripTabIn[], groups: StripGroupIn[], activeId: string | null): StripItem[] {
@@ -133,11 +135,13 @@ export function stripItems(tabs: StripTabIn[], groups: StripGroupIn[], activeId:
         color: group.color,
         collapsed: !!group.collapsed,
         count: counts.get(group.id) ?? 0,
+        holdsActive: tabs.some((t) => t.id === activeId && t.groupId === group.id),
       });
     }
     current = groupId;
     const active = tab.id === activeId;
-    if (group?.collapsed && !active) continue;
+    // A folded group shows its label alone, also when the tab on screen is one of its tabs (UI-98).
+    if (group?.collapsed) continue;
     out.push({
       kind: 'tab',
       key: `tab-${tab.id}`,

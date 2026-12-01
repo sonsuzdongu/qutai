@@ -19,6 +19,7 @@ Last updated: 2026-12-01
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-01:** A folded group in the tab strip shows only its label: no tab of it, no count; tinted when the tab on screen is inside (`UI-98`; owner).
 - **2026-12-01:** A Mac keeps its own address bar place, so restoring a phone's backup no longer moves it (`UI-96`); the ⋮ menu on a Mac no longer flashes in the middle of the window before it lands (`UI-97`; owner).
 - **2026-12-01:** On a Mac more tabs keep their page (12, and 5 after a memory warning), so a tab left for a while reloads less often when the user comes back; other devices unchanged (`TABS-36`; owner).
 - **2026-12-01:** Switching tabs ends editing in the address bar; folding a group in the tab strip leaves only its label (another loose tab or a new tab comes forward); on a Mac Qutai's own text fields no longer show the iPad keyboard bar (`UI-95`; owner).
