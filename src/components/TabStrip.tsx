@@ -148,7 +148,7 @@ export function TabStrip({
                     secondary.current = false;
                     return;
                   }
-                  browser.toggleGroup(item.groupId);
+                  browser.foldGroup(item.groupId);
                 }}
                 onLongPress={() => setMenuGroup(browser.getGroup(item.groupId) ?? null)}
                 onPointerDown={(e) => {

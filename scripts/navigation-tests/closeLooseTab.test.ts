@@ -55,3 +55,48 @@ test('closing a tab that is not the active one changes nothing on screen', () =>
   browser.closeTab(second.id);
   assert.equal(browser.activeId, loose.id);
 });
+
+test('folding the group of the tab on screen moves on to the loose tab used last (UI-95)', () => {
+  const { browser, first, group, loose } = setup();
+  browser.switchTab(first.id);
+  browser.foldGroup(group.id);
+  assert.equal(browser.getGroup(group.id)?.collapsed, true);
+  assert.equal(browser.activeId, loose.id);
+  // Unfolding changes nothing on screen.
+  browser.foldGroup(group.id);
+  assert.equal(browser.getGroup(group.id)?.collapsed, false);
+  assert.equal(browser.activeId, loose.id);
+});
+
+test('folding it with no loose tab open opens a new tab', () => {
+  const { browser, first, second, group, loose } = setup();
+  browser.switchTab(first.id);
+  browser.closeTab(loose.id);
+  assert.equal(browser.activeId, first.id, 'closing a tab that is not on screen changes nothing');
+  browser.foldGroup(group.id);
+  const active = browser.active;
+  assert.ok(active.id !== first.id && active.id !== second.id);
+  assert.equal(active.isNewTab, true);
+  assert.equal(active.groupId, undefined);
+});
+
+test('folding a group the tab on screen is not in leaves that tab on screen', () => {
+  const { browser, group, loose } = setup();
+  browser.foldGroup(group.id);
+  assert.equal(browser.activeId, loose.id);
+});
+
+test('a Mac keeps more tabs awake than a phone, also after a memory warning (TABS-36)', async () => {
+  const { awakeLimits, MAX_AWAKE_TABS } = await import('../../src/browser/Browser');
+  assert.deepEqual(awakeLimits(false), { normal: MAX_AWAKE_TABS, onMemoryWarning: 0 });
+  assert.deepEqual(awakeLimits(true), { normal: 12, onMemoryWarning: 5 });
+  const browser = new Browser();
+  browser.maxAwake = awakeLimits(true).normal;
+  browser.active.loadUrl('https://site0.example/');
+  for (let i = 1; i < 14; i += 1) browser.openTab(`https://site${i}.example/`);
+  const awake = () => browser.tabs.filter((t) => !t.asleep).length;
+  assert.equal(awake(), 12);
+  browser.sleepInactive(awakeLimits(true).onMemoryWarning);
+  assert.equal(awake(), 5);
+  assert.equal(browser.active.asleep, false);
+});

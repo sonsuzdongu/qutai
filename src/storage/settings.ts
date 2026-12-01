@@ -81,6 +81,12 @@ export type Settings = {
   theme: ThemeSetting;
   /** Address bar at the top (default) or the bottom of the screen. */
   addressBarPosition: 'top' | 'bottom';
+  /**
+   * The address bar's place on a Mac (the iOS build on Apple Silicon), kept apart from the phone's and tablet's
+   * `addressBarPosition` (UI-96): a backup made on a phone with the bar at the bottom no longer moves a Mac's bar.
+   * Both travel in backups; a device uses and changes only its own (`BAR_POSITION_FIELD`).
+   */
+  addressBarPositionMac: 'top' | 'bottom';
   /** Mac and iPad: the tabs in a strip right above the address bar (UI-74); on by default, never offered on a phone. */
   tabStrip: boolean;
   /** Safari's Web Inspector / Chrome's DevTools may see Qutai's tabs (WPERM-20); on by default on a Mac only. */
@@ -166,6 +172,16 @@ export type Settings = {
 export type ThemeSetting = 'system' | 'light' | 'dark';
 const THEMES: ThemeSetting[] = ['system', 'light', 'dark'];
 
+/** The setting that holds the address bar's place on this device: its own on a Mac, the shared one elsewhere (UI-96). */
+export const BAR_POSITION_FIELD: 'addressBarPosition' | 'addressBarPositionMac' = isIosAppOnMac
+  ? 'addressBarPositionMac'
+  : 'addressBarPosition';
+
+/** The address bar's place on this device. */
+export function barPosition(settings: Pick<Settings, 'addressBarPosition' | 'addressBarPositionMac'>): 'top' | 'bottom' {
+  return settings[BAR_POSITION_FIELD];
+}
+
 export const DEFAULT_SETTINGS: Settings = {
   provider: 'anthropic',
   apiKeys: Object.fromEntries(PROVIDER_ORDER.map((id) => [id, ''])) as Record<ProviderId, string>,
@@ -190,6 +206,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   // Top on a Mac or an iPad, bottom elsewhere (UI-73): also what a backup's merge treats as "never changed".
   addressBarPosition: addressBarPositionFor(null, wideDevice),
+  addressBarPositionMac: 'top',
   tabStrip: true,
   devTools: devToolsFor(null, isIosAppOnMac),
   haptics: true,
@@ -242,6 +259,7 @@ const KEYS = {
   blockVideoAds: 'block_video_ads',
   theme: 'theme',
   addressBarPosition: 'address_bar_position',
+  addressBarPositionMac: 'address_bar_position_mac',
   tabStrip: 'tab_strip',
   devTools: 'dev_tools',
   haptics: 'haptics',
@@ -347,6 +365,7 @@ export async function loadSettings(): Promise<Settings> {
     blockVideoAds,
     theme,
     addressBarPosition,
+    addressBarPositionMac,
     tabStrip,
     devTools,
     haptics,
@@ -400,6 +419,7 @@ export async function loadSettings(): Promise<Settings> {
     get(KEYS.blockVideoAds),
     get(KEYS.theme),
     get(KEYS.addressBarPosition),
+    get(KEYS.addressBarPositionMac),
     get(KEYS.tabStrip),
     get(KEYS.devTools),
     get(KEYS.haptics),
@@ -465,6 +485,8 @@ export async function loadSettings(): Promise<Settings> {
     theme: THEMES.includes(theme as ThemeSetting) ? (theme as ThemeSetting) : 'system',
     // Never chosen: at the top on a Mac or an iPad, at the bottom elsewhere (UI-73); a stored choice always wins.
     addressBarPosition: addressBarPositionFor(addressBarPosition, wideDevice),
+    // Never chosen on a Mac: at the top, whatever a restored backup set for the phone.
+    addressBarPositionMac: addressBarPositionMac === 'bottom' ? 'bottom' : 'top',
     tabStrip: tabStrip !== 'false',
     devTools: devToolsFor(devTools, isIosAppOnMac),
     haptics: haptics !== 'false',
@@ -594,6 +616,7 @@ export async function saveSettings(settings: Settings): Promise<void> {
     set(KEYS.blockVideoAds, String(settings.blockVideoAds)),
     set(KEYS.theme, settings.theme),
     set(KEYS.addressBarPosition, settings.addressBarPosition),
+    set(KEYS.addressBarPositionMac, settings.addressBarPositionMac),
     set(KEYS.tabStrip, String(settings.tabStrip)),
     set(KEYS.devTools, String(settings.devTools)),
     set(KEYS.haptics, String(settings.haptics)),

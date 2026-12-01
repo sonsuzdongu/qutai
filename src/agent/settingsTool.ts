@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import { READER_FONTS, READER_THEMES } from '../browser/reader';
 import { SEARCH_ENGINE_ORDER, SEARCH_ENGINES } from '../browser/search';
 import { t, tIn, type MessageKey } from '../i18n';
-import { clampTextZoom, Settings, TEXT_ZOOM_MAX, TEXT_ZOOM_MIN } from '../storage/settings';
+import { BAR_POSITION_FIELD, clampTextZoom, Settings, TEXT_ZOOM_MAX, TEXT_ZOOM_MIN } from '../storage/settings';
 import type { ToolContext, ToolOutput } from './executeTool';
 import { mayWrite, settingClass, type SettingsToolKey } from './settingsClass';
 import { settingFromUser } from './settingsOrigin';
@@ -47,7 +47,8 @@ const CHANGEABLE = {
     valueLabel: (v: string) => t(`settings.theme.${v}` as MessageKey),
   },
   address_bar_position: {
-    field: 'addressBarPosition',
+    // The bar's place on this device: a Mac has its own (UI-96).
+    field: BAR_POSITION_FIELD,
     label: 'settings.addressBarPosition',
     place: inSettings('settings.appearance'),
     kind: 'choice',

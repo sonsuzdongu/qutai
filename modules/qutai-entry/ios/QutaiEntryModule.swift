@@ -15,6 +15,7 @@ public class QutaiEntryModule: Module {
     OnCreate {
       MacSafeArea.installIfNeeded()
       SystemCloseMenu.installIfNeeded()
+      MacInputBar.installIfNeeded()
     }
 
     Function("takePending") { () -> [[String: Any]] in
@@ -360,6 +361,28 @@ enum MacSafeArea {
     guard !logged.contains(key) else { return }
     logged.insert(key)
     NSLog("Qutai Mac safe area (window or root view, before UI-79): %@", key)
+  }
+}
+/// On a Mac, Qutai's own text fields (the address bar, the message field, Settings) show no iPad-style bar at the bottom
+/// of the window while they have the cursor (UI-77, UI-95): the bar with shortcut buttons is for an iPad's on-screen
+/// keyboard and is useless with a real one. The web views hide theirs themselves (react-native-webview patch); this
+/// covers every UITextField and UITextView, by emptying the field's input assistant when it starts editing.
+enum MacInputBar {
+  private static var installed = false
+
+  static func installIfNeeded() {
+    guard ProcessInfo.processInfo.isiOSAppOnMac, !installed else { return }
+    installed = true
+    for name in [UITextField.textDidBeginEditingNotification, UITextView.textDidBeginEditingNotification] {
+      NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { note in
+        let item = (note.object as? UITextField)?.inputAssistantItem ?? (note.object as? UITextView)?.inputAssistantItem
+        guard let item = item else { return }
+        if item.leadingBarButtonGroups.isEmpty && item.trailingBarButtonGroups.isEmpty { return }
+        item.leadingBarButtonGroups = []
+        item.trailingBarButtonGroups = []
+        (note.object as? UIResponder)?.reloadInputViews()
+      }
+    }
   }
 }
 

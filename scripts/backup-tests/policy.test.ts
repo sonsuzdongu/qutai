@@ -21,6 +21,7 @@ const OTHER: Partial<Settings> = {
   customInstructions: 'Answer briefly.',
   theme: 'dark',
   addressBarPosition: DEFAULT_SETTINGS.addressBarPosition === 'top' ? 'bottom' : 'top',
+  addressBarPositionMac: 'bottom',
   readerTheme: 'sepia',
   readerFont: 'sans',
   apiKeys: { ...DEFAULT_SETTINGS.apiKeys, anthropic: 'sk-test-key' },

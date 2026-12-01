@@ -33,3 +33,21 @@ test('JavaScript-off sites round trip, checked like any host from a file', () =>
   // None: the field is left out, as in a backup made before it existed.
   assert.equal(roundTrip({ sites: { permissions: [], location: [] } }).sites?.javaScriptOff, undefined);
 });
+
+test('a Mac keeps its own place for the address bar: a phone backup does not move it (UI-96)', () => {
+  // A backup from a phone with the bar at the bottom, made before the Mac's own setting existed.
+  const old = { ...backupSettings({ ...DEFAULT_SETTINGS, addressBarPosition: 'bottom' }) } as Record<string, unknown>;
+  delete old.addressBarPositionMac;
+  const mac: Settings = { ...DEFAULT_SETTINGS, addressBarPositionMac: 'top' };
+  for (const mode of ['replace', 'merge'] as const) {
+    const restored = mergeSettings(mac, roundTrip({ settings: old }), mode, false);
+    assert.equal(restored.addressBarPositionMac, 'top', mode);
+  }
+  assert.equal(mergeSettings(mac, roundTrip({ settings: old }), 'replace', false).addressBarPosition, 'bottom');
+  // Both places travel in a new backup, each to its own setting.
+  const both: Settings = { ...DEFAULT_SETTINGS, addressBarPosition: 'bottom', addressBarPositionMac: 'top' };
+  const restored = mergeSettings(DEFAULT_SETTINGS, roundTrip({ settings: backupSettings(both) }), 'replace', false);
+  assert.equal(restored.addressBarPosition, 'bottom');
+  assert.equal(restored.addressBarPositionMac, 'top');
+  assert.equal(DEFAULT_SETTINGS.addressBarPositionMac, 'top');
+});

@@ -19,6 +19,9 @@ Last updated: 2026-12-01
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-01:** A Mac keeps its own address bar place, so restoring a phone's backup no longer moves it (`UI-96`); the ⋮ menu on a Mac no longer flashes in the middle of the window before it lands (`UI-97`; owner).
+- **2026-12-01:** On a Mac more tabs keep their page (12, and 5 after a memory warning), so a tab left for a while reloads less often when the user comes back; other devices unchanged (`TABS-36`; owner).
+- **2026-12-01:** Switching tabs ends editing in the address bar; folding a group in the tab strip leaves only its label (another loose tab or a new tab comes forward); on a Mac Qutai's own text fields no longer show the iPad keyboard bar (`UI-95`; owner).
 - **2026-12-01:** On a Mac a page's "Copy" button now works: the web view's own copy never reached the Mac's clipboard, so the app puts the copied text there itself, only right after the user's own click or key (`DATA-39`; owner).
 - **2026-12-01:** Dragging a tab shows where it would land: a line before or after a tab, a frame when two tabs would be grouped, a tinted group when it would join one (`UI-93`; owner: "nereye drop edeceğimizi highlight etsek").
 - **2026-12-01:** Tab groups can be arranged by hand: tabs are dragged into and out of groups in the tab strip, a group's label has a menu to rename it, closing the last loose tab opens a new tab instead of a group's tab, and the tab screen groups two tabs dropped together and says what a drop does (`UI-93`; owner).

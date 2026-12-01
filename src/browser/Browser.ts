@@ -49,6 +49,15 @@ const MAX_RECENTLY_CLOSED = 25;
 export const MAX_AWAKE_TABS = 5;
 
 /**
+ * How many tabs keep their page: in normal use, and after the system warns that memory is short (TABS-36). A phone or
+ * tablet keeps 5 and, on a warning, only the tab on screen. A Mac has far more memory and the warning comes often
+ * there, so it keeps 12 and, on a warning, still the 5 used last: tabs reload much less when the user comes back.
+ */
+export function awakeLimits(mac: boolean): { normal: number; onMemoryWarning: number } {
+  return mac ? { normal: 12, onMemoryWarning: MAX_AWAKE_TABS } : { normal: MAX_AWAKE_TABS, onMemoryWarning: 0 };
+}
+
+/**
  * Removes an ended incognito session's files. Both removers do nothing when there is nothing to remove, so a throw
  * means files are still on disk (INC-30): the failure is recorded and the removal tried once more shortly after (a
  * file still being read is free by then), unless a new incognito session has started meanwhile: the removers take the
@@ -82,6 +91,8 @@ export class Browser {
   recentlyClosed: ClosedTab[] = [];
   /** Tab groups; a group's tabs are kept next to each other in `tabs`. */
   groups: TabGroup[] = [];
+  /** How many tabs keep their page in normal use (`awakeLimits`; the app sets it for the device). */
+  maxAwake = MAX_AWAKE_TABS;
   /** Each group's conversation, shared by its tabs (by group id). */
   private groupChats = new Map<string, Conversation>();
   private chatMoveListeners = new Set<(chat: Conversation, fromKey: string) => void>();
@@ -479,7 +490,7 @@ export class Browser {
    * WebView. The active tab, the agent's tab, incognito tabs, tabs using the camera or microphone, tabs playing
    * sound and tabs whose navigation is still waiting always stay awake.
    */
-  sleepInactive(maxAwake = MAX_AWAKE_TABS) {
+  sleepInactive(maxAwake = this.maxAwake) {
     // The opener of the pop-up on screen too: the pop-up posts its result there (popups.ts).
     const keep = new Set([this.activeId, this.agentTab?.id, ...this.taskTabs, popupOpenerToKeep(this.getTab(this.activeId))]);
     const awake = this.tabs.filter((t) => !t.asleep && !t.isNewTab);
@@ -545,6 +556,32 @@ export class Browser {
     const group = this.getGroup(id);
     if (!group) return;
     group.collapsed = !group.collapsed;
+    this.emit();
+  }
+
+  /**
+   * Folds or unfolds a group from the tab strip (UI-95). Folding the group the tab on screen is in moves on to a loose
+   * tab of the same kind, the one used last; with none, a new tab opens. So a folded group shows only its label.
+   */
+  foldGroup(id: string) {
+    const group = this.getGroup(id);
+    if (!group) return;
+    group.collapsed = !group.collapsed;
+    const active = this.active;
+    if (group.collapsed && active.groupId === id) {
+      const loose = this.tabsOf(active.incognito)
+        .filter((t) => !t.groupId)
+        .sort((a, b) => b.lastActiveAt - a.lastActiveAt)[0];
+      if (loose) {
+        this.setActive(loose);
+        loose.wake();
+        this.sleepInactive();
+      } else {
+        // openTab makes the new tab the one on screen and tells the listeners.
+        this.openTab(HOME_URL, { incognito: active.incognito });
+        return;
+      }
+    }
     this.emit();
   }
 

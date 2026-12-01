@@ -68,6 +68,7 @@ export const BACKUP_POLICY = {
   blockVideoAds: 'backup',
   theme: 'backup',
   addressBarPosition: 'backup',
+  addressBarPositionMac: 'backup',
   tabStrip: 'backup',
   // Opening the tabs to a connected computer's inspector is this device's choice (WPERM-20).
   devTools: 'phone',
@@ -131,6 +132,7 @@ export function backupSettings(s: Settings): BackupSettings {
     blockVideoAds: s.blockVideoAds,
     theme: s.theme,
     addressBarPosition: s.addressBarPosition,
+    addressBarPositionMac: s.addressBarPositionMac,
     tabStrip: s.tabStrip,
     haptics: s.haptics,
     httpsOnly: s.httpsOnly,
@@ -233,6 +235,8 @@ export function mergeSettings(current: Settings, p: BackupPayload, mode: ApplyMo
     take('blockVideoAds', s.blockVideoAds);
     take('theme', s.theme);
     take('addressBarPosition', s.addressBarPosition);
+    // A Mac's own place for the bar; missing in backups made before it existed, which then leave it as it is (UI-96).
+    take('addressBarPositionMac', s.addressBarPositionMac);
     take('tabStrip', s.tabStrip);
     take('haptics', s.haptics);
     take('httpsOnly', s.httpsOnly);

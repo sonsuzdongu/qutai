@@ -64,6 +64,8 @@ export type ProgressLineState = {
 
 type Props = {
   url: string;
+  /** The tab on screen: when it changes, editing the address ends (UI-95). */
+  tabId: string;
   /** A new id opens the field for typing with `text` in it (a new tab, or a search from outside); never submits. */
   editRequest?: { id: number; text: string } | null;
   /** Called once the request is applied, so the owner can drop it (a remounted bar must not apply it again). */
@@ -138,6 +140,7 @@ export function AddressBar({
   showAssistant = true,
   assistantHold,
   assistantHoldActive,
+  tabId,
   searchEngine,
   searchSuggestions,
   onSubmit,
@@ -211,6 +214,18 @@ export function AddressBar({
   };
   useEffect(() => endNudge, []);
   const [handledEdit, setHandledEdit] = useState<number | null>(null);
+  // Another tab came forward while the address was being edited (a click on the tab strip, a shortcut): editing ends,
+  // so the bar shows that tab's address and the page is no longer dimmed (UI-95). A new tab asking for the cursor
+  // (the edit request below) starts editing again.
+  const [barTab, setBarTab] = useState(tabId);
+  if (tabId !== barTab) {
+    setBarTab(tabId);
+    if (editing) {
+      setEditing(false);
+      setCleared(null);
+      setHighlighted(null);
+    }
+  }
   if (editRequest && editRequest.id !== handledEdit) {
     setHandledEdit(editRequest.id);
     setText(editRequest.text);

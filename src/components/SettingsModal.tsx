@@ -29,6 +29,7 @@ import { getLanguage, LANGUAGE_INFO, LANGUAGES, t, type Language } from '../i18n
 import { chooseLanguage, chosenLanguage, languageChoiceMode } from '../i18n/appLanguage';
 import type { LegalKind } from '../legal/documents';
 import type { Settings, SettingsPatch } from '../storage/settings';
+import { BAR_POSITION_FIELD, barPosition } from '../storage/settings';
 import { Icon, IconName } from '../ui/Icon';
 import { Button } from '../ui/Button';
 import { GroupItem, GroupLink, GroupSwitch, LinkRow, Segment, SettingsSection } from '../ui/SettingsRows';
@@ -329,7 +330,7 @@ function SettingsPages({
               <SectionRow
                 icon="textSize"
                 title={t('settings.appearance')}
-                summary={`${t(`settings.theme.${settings.theme}`)} · ${t(`settings.addressBar.${settings.addressBarPosition}`)}`}
+                summary={`${t(`settings.theme.${settings.theme}`)} · ${t(`settings.addressBar.${barPosition(settings)}`)}`}
                 onPress={() => setPage('appearance')}
               />
               <SectionRow
@@ -700,8 +701,9 @@ function SettingsPages({
                     value: position,
                     label: t(`settings.addressBar.${position}`),
                   }))}
-                  value={settings.addressBarPosition}
-                  onChange={(addressBarPosition) => set({ addressBarPosition })}
+                  value={barPosition(settings)}
+                  // A Mac keeps its own place for the bar (UI-96).
+                  onChange={(position) => set({ [BAR_POSITION_FIELD]: position })}
                 />
               </GroupItem>
               {/* Mac and iPad only; never offered on a phone (UI-74). */}

@@ -137,6 +137,8 @@ export type BackupSettings = Partial<{
   blockVideoAds?: boolean;
   theme: 'system' | 'light' | 'dark';
   addressBarPosition: 'top' | 'bottom';
+  /** A Mac's own place for the bar. Missing in backups made before 1 Dec 2026 (left as it is on restore). */
+  addressBarPositionMac?: 'top' | 'bottom';
   /** Missing in backups made before 25 Nov 2026 (left as it is on restore). */
   tabStrip?: boolean;
   haptics: boolean;
@@ -510,6 +512,8 @@ function parseSettings(v: unknown): BackupSettings | undefined {
   if (theme) out.theme = theme;
   const position = oneOf(v.addressBarPosition, ['top', 'bottom'] as const);
   if (position) out.addressBarPosition = position;
+  const macPosition = oneOf(v.addressBarPositionMac, ['top', 'bottom'] as const);
+  if (macPosition) out.addressBarPositionMac = macPosition;
   const readerTheme = oneOf(v.readerTheme, READER_THEMES);
   if (readerTheme) out.readerTheme = readerTheme;
   const readerFont = oneOf(v.readerFont, READER_FONTS);

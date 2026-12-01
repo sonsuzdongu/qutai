@@ -516,6 +516,7 @@ Moved to Details (ids retired, not reused): `LOG-7`
 | `TABS-33` | Back skips entries a page added without a touch on the entry left (Android: the WebView's own; iOS: the page script goes back itself); never a user-made entry | Default | 2026-11-24 |
 | `TABS-34` | A page's window is a real pop-up that keeps window.opener (sign-in, payment windows); window.close() closes it and returns to the opener; ads still refused; the opener of a pop-up on screen never sleeps | Default | 2026-11-25 |
 | `TABS-35` | iOS: same-document navigations (pushState, #fragment, Navigation API intercept such as Reddit's links) end the loading state, seen natively from the WebView's address; react-native-webview's pushState-wrapping history shim removed. | Owner | 2026-11-26 |
+| `TABS-36` | Mac only: 12 tabs keep their page (5 elsewhere), and on a memory warning the 5 used last keep theirs (elsewhere only the tab on screen), so tabs reload less when the user comes back. | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `TABS-3`, `TABS-4`, `TABS-5`, `TABS-8`
 
@@ -960,6 +961,9 @@ Moved to Details (ids retired, not reused): `LANG-4`, `LANG-11`, `LANG-12`, `LAN
 | `UI-92` | Tab strip: a tab in a group shows its site icon alone (40 pt, no title, no ×), like a pinned tab; other tabs unchanged. | Owner | 2026-12-01 |
 | `UI-93` | Tab groups by hand: drag tabs into, within and out of groups in the strip; a group label's menu (long press or secondary click) renames or dissolves it; closing the last loose tab opens a new tab, not a group's tab; in the tab screen two loose tabs dropped together start a group, a drag hint, clearer group header. | Owner | 2026-12-01 |
 | `UI-94` | The tab screen, Settings and the ⋮ menu open without delay: the page preview is taken after load, not on the tap; no open animation on a Mac; the menu waits 150 ms, not 700, for the reader check. | Owner | 2026-12-01 |
+| `UI-95` | Editing the address ends when another tab comes forward; folding a group in the strip moves off its tabs (the last used loose tab, else a new tab); on a Mac Qutai's own text fields show no iPad keyboard bar. | Owner | 2026-12-01 |
+| `UI-96` | A Mac has its own setting for the address bar's place; both values travel in backups, each to its own setting, so a phone's backup no longer moves a Mac's bar. Starts at the top on a Mac. | Owner | 2026-12-01 |
+| `UI-97` | Mac: the ⋮ menu is not seen until its place has settled (60 ms), so it no longer flashes in the middle of the window first. | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `UI-2`, `UI-3`, `UI-5`, `UI-6`, `UI-7`, `UI-8`, `UI-11`, `UI-13`, `UI-20`
 

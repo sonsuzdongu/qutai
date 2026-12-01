@@ -73,7 +73,7 @@ import { BuyCreditsHost, isBuyCreditsOpen, openBuyCredits } from './src/componen
 import { askCreditsDisclosure } from './src/components/CreditsDisclosure';
 import { ensureAiConsent } from './src/components/AiConsent';
 import { getProvider, isConfigured } from './src/ai/providers';
-import { Browser, ClosedTab, useBrowser } from './src/browser/Browser';
+import { awakeLimits, Browser, ClosedTab, useBrowser } from './src/browser/Browser';
 import { ContextTarget, looksLikePdfLink } from './src/browser/contextMenu';
 import { quoteSelection } from './src/browser/selection';
 import { noteOpenedFromApp } from './src/browser/externalGuard';
@@ -246,13 +246,13 @@ import { currentStripLine, plainAnswer } from './src/chat/stripLine';
 import { idleView, stripVisible, workingStep, type WorkingEvent, type WorkingView } from './src/chat/workingView';
 import { deleteOrphanChats, loadChat, savedAttachmentIds, storeChat } from './src/storage/chat';
 import { loadRecentlyClosed, loadSession, Session } from './src/storage/session';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, Settings, ThemeSetting } from './src/storage/settings';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, Settings, ThemeSetting, barPosition } from './src/storage/settings';
 import { holdSplash } from './src/ui/launch';
 import { darkPalette, lightPalette } from './src/ui/theme';
 import { usePersistSession } from './src/storage/usePersistSession';
 import { useRecordHistory } from './src/storage/useRecordHistory';
 import { TabStrip } from './src/components/TabStrip';
-import { stripDevice } from './src/device/macDevice';
+import { isIosAppOnMac, stripDevice } from './src/device/macDevice';
 import { offersTabStrip, showTabStrip } from './src/ui/tabStrip';
 import { useKeyShortcuts } from './src/device/keyShortcuts';
 import { shortcutTab, type ShortcutEvent } from './src/ui/keyShortcuts';
@@ -282,6 +282,8 @@ function applyTheme(theme: ThemeSetting) {
 
 /** A Mac: the page menu's Text size is Zoom (UI-84). */
 const MAC_ZOOM_MENU = zoomReplacesTextSize(stripDevice);
+// How many tabs keep their page: more on a Mac (TABS-36).
+const AWAKE = awakeLimits(isIosAppOnMac);
 /** Mac and iPad: the address bar has a reload button (UI-85). */
 const RELOAD_BUTTON = offersTabStrip(stripDevice);
 const memoryStore = deviceMemoryStore(getDb);
@@ -430,7 +432,12 @@ function BrowserApp({
   /** The app lock is open (right away when it is off). */
   onUnlocked: () => void;
 }) {
-  const [browserInstance] = useState(() => new Browser(initialSession, recentlyClosed));
+  const [browserInstance] = useState(() => {
+    const created = new Browser(initialSession, recentlyClosed);
+    // A Mac keeps more tabs' pages than a phone (TABS-36).
+    created.maxAwake = AWAKE.normal;
+    return created;
+  });
   // Android: incognito profiles left from an earlier run (the app was killed with incognito tabs open; they are
   // never restored) are deleted before any incognito tab opens again.
   useEffect(() => deleteLeftoverIncognitoProfiles(), []);
@@ -768,7 +775,7 @@ function BrowserApp({
 
   // On low memory, everything but the tab on screen (and the agent's tab) gives up its WebView.
   useEffect(() => {
-    const sub = AppState.addEventListener('memoryWarning', () => browserInstance.sleepInactive(0));
+    const sub = AppState.addEventListener('memoryWarning', () => browserInstance.sleepInactive(AWAKE.onMemoryWarning));
     return () => sub.remove();
   }, [browserInstance]);
 
@@ -2080,6 +2087,7 @@ function BrowserApp({
     <FindBar tab={tab} darkMode={darkMode} onClose={() => setFindFor(null)} />
   ) : (
     <AddressBar
+      tabId={tab.id}
       url={onNewTab ? '' : address.url}
       editRequest={addressEdit}
       onEditRequestApplied={clearAddressEdit}
@@ -2128,7 +2136,7 @@ function BrowserApp({
       }}
       incognito={tab.incognito}
       darkMode={darkMode}
-      position={settings.addressBarPosition}
+      position={barPosition(settings)}
       onSwipe={(direction) => {
         const same = browser.tabsOf(tab.incognito);
         const next = same[same.indexOf(tab) + direction];
@@ -2152,7 +2160,7 @@ function BrowserApp({
       : settings.provider) === 'qutai' && creditsState.balance !== null
       ? creditsLabel(creditsState.balance)
       : null;
-  const barAtBottom = settings.addressBarPosition === 'bottom';
+  const barAtBottom = barPosition(settings) === 'bottom';
   // The bottom address bar's height, so a toast stays above it (UI-48).
   const [bottomBarHeight, setBottomBarHeight] = useState(0);
   // The desktop-style tab strip above the address bar (top or bottom) on a Mac or an iPad in a wide window; never on a

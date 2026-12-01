@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppModal } from '../ui/AppModal';
 import { useKeyboardHeight } from '../utils/useKeyboardHeight';
@@ -66,6 +66,20 @@ export function PageMenu({ visible, iconRow, items, incognito, darkMode, anchor 
   // The list's content and its own height: it scrolls only when the content is really taller (menuFrame.ts).
   const [listContent, setListContent] = useState<number | null>(null);
   const [listHeight, setListHeight] = useState<number | null>(null);
+  // On a Mac the menu has no fade (UI-94), so its first frames would show: the window's size and insets settle a
+  // moment after it opens and the menu jumped from the middle to its place. It stays unseen until its place has held
+  // still for a moment.
+  const [placed, setPlaced] = useState(false);
+  const placing = useRef<ReturnType<typeof setTimeout> | null>(null);
+  if (!visible && placed) setPlaced(false);
+  useEffect(() => () => {
+    if (placing.current) clearTimeout(placing.current);
+  }, []);
+  const onPlaced = () => {
+    if (placed) return;
+    if (placing.current) clearTimeout(placing.current);
+    placing.current = setTimeout(() => setPlaced(true), 60);
+  };
 
   return (
     <AppModal
@@ -86,9 +100,11 @@ export function PageMenu({ visible, iconRow, items, incognito, darkMode, anchor 
       {/* The room between the bars; taps outside the menu go through it to the backdrop. */}
       <View
         pointerEvents="box-none"
+        onLayout={isIosAppOnMac ? onPlaced : undefined}
         style={[
           styles.room,
           { top: frame.top, bottom: frame.bottom, justifyContent: frame.justify, right: insets.right + 8 },
+          isIosAppOnMac && !placed && styles.unplaced,
         ]}
       >
         <View style={[styles.menu, theme.menu, { width: menuWidth(width, insets.left, insets.right) }]}>
@@ -179,6 +195,7 @@ export function PageMenu({ visible, iconRow, items, incognito, darkMode, anchor 
 
 const useStyles = makeStyles((c) => ({
   // Spans the modal's width; the menu sits at its right end.
+  unplaced: { opacity: 0 },
   room: { position: 'absolute', left: 0, alignItems: 'flex-end' },
   menu: {
     flexShrink: 1,
