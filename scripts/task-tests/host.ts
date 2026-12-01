@@ -23,6 +23,19 @@ export function untilAborted(signal: AbortSignal, unwindMs = 0): Promise<void> {
 
 export const tick = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * Waits until `done` holds, looking every few milliseconds, and fails after `ms`. For a test that waits for something
+ * to have happened: a fixed wait is too short on a busy machine (a full check run beside a build) and the test then
+ * fails without anything being wrong.
+ */
+export async function until(done: () => boolean, ms = 5000): Promise<void> {
+  const end = Date.now() + ms;
+  while (!done()) {
+    if (Date.now() > end) throw new Error(`still not true after ${ms} ms`);
+    await tick(5);
+  }
+}
+
 /** A loop that answers, one step. */
 export const answers =
   (text = 'Done.'): FakeLoop =>

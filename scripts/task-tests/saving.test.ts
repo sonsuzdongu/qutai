@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { compactHistory } from '../../src/agent/history';
 import { Conversation } from '../../src/chat/Conversation';
 import { ChatSaver, saveOnLeaving } from '../../src/storage/chatSaver';
-import { makeHost, tick } from './host';
+import { makeHost, tick, until } from './host';
 
 /** A loop that does `steps` steps (one tool call each), saying each, then hangs: Qutai is killed there. */
 function stepsThenKilled(steps: number, killed: { at?: () => void }) {
@@ -47,8 +47,11 @@ test('the message is saved when it is sent, then after each completed step', asy
   const killed: { at?: () => void } = {};
   const { send, browser, storage, saved } = makeHost(stepsThenKilled(2, killed));
   const chat = browser.conversationOf(browser.active);
+  const reached = new Promise<void>((resolve) => (killed.at = resolve));
   void send('Compare the prices');
-  await tick(200);
+  // Until the loop is where Qutai is killed and its last step has been written (not a fixed time: see `until`).
+  await reached;
+  await until(() => saved.filter((s) => s.key === chat.key).length >= 3);
   const writes = saved.filter((s) => s.key === chat.key);
   // Sent (1 turn), step 1 (3 turns), step 2 (5 turns).
   assert.deepEqual(
@@ -60,10 +63,12 @@ test('the message is saved when it is sent, then after each completed step', asy
 
 test('killed between steps, restarted from storage: the message and the steps, marked interrupted, nothing running', async () => {
   const killed: { at?: () => void } = {};
-  const { send, browser, storage } = makeHost(stepsThenKilled(2, killed));
+  const { send, browser, storage, saved } = makeHost(stepsThenKilled(2, killed));
   const chat = browser.conversationOf(browser.active);
+  const reached = new Promise<void>((resolve) => (killed.at = resolve));
   void send('Compare the prices');
-  await tick(250);
+  await reached;
+  await until(() => saved.filter((s) => s.key === chat.key).length >= 3);
   // The last write is what survives the kill.
   const stored = storage.get(chat.key)!;
   const restarted = new Conversation(() => {}, chat.key);
