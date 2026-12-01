@@ -11,6 +11,7 @@ import { incognitoInfoKey } from '../device/webviewProfile';
 import { getLanguage, t, type Language } from '../i18n';
 import { hostOf } from '../i18n/format';
 import { Bookmark, listBookmarks, onBookmarksChanged } from '../storage/bookmarks';
+import { NEW_TAB_SECTION_KEYS } from '../storage/newTabSections';
 import { getDb } from '../storage/db';
 import { HistoryEntry, listHistory, onHistoryRemoved } from '../storage/history';
 import { hideTopSite, TopSite, topSites } from '../storage/topSites';
@@ -233,8 +234,8 @@ function openSection(key: string) {
     },
   };
 }
-const RECENT_SECTION = openSection('newtab_recent_open');
-const BOOKMARKS_SECTION = openSection('newtab_bookmarks_open');
+const RECENT_SECTION = openSection(NEW_TAB_SECTION_KEYS.recentOpen);
+const BOOKMARKS_SECTION = openSection(NEW_TAB_SECTION_KEYS.bookmarksOpen);
 
 function useSectionOpen(section: ReturnType<typeof openSection>): [boolean | null, (open: boolean) => void] {
   return [useSyncExternalStore(section.subscribe, section.get), section.set];

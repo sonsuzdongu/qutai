@@ -203,6 +203,8 @@ export type BackupPayload = {
   apiKeys?: Partial<Record<ProviderId, string>>;
   customHeaders?: CustomHeader[];
   tabs?: { tabs: BackupTab[]; activeIndex: number; groups: BackupGroup[] };
+  /** Whether the new tab page's sections are open (DATA-41); not in backups made before 2 Dec 2026. */
+  newTab?: { recentOpen?: boolean; bookmarksOpen?: boolean };
   chats?: BackupChat[];
   activity?: BackupAction[];
   /** The user's apps (docs/mini-apps.md › Backup and restore); not in backups made before them. */
@@ -729,6 +731,16 @@ function parseActivity(v: unknown): BackupAction[] | undefined {
 
 // ---------- Whole payload ----------
 
+function parseNewTab(v: unknown): BackupPayload['newTab'] {
+  if (!isObj(v)) return undefined;
+  const out: NonNullable<BackupPayload['newTab']> = {};
+  const recent = bool(v.recentOpen);
+  const bookmarks = bool(v.bookmarksOpen);
+  if (recent !== undefined) out.recentOpen = recent;
+  if (bookmarks !== undefined) out.bookmarksOpen = bookmarks;
+  return Object.keys(out).length ? out : undefined;
+}
+
 export function serializeBackup(payload: BackupPayload): string {
   return JSON.stringify(payload);
 }
@@ -773,6 +785,7 @@ export function parseBackup(json: string): BackupPayload {
     chats: parseChats(raw.chats),
     activity: parseActivity(raw.activity),
     apps: readBackupApps(raw.apps),
+    newTab: parseNewTab(raw.newTab),
   };
   for (const [key, value] of Object.entries(sections)) {
     if (value !== undefined) (payload as Record<string, unknown>)[key] = value;

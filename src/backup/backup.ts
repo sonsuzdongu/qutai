@@ -7,6 +7,7 @@ import type { ReaderFont, ReaderTheme } from '../browser/reader';
 import type { SearchEngineId } from '../browser/search';
 import { appVersion } from '../device/appVersion';
 import { dismissPresentedScreens } from '../device/dismissScreens';
+import { readNewTabSections, restoreNewTabSections } from '../storage/newTabSections';
 import { loadScriptKey } from '../device/scriptKey';
 import { shareBackupFile } from '../device/backupFile';
 import { getDb, holdDb } from '../storage/db';
@@ -183,6 +184,9 @@ export async function buildBackupFile(options: ExportOptions, password: string, 
     ...(await collectBackup(db, options)),
     settings: backupSettings(settings),
   };
+  // Whether the new tab page's sections are open (DATA-41): kept outside the settings, so added here.
+  const newTab = await readNewTabSections();
+  if (newTab) payload.newTab = newTab;
   if (options.apiKeys) {
     const keys: Partial<Record<ProviderId, string>> = {};
     for (const id of PROVIDER_ORDER) if (settings.apiKeys[id]) keys[id] = settings.apiKeys[id];
@@ -312,6 +316,7 @@ export async function restoreBackup(
   }
   // Never fails the restore: the data is in, and the app must still restart.
   if (after) await after(db).catch(() => {});
+  await restoreNewTabSections(p.newTab, mode).catch(() => {});
   if (!prepare && !p.settings && !(withKeys && (p.apiKeys || p.customHeaders))) return true;
   try {
     const stored = await loadSettings();
