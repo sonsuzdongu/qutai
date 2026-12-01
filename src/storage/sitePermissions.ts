@@ -149,6 +149,24 @@ export async function listSitePermissions(db: Db): Promise<SitePermission[]> {
   return rows.flatMap((r) => (isSiteLevel(r.level) ? [{ host: r.host, level: r.level, updatedAt: r.updated_at }] : []));
 }
 
+/** Sites where the page's own JavaScript is off (WPERM-22). */
+export async function listJavaScriptOff(db: Db): Promise<string[]> {
+  const rows = await db.getAllAsync<{ host: string }>('SELECT host FROM site_javascript ORDER BY host', []);
+  return rows.map((r) => r.host);
+}
+
+/** Turns the page's own JavaScript off (or back on) for one site. */
+export async function setJavaScriptOff(db: Db, host: string, off: boolean): Promise<void> {
+  if (!off) {
+    await db.runAsync('DELETE FROM site_javascript WHERE host = ?', [host]);
+    return;
+  }
+  await db.runAsync(
+    'INSERT INTO site_javascript (host, updated_at) VALUES (?, ?) ON CONFLICT(host) DO UPDATE SET updated_at = excluded.updated_at',
+    [host, Date.now()],
+  );
+}
+
 /** Saves a site's level; 'default' removes the entry. */
 export async function setSitePermission(db: Db, host: string, level: SiteLevel): Promise<void> {
   if (level === 'default') {
@@ -171,6 +189,8 @@ export type SiteEntry = {
   microphone: PermissionSetting;
   /** Ad and tracker blocking is on for this site (the default). */
   blocking: boolean;
+  /** The page's own JavaScript runs on this site (the default; WPERM-22). */
+  javaScript: boolean;
   /** Whether the assistant may enter the user's remembered personal details here. */
   personal: PersonalSetting;
   /** The user ticked "Post on {site} without asking" in the publish dialog (PAY-29). */
@@ -203,6 +223,9 @@ export class SitePermissionStore implements SitePolicy {
   private touched = new Set<string>();
   /** The same, sorted; a new array only when it changes (a WebView prop). */
   private blockingOffList: string[] = [];
+  /** Sites where the page's own JavaScript is off (WPERM-22), and the same sorted (a WebView prop). */
+  private javaScriptOff = new Set<string>();
+  private javaScriptOffList: string[] = [];
   private listeners = new Set<() => void>();
   private loading: Promise<void> | null = null;
 
@@ -219,9 +242,10 @@ export class SitePermissionStore implements SitePolicy {
           listPersonalSettings(db),
           listPostingRemembered(db),
           listScriptsRemembered(db),
+          listJavaScriptOff(db),
         ]),
       )
-      .then(([list, locations, media, blockingOff, personal, posting, scripts]) => {
+      .then(([list, locations, media, blockingOff, personal, posting, scripts, javaScriptOff]) => {
         // Changes made while loading win over what was on disk. Stored hosts are read as siteKey makes them now
         // (utils/webUrl.ts, SITE-25: punycode, no trailing dot), so an older key still matches its site.
         const key = (host: string) => siteKeyOfHost(host) ?? host;
@@ -238,7 +262,9 @@ export class SitePermissionStore implements SitePolicy {
         for (const host of blockingOff) if (fresh('blocking', key(host))) this.blockingOff.add(key(host));
         for (const host of posting) if (fresh('posting', key(host))) this.posting.add(key(host));
         for (const host of scripts) if (fresh('scripts', key(host))) this.scripts.add(key(host));
+        for (const host of javaScriptOff) if (fresh('javascript', key(host))) this.javaScriptOff.add(key(host));
         this.blockingOffList = [...this.blockingOff].sort();
+        this.javaScriptOffList = [...this.javaScriptOff].sort();
         // Merged: from here on the maps are the whole truth. (After a failed load the marks stay for the next try.)
         this.touched.clear();
         this.loaded = true;
@@ -342,6 +368,25 @@ export class SitePermissionStore implements SitePolicy {
     await setBlockingOff(await this.getDb(), host, !on);
   }
 
+  /** Whether the page's own JavaScript runs on this site (sites are keyed without "www."; WPERM-22). */
+  javaScriptFor(host: string): boolean {
+    return !this.javaScriptOff.has(host);
+  }
+
+  /** The sites where JavaScript is off, sorted (for the WebViews; their subdomains count too). */
+  javaScriptOffSites(): string[] {
+    return this.javaScriptOffList;
+  }
+
+  async setJavaScript(host: string, on: boolean): Promise<void> {
+    this.touch('javascript', host);
+    if (on) this.javaScriptOff.delete(host);
+    else this.javaScriptOff.add(host);
+    this.javaScriptOffList = [...this.javaScriptOff].sort();
+    this.emit();
+    await setJavaScriptOff(await this.getDb(), host, !on);
+  }
+
   /**
    * Every site with an assistant level, a personal-information, location, camera or microphone setting, blocking off
    * or posting or scripts without asking of its own.
@@ -352,6 +397,7 @@ export class SitePermissionStore implements SitePolicy {
       ...this.locations.keys(),
       ...[...this.media.keys()].map((key) => key.slice(key.indexOf(' ') + 1)),
       ...this.blockingOff,
+      ...this.javaScriptOff,
       ...this.personal.keys(),
       ...this.posting,
       ...this.scripts,
@@ -364,6 +410,7 @@ export class SitePermissionStore implements SitePolicy {
         camera: this.mediaFor(host, 'camera'),
         microphone: this.mediaFor(host, 'microphone'),
         blocking: this.blockingFor(host),
+        javaScript: this.javaScriptFor(host),
         personal: this.personalFor(host),
         posting: this.postingFor(host),
         scripts: this.scriptsFor(host),
@@ -394,6 +441,7 @@ export class SitePermissionStore implements SitePolicy {
       this.setLocation(host, 'ask'),
       ...MEDIA_KINDS.map((kind) => this.setMedia(host, kind, 'ask')),
       this.setBlocking(host, true),
+      this.setJavaScript(host, true),
       this.setPersonal(host, 'ask'),
       this.setPosting(host, false),
       this.setScripts(host, false),

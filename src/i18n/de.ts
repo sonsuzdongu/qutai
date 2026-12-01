@@ -889,6 +889,11 @@ export const de: Record<keyof typeof en, string> = {
   'site.blockedCountUnavailable': 'iOS teilt Apps nicht mit, wie viele Anfragen auf einer Seite blockiert wurden.',
   'site.blockingReload': 'Zum Anwenden Seite neu laden',
   'site.blockingOffSummary': 'Werbung und Tracker: nicht blockiert',
+  'site.javaScriptTitle': 'JavaScript hier ausführen',
+  'site.javaScriptOnHint': 'Die eigenen Skripte der Website werden ausgeführt. Wenn Sie dies ausschalten, stoppen Tracker und Pop-ups, die Skripte brauchen; viele Websites funktionieren dann aber nur teilweise oder gar nicht.',
+  'site.javaScriptOffHint': 'Die eigenen Skripte der Website werden hier nicht ausgeführt. Wenn die Website nicht funktioniert, schalten Sie dies wieder ein und laden Sie neu.',
+  'site.javaScriptOffAlso': 'Auch Qutais eigene Hilfen auf der Seite (Aktionen des Assistenten, das Menü bei langem Drücken, das Ausblenden von Cookie-Hinweisen) funktionieren hier nicht.',
+  'site.javaScriptOffSummary': 'JavaScript: aus',
   'site.postingSummary': "Posten: ohne Nachfrage",
   'site.scriptsSummary': "Skripte: ohne Nachfrage",
   'location.promptTitle': '{host} möchte Ihren Standort verwenden',
@@ -1260,6 +1265,8 @@ export const de: Record<keyof typeof en, string> = {
 
   'settings.httpsOnly': 'Nur HTTPS',
   'settings.httpsOnlyHint': 'Öffnet Websites über eine sichere Verbindung und fragt, bevor eine unsichere (http-)Seite geladen wird.',
+  'settings.gpc': 'Websites mitteilen, meine Daten nicht zu verkaufen oder weiterzugeben',
+  'settings.gpcHint': 'Die Seiten, die Sie öffnen, sehen das Signal „Global Privacy Control“. Jede Website entscheidet selbst, ob sie es beachtet; mancherorts ist sie gesetzlich dazu verpflichtet.',
   'settings.thirdPartyCookies': 'Drittanbieter-Cookies blockieren',
   'settings.thirdPartyCookiesHint':
     'Verhindert, dass Websites Sie über andere Websites hinweg verfolgen (Android; iOS blockiert sie immer).',

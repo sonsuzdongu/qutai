@@ -895,6 +895,11 @@ export const ptBR: Record<keyof typeof en, string> = {
   'site.blockedCountUnavailable': 'O iOS não informa aos apps quantas solicitações bloqueou em uma página.',
   'site.blockingReload': 'Recarregue a página para aplicar',
   'site.blockingOffSummary': 'Anúncios e rastreadores: não bloqueados',
+  'site.javaScriptTitle': 'Executar JavaScript aqui',
+  'site.javaScriptOnHint': 'Os scripts do site são executados. Se você desativar, os rastreadores e pop-ups que dependem de scripts param, mas muitos sites passam a funcionar só em parte ou deixam de funcionar.',
+  'site.javaScriptOffHint': 'Os scripts do site não são executados aqui. Se o site não funcionar, ative de novo e recarregue.',
+  'site.javaScriptOffAlso': 'As ajudas do Qutai na página (as ações do assistente, o menu de toque longo, ocultar avisos de cookies) também não funcionam aqui.',
+  'site.javaScriptOffSummary': 'JavaScript: desativado',
   'site.postingSummary': "Publicação: sem perguntar",
   'site.scriptsSummary': "Scripts: sem perguntar",
   'location.promptTitle': '{host} quer usar sua localização',
@@ -1267,6 +1272,8 @@ export const ptBR: Record<keyof typeof en, string> = {
 
   'settings.httpsOnly': 'Somente HTTPS',
   'settings.httpsOnlyHint': 'Abre os sites por uma conexão segura e pergunta antes de carregar uma página não segura (http).',
+  'settings.gpc': 'Pedir aos sites que não vendam nem compartilhem meus dados',
+  'settings.gpcHint': 'As páginas que você abre veem o sinal Global Privacy Control. Cada site decide se respeita; em alguns lugares, a lei exige.',
   'settings.thirdPartyCookies': 'Bloquear cookies de terceiros',
   'settings.thirdPartyCookiesHint':
     'Impede que sites rastreiem você em outros sites (Android; o iOS sempre os bloqueia).',

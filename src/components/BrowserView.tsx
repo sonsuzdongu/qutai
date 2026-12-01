@@ -49,6 +49,7 @@ import { takeSignInLink } from './AccountLinks';
 import { PULL_STATE_SCRIPT } from '../browser/pullToRefresh';
 import { handleUserAgentMessage, USER_AGENT_SCRIPT, useChromeUserAgent } from '../browser/userAgent';
 import { tabUserAgent } from '../browser/customUserAgent';
+import { privacySignalScript } from '../browser/privacySignal';
 import type { Tab } from '../browser/Tab';
 import { t } from '../i18n';
 import { usePalette } from '../ui/theme';
@@ -90,6 +91,13 @@ export type TabActions = {
    * on every request (Android) or navigation (iOS), so a change applies from the next load.
    */
   blockingOffSites: string[];
+  /**
+   * Sites where the page's own JavaScript is off (WPERM-22), with their subdomains; read natively when a page starts
+   * loading, so a change applies from the next load.
+   */
+  javaScriptOffSites: string[];
+  /** "Tell sites not to sell or share my data": pages read navigator.globalPrivacyControl as true (DATA-36). */
+  globalPrivacyControl: boolean;
   /** iOS: the compiled WebKit content rule lists to attach (see blocking.ts); empty until lists are compiled. */
   contentRuleLists: string[];
   hideCookieBanners: boolean;
@@ -240,6 +248,9 @@ function TabWebView({
   // Kept scripts never run in incognito tabs; the page only reports when it is ready (keptScripts decides).
   const keptReady = newTabActions.keptScripts && !tab.incognito ? keptScriptsReadyScript(tab.messageNonce) : '';
   const offSitesProp = useMemo(() => blockingOffSites.join('\n'), [blockingOffSites]);
+  const javaScriptOffProp = useMemo(() => newTabActions.javaScriptOffSites.join('\n'), [newTabActions.javaScriptOffSites]);
+  // Global Privacy Control (DATA-36): every frame, at document start.
+  const privacyScript = privacySignalScript(newTabActions.globalPrivacyControl);
   const ruleListsProp = useMemo(() => newTabActions.contentRuleLists.join('\n'), [newTabActions.contentRuleLists]);
   // Navigations and windows the app itself blocks (built-in list) are let through on off sites.
   const scriptBlocking = () => blockAds && !isHostIn(siteKey(tab.url), blockingOffSites);
@@ -278,6 +289,7 @@ function TabWebView({
   // navigator.share for pages (Android's WebView has none; iOS keeps WebKit's own): main frame, at document start.
   const shareScript = webShareScript(tab.messageNonce);
   const earlyScript = [
+    privacyScript,
     agentScript,
     shareScript,
     videoScript,
@@ -686,7 +698,7 @@ function TabWebView({
             // scripts (WebViewCompat.addDocumentStartJavaScript); the early and after-load scripts stay as fallbacks
             // for WebViews without that feature. iOS already runs the early script at document start.
             // "Block video ads" goes there too (every frame: the WebView adds it to frames, and it runs only on its hosts).
-            documentStartScript={Platform.OS === 'android' ? [agentScript, shareScript, autoplayScript, videoScript].filter(Boolean).join('\n') : undefined}
+            documentStartScript={Platform.OS === 'android' ? [privacyScript, agentScript, shareScript, autoplayScript, videoScript].filter(Boolean).join('\n') : undefined}
             // Android: native geolocation would grant every site once Qutai has the permission; the script handles it.
             geolocationEnabled={false}
             // Camera and microphone (patched react-native-webview): refused unless this names the requesting
@@ -736,6 +748,11 @@ function TabWebView({
             // are attached. Not on sites where the user turned it off. Incognito tabs block the same way.
             contentBlocking={blockAds}
             contentBlockingOffSites={offSitesProp}
+            // Sites where the user turned the page's own JavaScript off (patched react-native-webview, WPERM-22).
+            // Android: the WebView's JavaScript setting is switched as each page starts, so Qutai's own page scripts
+            // stop there too. iOS: WebKit's allowsContentJavaScript per navigation; Qutai's scripts are still added,
+            // but their event listeners don't fire there (seen in the simulator: no long-press menu).
+            javaScriptOffSites={javaScriptOffProp}
             contentRuleLists={ruleListsProp}
             onContentBlocked={(e) => tab.handleContentBlocked(e.nativeEvent.blocked)}
             cacheEnabled={!androidIncognito}

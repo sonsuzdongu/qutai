@@ -895,6 +895,11 @@ export const ja: Record<keyof typeof en, string> = {
   'site.blockedCountUnavailable': 'iOS では、ページでブロックしたリクエストの数がアプリに通知されません。',
   'site.blockingReload': 'ページを再読み込みして適用',
   'site.blockingOffSummary': '広告とトラッカー: ブロックしない',
+  'site.javaScriptTitle': 'ここで JavaScript を実行する',
+  'site.javaScriptOnHint': 'サイト自身のスクリプトが実行されます。オフにすると、スクリプトを使うトラッカーやポップアップは止まりますが、多くのサイトは一部しか動かないか、まったく動かなくなります。',
+  'site.javaScriptOffHint': 'ここではサイト自身のスクリプトは実行されません。サイトが正しく動作しない場合は、オンに戻して再読み込みしてください。',
+  'site.javaScriptOffAlso': 'Qutai がページ上で行う補助（アシスタントの操作、長押しメニュー、Cookie 通知の非表示）も、ここでは動作しません。',
+  'site.javaScriptOffSummary': 'JavaScript：オフ',
   'site.postingSummary': "投稿: 確認なし",
   'site.scriptsSummary': "スクリプト: 確認なし",
   'location.promptTitle': '{host} が現在地の使用を求めています',
@@ -1267,6 +1272,8 @@ export const ja: Record<keyof typeof en, string> = {
 
   'settings.httpsOnly': 'HTTPS のみ',
   'settings.httpsOnlyHint': '安全な接続でサイトを開き、安全でない（http）ページを読み込む前に確認します。',
+  'settings.gpc': 'データを販売・共有しないようサイトに伝える',
+  'settings.gpcHint': '開いたページに Global Privacy Control の信号が伝わります。従うかどうかは各サイトが決めますが、法律で義務づけられている地域もあります。',
   'settings.thirdPartyCookies': 'サードパーティ Cookie をブロック',
   'settings.thirdPartyCookiesHint':
     'サイトがほかのサイトをまたいでトラッキングするのを防ぎます（Android。iOS では常にブロックされます）。',

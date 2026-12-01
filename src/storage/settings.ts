@@ -89,6 +89,11 @@ export type Settings = {
   haptics: boolean;
   /** Open sites over https:// only, asking before falling back to http://. */
   httpsOnly: boolean;
+  /**
+   * "Tell sites not to sell or share my data": pages read navigator.globalPrivacyControl as true (DATA-36,
+   * browser/privacySignal.ts). Off by default.
+   */
+  globalPrivacyControl: boolean;
   /** Block third-party cookies (Android; iOS blocks them anyway). */
   blockThirdPartyCookies: boolean;
   /** Ask for Face ID / fingerprint / passcode when opening the app. */
@@ -189,6 +194,7 @@ export const DEFAULT_SETTINGS: Settings = {
   devTools: devToolsFor(null, isIosAppOnMac),
   haptics: true,
   httpsOnly: false,
+  globalPrivacyControl: false,
   blockThirdPartyCookies: true,
   appLock: false,
   incognitoLock: false,
@@ -240,6 +246,7 @@ const KEYS = {
   devTools: 'dev_tools',
   haptics: 'haptics',
   httpsOnly: 'https_only',
+  globalPrivacyControl: 'global_privacy_control',
   blockThirdPartyCookies: 'block_third_party_cookies',
   appLock: 'app_lock',
   incognitoLock: 'incognito_lock',
@@ -344,6 +351,7 @@ export async function loadSettings(): Promise<Settings> {
     devTools,
     haptics,
     httpsOnly,
+    globalPrivacyControl,
     blockThirdPartyCookies,
     appLock,
     incognitoLock,
@@ -396,6 +404,7 @@ export async function loadSettings(): Promise<Settings> {
     get(KEYS.devTools),
     get(KEYS.haptics),
     get(KEYS.httpsOnly),
+    get(KEYS.globalPrivacyControl),
     get(KEYS.blockThirdPartyCookies),
     get(KEYS.appLock),
     get(KEYS.incognitoLock),
@@ -460,6 +469,7 @@ export async function loadSettings(): Promise<Settings> {
     devTools: devToolsFor(devTools, isIosAppOnMac),
     haptics: haptics !== 'false',
     httpsOnly: httpsOnly === 'true',
+    globalPrivacyControl: globalPrivacyControl === 'true',
     blockThirdPartyCookies: blockThirdPartyCookies !== 'false',
     appLock: appLock === 'true',
     incognitoLock: incognitoLock === 'true',
@@ -588,6 +598,7 @@ export async function saveSettings(settings: Settings): Promise<void> {
     set(KEYS.devTools, String(settings.devTools)),
     set(KEYS.haptics, String(settings.haptics)),
     set(KEYS.httpsOnly, String(settings.httpsOnly)),
+    set(KEYS.globalPrivacyControl, String(settings.globalPrivacyControl)),
     set(KEYS.blockThirdPartyCookies, String(settings.blockThirdPartyCookies)),
     set(KEYS.appLock, String(settings.appLock)),
     set(KEYS.incognitoLock, String(settings.incognitoLock)),

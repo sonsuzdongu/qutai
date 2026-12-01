@@ -894,6 +894,11 @@ export const fr: Record<keyof typeof en, string> = {
   'site.blockedCountUnavailable': 'iOS n’indique pas aux applications combien de requêtes ont été bloquées sur une page.',
   'site.blockingReload': 'Actualiser la page pour appliquer',
   'site.blockingOffSummary': 'Publicités et traceurs : non bloqués',
+  'site.javaScriptTitle': 'Exécuter JavaScript ici',
+  'site.javaScriptOnHint': 'Les scripts du site s’exécutent. Si vous désactivez cette option, les traceurs et les fenêtres pop-up qui ont besoin de scripts s’arrêtent, mais beaucoup de sites ne fonctionnent alors qu’en partie, voire plus du tout.',
+  'site.javaScriptOffHint': 'Les scripts du site ne s’exécutent pas ici. Si le site ne fonctionne pas, réactivez cette option et actualisez la page.',
+  'site.javaScriptOffAlso': 'Les aides de Qutai sur la page (les actions de l’assistant, le menu d’appui prolongé, le masquage des bandeaux de cookies) ne fonctionnent pas ici non plus.',
+  'site.javaScriptOffSummary': 'JavaScript : désactivé',
   'site.postingSummary': "Publication : sans demander",
   'site.scriptsSummary': "Scripts : sans demander",
   'location.promptTitle': '{host} veut utiliser votre position',
@@ -1266,6 +1271,8 @@ export const fr: Record<keyof typeof en, string> = {
 
   'settings.httpsOnly': 'HTTPS uniquement',
   'settings.httpsOnlyHint': 'Ouvre les sites via une connexion sécurisée et demande avant de charger une page non sécurisée (http).',
+  'settings.gpc': 'Demander aux sites de ne pas vendre ni partager mes données',
+  'settings.gpcHint': 'Les pages que vous ouvrez voient le signal Global Privacy Control. Chaque site décide de le respecter ou non ; dans certains pays, la loi l’y oblige.',
   'settings.thirdPartyCookies': 'Bloquer les cookies tiers',
   'settings.thirdPartyCookiesHint':
     'Empêche les sites de vous suivre sur d’autres sites (Android ; iOS les bloque toujours).',

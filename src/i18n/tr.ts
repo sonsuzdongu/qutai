@@ -884,6 +884,11 @@ export const tr: Record<keyof typeof en, string> = {
   'site.blockedCountUnavailable': 'iOS, bir sayfada kaç isteği engellediğini uygulamalara bildirmiyor.',
   'site.blockingReload': 'Uygulamak için sayfayı yenile',
   'site.blockingOffSummary': 'Reklam ve izleyiciler: engellenmiyor',
+  'site.javaScriptTitle': 'Bu sitede JavaScript çalışsın',
+  'site.javaScriptOnHint': 'Sitenin kendi betikleri çalışır. Kapatırsanız betikle çalışan izleyiciler ve açılır pencereler durur; ancak birçok site kısmen çalışır ya da hiç çalışmaz.',
+  'site.javaScriptOffHint': 'Bu sitede sitenin kendi betikleri çalışmıyor. Site düzgün çalışmazsa bunu yeniden açıp sayfayı yenileyin.',
+  'site.javaScriptOffAlso': 'Qutai’ın sayfadaki yardımcıları da (asistanın sayfadaki işlemleri, uzun basma menüsü, çerez bildirimlerini gizleme) burada çalışmaz.',
+  'site.javaScriptOffSummary': 'JavaScript: kapalı',
   'site.postingSummary': "Paylaşma: sormadan",
   'site.scriptsSummary': "Betikler: sormadan",
   'location.promptTitle': '{host} konumunuzu kullanmak istiyor',
@@ -1256,6 +1261,8 @@ export const tr: Record<keyof typeof en, string> = {
 
   'settings.httpsOnly': 'Yalnızca HTTPS',
   'settings.httpsOnlyHint': 'Siteleri güvenli bağlantıyla açar; güvensiz (http) bir sayfa yüklenmeden önce sorar.',
+  'settings.gpc': 'Sitelere verilerimi satmamalarını ve paylaşmamalarını söyle',
+  'settings.gpcHint': 'Açtığınız sayfalar Global Privacy Control sinyalini görür. Buna uyup uymamak siteye kalır; bazı ülkelerde yasa uymalarını zorunlu kılar.',
   'settings.thirdPartyCookies': 'Üçüncü taraf çerezleri engelle',
   'settings.thirdPartyCookiesHint':
     'Sitelerin sizi başka sitelerde izlemesini engeller (Android; iOS bunları her zaman engeller).',

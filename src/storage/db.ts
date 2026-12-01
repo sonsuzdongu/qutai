@@ -198,6 +198,11 @@ export const MIGRATIONS: readonly (string | ((db: Db) => Promise<void>))[] = [
      host TEXT PRIMARY KEY NOT NULL,
      updated_at INTEGER NOT NULL
    );`,
+  // Sites where the page's own JavaScript is off ("JavaScript" in the site's sheet, WPERM-22); no row means it runs.
+  `CREATE TABLE site_javascript (
+     host TEXT PRIMARY KEY NOT NULL,
+     updated_at INTEGER NOT NULL
+   );`,
 ];
 
 /**

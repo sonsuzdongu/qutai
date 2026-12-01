@@ -2494,6 +2494,8 @@ function BrowserApp({
                   darkMode,
                   blockAds: settings.blockAds,
                   blockingOffSites: sitePermissions.blockingOffSites(),
+                  javaScriptOffSites: sitePermissions.javaScriptOffSites(),
+                  globalPrivacyControl: settings.globalPrivacyControl,
                   contentRuleLists: contentBlocking.ruleLists,
                   siteRules: siteRules.page,
                   userBlockedHosts: siteRules.domains,
@@ -2829,6 +2831,8 @@ function BrowserApp({
           blocking={permissionHost ? sitePermissions.blockingFor(permissionHost) : true}
           onSetBlocking={(on) => permissionHost && sitePermissions.setBlocking(permissionHost, on).catch(() => {})}
           blockingEnabled={settings.blockAds}
+          javaScript={permissionHost ? sitePermissions.javaScriptFor(permissionHost) : true}
+          onSetJavaScript={(on) => permissionHost && sitePermissions.setJavaScript(permissionHost, on).catch(() => {})}
           ownRules={permissionHost ? siteRules.forSite(permissionHost).length : 0}
           // The count belongs to the page on screen (Android); WebKit doesn't report one (iOS).
           blockedCount={

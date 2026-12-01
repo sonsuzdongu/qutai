@@ -98,7 +98,7 @@ index 1b5c4c9..ccc73d5 100644
      public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
  
 diff --git a/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebView.java b/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebView.java
-index 80c6803..b81c027 100644
+index 80c6803..aa1c434 100644
 --- a/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebView.java
 +++ b/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebView.java
 @@ -38,15 +38,19 @@ import com.facebook.react.uimanager.events.Event;
@@ -164,7 +164,7 @@ index 80c6803..b81c027 100644
          if (this.nestedScrollEnabled) {
              requestDisallowInterceptTouchEvent(true);
          }
-@@ -224,6 +262,196 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
+@@ -224,6 +262,242 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
          }
      }
  
@@ -296,6 +296,52 @@ index 80c6803..b81c027 100644
 +        }
 +    }
 +
++    // Qutai patch (WPERM-22): sites where the page's own JavaScript is off (the javaScriptOffSites prop), with their
++    // subdomains. Android has one JavaScript switch per WebView, so it is set for the top-level page as each
++    // navigation starts (applyJavaScriptFor: loadUrl, shouldOverrideUrlLoading, onPageStarted); the app's own page
++    // scripts stop on those sites too. The javaScriptEnabled prop still wins when it is false.
++    private Set<String> javaScriptOffSites = Collections.emptySet();
++    /** What the javaScriptEnabled prop asked for; null until it is set (the WebView's own setting stays then). */
++    private @Nullable Boolean javaScriptWanted = null;
++
++    public void setJavaScriptOffSites(Set<String> sites) {
++        javaScriptOffSites = sites;
++        applyJavaScriptFor(getUrl());
++    }
++
++    public void setJavaScriptWanted(boolean wanted) {
++        javaScriptWanted = wanted;
++        applyJavaScriptFor(getUrl());
++    }
++
++    /** Turns JavaScript on or off for the page at url (the top-level page about to load, or the current one). UI thread. */
++    public void applyJavaScriptFor(@Nullable String url) {
++        if (javaScriptWanted == null && javaScriptOffSites.isEmpty()) return;
++        boolean on = javaScriptWanted == null || javaScriptWanted;
++        if (on && url != null && !javaScriptOffSites.isEmpty()) {
++            String host = null;
++            try {
++                host = Uri.parse(url).getHost();
++            } catch (RuntimeException e) {
++                // No host: not an off site.
++            }
++            on = !RNCWebViewContentBlocker.isOffSite(host, javaScriptOffSites);
++        }
++        if (getSettings().getJavaScriptEnabled() != on) getSettings().setJavaScriptEnabled(on);
++    }
++
++    @Override
++    public void loadUrl(@NonNull String url) {
++        if (!url.regionMatches(true, 0, "javascript:", 0, 11)) applyJavaScriptFor(url);
++        super.loadUrl(url);
++    }
++
++    @Override
++    public void loadUrl(@NonNull String url, @NonNull java.util.Map<String, String> additionalHttpHeaders) {
++        applyJavaScriptFor(url);
++        super.loadUrl(url, additionalHttpHeaders);
++    }
++
 +    // Qutai patch: network ad and tracker blocking (RNCWebViewContentBlocker). Read on WebView's request threads.
 +    public volatile boolean contentBlocking = false;
 +    public volatile Set<String> contentBlockingOffSites = Collections.emptySet();
@@ -361,7 +407,7 @@ index 80c6803..b81c027 100644
      WebChromeClient mWebChromeClient;
      @Override
      public void setWebChromeClient(WebChromeClient client) {
-@@ -253,6 +481,12 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
+@@ -253,6 +527,12 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
              this.bridgeListener = new WebViewCompat.WebMessageListener() {
                @Override
                public void onPostMessage(@NonNull WebView view, @NonNull WebMessageCompat message, @NonNull Uri sourceOrigin, boolean isMainFrame, @NonNull JavaScriptReplyProxy replyProxy) {
@@ -374,7 +420,7 @@ index 80c6803..b81c027 100644
                  RNCWebView.this.onMessage(message.getData(), sourceOrigin.toString());
                }
              };
-@@ -403,6 +637,67 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
+@@ -403,6 +683,67 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
          }
      }
  
@@ -442,7 +488,7 @@ index 80c6803..b81c027 100644
      protected void dispatchEvent(WebView webView, Event event) {
          ThemedReactContext reactContext = getThemedReactContext();
          int reactTag = RNCWebViewWrapper.getReactTagFromWebView(webView);
-@@ -419,7 +714,19 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
+@@ -419,7 +760,19 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
          if (mWebChromeClient != null) {
              mWebChromeClient.onHideCustomView();
          }
@@ -462,7 +508,7 @@ index 80c6803..b81c027 100644
      }
  
    public ThemedReactContext getThemedReactContext() {
-@@ -446,7 +753,13 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
+@@ -446,7 +799,13 @@ public class RNCWebView extends WebView implements LifecycleEventListener {
          public void postMessage(String message) {
              if (mWebView.getMessagingEnabled()) {
                  // Post to main thread because `mWebView.getUrl()` requires to be executed on main.
@@ -567,7 +613,7 @@ index 0000000..95b43f2
 +    }
 +}
 diff --git a/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewClient.java b/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewClient.java
-index 209b855..0c04b11 100644
+index 209b855..8b5c54a 100644
 --- a/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewClient.java
 +++ b/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewClient.java
 @@ -1,6 +1,7 @@
@@ -650,13 +696,16 @@ index 209b855..0c04b11 100644
  
        ((RNCWebView) webView).dispatchEvent(
          webView,
-@@ -78,14 +129,26 @@ public class RNCWebViewClient extends WebViewClient {
+@@ -78,14 +129,29 @@ public class RNCWebViewClient extends WebViewClient {
      public void onPageStarted(WebView webView, String url, Bitmap favicon) {
        super.onPageStarted(webView, url, favicon);
        mLastLoadFailed = false;
 +      noteContentTopPage(webView, url, true);
  
        RNCWebView reactWebView = (RNCWebView) webView;
++      // Qutai patch (WPERM-22): navigations that passed neither loadUrl nor shouldOverrideUrlLoading (back and
++      // forward, a sent form, some redirects) get the site's JavaScript setting here.
++      reactWebView.applyJavaScriptFor(url);
 +      // Qutai patch: the new page's script hasn't answered for pull to refresh yet.
 +      reactWebView.pull.pageStarted();
        reactWebView.callInjectedJavaScriptBeforeContentLoaded();
@@ -677,7 +726,7 @@ index 209b855..0c04b11 100644
          final boolean isJsDebugging = rncWebView.getReactApplicationContext().getJavaScriptContextHolder().get() == 0;
  
          if (!isJsDebugging && rncWebView.mMessagingJSModule != null) {
-@@ -105,7 +168,9 @@ public class RNCWebViewClient extends WebViewClient {
+@@ -105,7 +171,9 @@ public class RNCWebViewClient extends WebViewClient {
                          if (SystemClock.elapsedRealtime() - startTime > SHOULD_OVERRIDE_URL_LOADING_TIMEOUT) {
                              FLog.w(TAG, "Did not receive response to shouldOverrideUrlLoading in time, defaulting to allow loading.");
                              RNCWebViewModuleImpl.shouldOverrideUrlLoadingLock.removeLock(lockIdentifier);
@@ -688,7 +737,7 @@ index 209b855..0c04b11 100644
                          }
                          lockObject.wait(SHOULD_OVERRIDE_URL_LOADING_TIMEOUT);
                      }
-@@ -113,7 +178,7 @@ public class RNCWebViewClient extends WebViewClient {
+@@ -113,7 +181,7 @@ public class RNCWebViewClient extends WebViewClient {
              } catch (InterruptedException e) {
                  FLog.e(TAG, "shouldOverrideUrlLoading was interrupted while waiting for result.", e);
                  RNCWebViewModuleImpl.shouldOverrideUrlLoadingLock.removeLock(lockIdentifier);
@@ -697,7 +746,7 @@ index 209b855..0c04b11 100644
              }
  
              final boolean shouldOverride = lockObject.get() == RNCWebViewModuleImpl.ShouldOverrideUrlLoadingLock.ShouldOverrideCallbackState.SHOULD_OVERRIDE;
-@@ -132,6 +197,15 @@ public class RNCWebViewClient extends WebViewClient {
+@@ -132,10 +200,25 @@ public class RNCWebViewClient extends WebViewClient {
          }
      }
  
@@ -713,7 +762,18 @@ index 209b855..0c04b11 100644
      @Override
      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
          final String url = request.getUrl().toString();
-@@ -144,6 +218,19 @@ public class RNCWebViewClient extends WebViewClient {
+-        return this.shouldOverrideUrlLoading(view, url);
++        // Qutai patch (WPERM-22): the JavaScript setting of the site the main frame is about to load, set before the
++        // page starts; a navigation the app refuses leaves the current page's setting.
++        final boolean mainFrame = request.isForMainFrame() && view instanceof RNCWebView;
++        if (mainFrame) ((RNCWebView) view).applyJavaScriptFor(url);
++        final boolean override = this.shouldOverrideUrlLoading(view, url);
++        if (mainFrame && override) ((RNCWebView) view).applyJavaScriptFor(view.getUrl());
++        return override;
+     }
+ 
+     @Override
+@@ -144,6 +227,19 @@ public class RNCWebViewClient extends WebViewClient {
              handler.proceed(basicAuthCredential.username, basicAuthCredential.password);
              return;
          }
@@ -733,7 +793,7 @@ index 209b855..0c04b11 100644
          super.onReceivedHttpAuthRequest(view, handler, host, realm);
      }
  
-@@ -156,6 +243,15 @@ public class RNCWebViewClient extends WebViewClient {
+@@ -156,6 +252,15 @@ public class RNCWebViewClient extends WebViewClient {
          String topWindowUrl = webView.getUrl();
          String failingUrl = error.getUrl();
  
@@ -749,7 +809,7 @@ index 209b855..0c04b11 100644
          // Cancel request after obtaining top-level URL.
          // If request is cancelled before obtaining top-level URL, undesired behavior may occur.
          // Undesired behavior: Return value of WebView.getUrl() may be the current URL instead of the failing URL.
-@@ -191,6 +287,13 @@ public class RNCWebViewClient extends WebViewClient {
+@@ -191,6 +296,13 @@ public class RNCWebViewClient extends WebViewClient {
          }
  
          description = descriptionPrefix + description;
@@ -763,7 +823,7 @@ index 209b855..0c04b11 100644
  
        if (!topWindowUrl.equalsIgnoreCase(failingUrl)) {
          // If error is not due to top-level navigation, then do not call onReceivedError()
-@@ -248,6 +351,17 @@ public class RNCWebViewClient extends WebViewClient {
+@@ -248,6 +360,17 @@ public class RNCWebViewClient extends WebViewClient {
          UIManagerHelper.getEventDispatcherForReactTag((ReactContext) webView.getContext(), reactTag).dispatchEvent(new TopLoadingErrorEvent(reactTag, eventData));
      }
  
@@ -783,10 +843,10 @@ index 209b855..0c04b11 100644
              WebView webView,
 diff --git a/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewContentBlocker.java b/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewContentBlocker.java
 new file mode 100644
-index 0000000..e535e45
+index 0000000..3e1f756
 --- /dev/null
 +++ b/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewContentBlocker.java
-@@ -0,0 +1,212 @@
+@@ -0,0 +1,221 @@
 +package com.reactnativecommunity.webview;
 +
 +import android.util.Log;
@@ -902,6 +962,15 @@ index 0000000..e535e45
 +            if (!s.isEmpty()) sites.add(s);
 +        }
 +        return Collections.unmodifiableSet(sites);
++    }
++
++    /** Qutai patch: whether host is one of the sites (parseSites) or a subdomain of one. */
++    static boolean isOffSite(@Nullable String rawHost, Set<String> sites) {
++        if (rawHost == null || sites.isEmpty()) return false;
++        for (String d = normalize(rawHost); d != null && !d.isEmpty(); d = parent(d, true)) {
++            if (sites.contains(d)) return true;
++        }
++        return false;
 +    }
 +
 +    /**
@@ -1250,7 +1319,7 @@ index 0000000..438745c
 +    }
 +}
 diff --git a/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewManagerImpl.kt b/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewManagerImpl.kt
-index f83033b..517c242 100644
+index f83033b..a29eb75 100644
 --- a/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewManagerImpl.kt
 +++ b/node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewManagerImpl.kt
 @@ -1,6 +1,5 @@
@@ -1383,7 +1452,17 @@ index f83033b..517c242 100644
          mPendingSource?.let { source ->
              loadSource(viewWrapper, source)
          }
-@@ -696,6 +689,16 @@ class RNCWebViewManagerImpl(private val newArch: Boolean = false) {
+@@ -544,7 +537,8 @@ class RNCWebViewManagerImpl(private val newArch: Boolean = false) {
+ 
+     fun setJavaScriptEnabled(viewWrapper: RNCWebViewWrapper, enabled: Boolean) {
+         val view = viewWrapper.webView
+-        view.settings.javaScriptEnabled = enabled
++        // Qutai patch (WPERM-22): the off sites may still turn it off for the page on screen.
++        view.setJavaScriptWanted(enabled)
+     }
+ 
+     fun setAllowFileAccess(viewWrapper: RNCWebViewWrapper, allowFileAccess: Boolean) {
+@@ -696,6 +690,16 @@ class RNCWebViewManagerImpl(private val newArch: Boolean = false) {
  
      }
  
@@ -2057,7 +2136,7 @@ index 0000000..f425960
 +    rctEventEmitter.receiveEvent(viewTag, eventName, mEventData)
 +}
 diff --git a/node_modules/react-native-webview/android/src/newarch/com/reactnativecommunity/webview/RNCWebViewManager.java b/node_modules/react-native-webview/android/src/newarch/com/reactnativecommunity/webview/RNCWebViewManager.java
-index fa8efb8..ebc878a 100644
+index fa8efb8..a8dc3f1 100644
 --- a/node_modules/react-native-webview/android/src/newarch/com/reactnativecommunity/webview/RNCWebViewManager.java
 +++ b/node_modules/react-native-webview/android/src/newarch/com/reactnativecommunity/webview/RNCWebViewManager.java
 @@ -23,6 +23,8 @@ import com.reactnativecommunity.webview.events.TopLoadingProgressEvent;
@@ -2069,7 +2148,7 @@ index fa8efb8..ebc878a 100644
  import com.reactnativecommunity.webview.events.TopRenderProcessGoneEvent;
  import com.reactnativecommunity.webview.events.TopShouldStartLoadWithRequestEvent;
  
-@@ -160,6 +162,81 @@ public class RNCWebViewManager extends ViewGroupManager<RNCWebViewWrapper>
+@@ -160,6 +162,87 @@ public class RNCWebViewManager extends ViewGroupManager<RNCWebViewWrapper>
          mRNCWebViewManagerImpl.setIncognito(view, value);
      }
  
@@ -2129,6 +2208,12 @@ index fa8efb8..ebc878a 100644
 +    }
 +
 +    @Override
++    @ReactProp(name = "javaScriptOffSites")
++    public void setJavaScriptOffSites(RNCWebViewWrapper view, @Nullable String value) {
++        view.getWebView().setJavaScriptOffSites(RNCWebViewContentBlocker.parseSites(value));
++    }
++
++    @Override
 +    @ReactProp(name = "contentRuleLists")
 +    public void setContentRuleLists(RNCWebViewWrapper view, @Nullable String value) {
 +        // iOS only (WebKit content rule lists).
@@ -2151,7 +2236,7 @@ index fa8efb8..ebc878a 100644
      @Override
      @ReactProp(name = "injectedJavaScript")
      public void setInjectedJavaScript(RNCWebViewWrapper view, @Nullable String value) {
-@@ -429,6 +506,13 @@ public class RNCWebViewManager extends ViewGroupManager<RNCWebViewWrapper>
+@@ -429,6 +512,13 @@ public class RNCWebViewManager extends ViewGroupManager<RNCWebViewWrapper>
      @Override
      public void setMediaCapturePermissionGrantType(RNCWebViewWrapper view, @Nullable String value) {}
  
@@ -2165,7 +2250,7 @@ index fa8efb8..ebc878a 100644
      @Override
      public void setFraudulentWebsiteWarningEnabled(RNCWebViewWrapper view, boolean value) {}
      /* !iOS PROPS - no implemented here */
-@@ -537,6 +621,12 @@ public class RNCWebViewManager extends ViewGroupManager<RNCWebViewWrapper>
+@@ -537,6 +627,12 @@ public class RNCWebViewManager extends ViewGroupManager<RNCWebViewWrapper>
          export.put(ScrollEventType.getJSEventName(ScrollEventType.SCROLL), MapBuilder.of("registrationName", "onScroll"));
          export.put(TopHttpErrorEvent.EVENT_NAME, MapBuilder.of("registrationName", "onHttpError"));
          export.put(TopRenderProcessGoneEvent.EVENT_NAME, MapBuilder.of("registrationName", "onRenderProcessGone"));
@@ -2265,7 +2350,7 @@ index ca9ff96..74a0ba4 100644
          return mRNCWebViewModuleImpl.startPhotoPickerIntent(acceptTypes, allowMultiple, callback, isCaptureEnabled);
      }
 diff --git a/node_modules/react-native-webview/android/src/oldarch/com/reactnativecommunity/webview/RNCWebViewManager.java b/node_modules/react-native-webview/android/src/oldarch/com/reactnativecommunity/webview/RNCWebViewManager.java
-index 974337f..e2413c5 100644
+index 974337f..006ff87 100644
 --- a/node_modules/react-native-webview/android/src/oldarch/com/reactnativecommunity/webview/RNCWebViewManager.java
 +++ b/node_modules/react-native-webview/android/src/oldarch/com/reactnativecommunity/webview/RNCWebViewManager.java
 @@ -19,6 +19,8 @@ import com.reactnativecommunity.webview.events.TopLoadingProgressEvent;
@@ -2277,7 +2362,7 @@ index 974337f..e2413c5 100644
  import com.reactnativecommunity.webview.events.TopRenderProcessGoneEvent;
  import com.reactnativecommunity.webview.events.TopShouldStartLoadWithRequestEvent;
  
-@@ -127,6 +129,70 @@ public class RNCWebViewManager extends ViewGroupManager<RNCWebViewWrapper> {
+@@ -127,6 +129,75 @@ public class RNCWebViewManager extends ViewGroupManager<RNCWebViewWrapper> {
          mRNCWebViewManagerImpl.setIncognito(view, value);
      }
  
@@ -2328,6 +2413,11 @@ index 974337f..e2413c5 100644
 +        view.getWebView().contentBlockingOffSites = RNCWebViewContentBlocker.parseSites(value);
 +    }
 +
++    @ReactProp(name = "javaScriptOffSites")
++    public void setJavaScriptOffSites(RNCWebViewWrapper view, @Nullable String value) {
++        view.getWebView().setJavaScriptOffSites(RNCWebViewContentBlocker.parseSites(value));
++    }
++
 +    @ReactProp(name = "contentRuleLists")
 +    public void setContentRuleLists(RNCWebViewWrapper view, @Nullable String value) {
 +        // iOS only (WebKit content rule lists).
@@ -2348,7 +2438,7 @@ index 974337f..e2413c5 100644
      @ReactProp(name = "injectedJavaScript")
      public void setInjectedJavaScript(RNCWebViewWrapper view, @Nullable String value) {
          mRNCWebViewManagerImpl.setInjectedJavaScript(view, value);
-@@ -304,6 +370,12 @@ public class RNCWebViewManager extends ViewGroupManager<RNCWebViewWrapper> {
+@@ -304,6 +375,12 @@ public class RNCWebViewManager extends ViewGroupManager<RNCWebViewWrapper> {
          export.put(ScrollEventType.getJSEventName(ScrollEventType.SCROLL), MapBuilder.of("registrationName", "onScroll"));
          export.put(TopHttpErrorEvent.EVENT_NAME, MapBuilder.of("registrationName", "onHttpError"));
          export.put(TopRenderProcessGoneEvent.EVENT_NAME, MapBuilder.of("registrationName", "onRenderProcessGone"));
@@ -2448,7 +2538,7 @@ index 07f2eee..695f08d 100644
          return mRNCWebViewModuleImpl.startPhotoPickerIntent(acceptTypes, allowMultiple, callback, isCaptureEnabled);
      }
 diff --git a/node_modules/react-native-webview/apple/RNCWebView.mm b/node_modules/react-native-webview/apple/RNCWebView.mm
-index 2be7877..d2479f3 100644
+index 2be7877..415be22 100644
 --- a/node_modules/react-native-webview/apple/RNCWebView.mm
 +++ b/node_modules/react-native-webview/apple/RNCWebView.mm
 @@ -190,6 +190,29 @@ - (instancetype)initWithFrame:(CGRect)frame
@@ -2491,7 +2581,7 @@ index 2be7877..d2479f3 100644
                      };
                      webViewEventEmitter->onOpenWindow(data);
                  }
-@@ -467,7 +491,34 @@ - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &
+@@ -467,7 +491,37 @@ - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &
      }
  #endif
  
@@ -2514,6 +2604,9 @@ index 2be7877..d2479f3 100644
 +    if (oldViewProps.contentBlockingOffSites != newViewProps.contentBlockingOffSites) {
 +        [_view setContentBlockingOffSites:RCTNSStringFromString(newViewProps.contentBlockingOffSites)];
 +    }
++    if (oldViewProps.javaScriptOffSites != newViewProps.javaScriptOffSites) {
++        [_view setJavaScriptOffSites:RCTNSStringFromString(newViewProps.javaScriptOffSites)];
++    }
 +    if (oldViewProps.contentRuleLists != newViewProps.contentRuleLists) {
 +        [_view setContentRuleLists:RCTNSStringFromString(newViewProps.contentRuleLists)];
 +    }
@@ -2527,10 +2620,10 @@ index 2be7877..d2479f3 100644
          if (newViewProps.mediaCapturePermissionGrantType == RNCWebViewMediaCapturePermissionGrantType::Prompt) {
              [_view setMediaCapturePermissionGrantType:RNCWebViewPermissionGrantType_Prompt];
 diff --git a/node_modules/react-native-webview/apple/RNCWebViewImpl.h b/node_modules/react-native-webview/apple/RNCWebViewImpl.h
-index 1f637c1..ee7a968 100644
+index 1f637c1..919335d 100644
 --- a/node_modules/react-native-webview/apple/RNCWebViewImpl.h
 +++ b/node_modules/react-native-webview/apple/RNCWebViewImpl.h
-@@ -132,8 +132,32 @@ shouldStartLoadForRequest:(NSMutableDictionary<NSString *, id> *)request
+@@ -132,8 +132,36 @@ shouldStartLoadForRequest:(NSMutableDictionary<NSString *, id> *)request
  @property (nonatomic, assign) BOOL textInteractionEnabled;
  #endif
  
@@ -2538,6 +2631,10 @@ index 1f637c1..ee7a968 100644
 +// see RNCWebViewModule compileContentRuleList), not attached while the top-level page is on one of the off sites.
 +@property (nonatomic, assign) BOOL contentBlocking;
 +@property (nonatomic, copy) NSString * _Nullable contentBlockingOffSites;
++// Qutai patch (WPERM-22): sites (one per line) whose pages run no JavaScript of their own, with their subdomains;
++// decided per main-frame navigation with WKWebpagePreferences.allowsContentJavaScript (injected scripts are still
++// evaluated there, but their event listeners do not fire).
++@property (nonatomic, copy) NSString * _Nullable javaScriptOffSites;
 +@property (nonatomic, copy) NSString * _Nullable contentRuleLists;
 +// Qutai patch: real pop-ups. A page's new window is created at once (WebKit needs it before the app's tab exists) and
 +// waits under an id (onOpenWindow's popupId); the new tab's WebView with this popupId takes it over instead of making
@@ -2564,7 +2661,7 @@ index 1f637c1..ee7a968 100644
  
  #if !TARGET_OS_OSX
 diff --git a/node_modules/react-native-webview/apple/RNCWebViewImpl.m b/node_modules/react-native-webview/apple/RNCWebViewImpl.m
-index 3890426..2065531 100644
+index 3890426..28cf0d4 100644
 --- a/node_modules/react-native-webview/apple/RNCWebViewImpl.m
 +++ b/node_modules/react-native-webview/apple/RNCWebViewImpl.m
 @@ -114,6 +114,25 @@ - (void)scrollWheel:(NSEvent *)theEvent {
@@ -2602,13 +2699,14 @@ index 3890426..2065531 100644
    BOOL _savedHideKeyboardAccessoryView;
    BOOL _savedKeyboardDisplayRequiresUserAction;
  
-@@ -152,6 +173,51 @@ @implementation RNCWebViewImpl
+@@ -152,6 +173,52 @@ @implementation RNCWebViewImpl
  #if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED >= 130000 /* __IPHONE_13_0 */
    BOOL _savedAutomaticallyAdjustsScrollIndicatorInsets;
  #endif
 +  // Qutai patch: content blocking.
 +  NSArray<NSString *> *_contentRuleListIds;
 +  NSSet<NSString *> *_contentOffSiteSet;
++  NSSet<NSString *> *_javaScriptOffSiteSet;
 +  NSArray<WKContentRuleList *> *_attachedContentRuleLists;
 +}
 +
@@ -2654,7 +2752,7 @@ index 3890426..2065531 100644
  }
  
  - (instancetype)initWithFrame:(CGRect)frame
-@@ -393,9 +459,21 @@ - (WKWebView *)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWe
+@@ -393,9 +460,21 @@ - (WKWebView *)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWe
      NSURL *url = navigationAction.request.URL;
  
      if (_onOpenWindow) {
@@ -2677,7 +2775,7 @@ index 3890426..2065531 100644
      } else {
        [webView loadRequest:navigationAction.request];
      }
-@@ -403,6 +481,14 @@ - (WKWebView *)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWe
+@@ -403,6 +482,14 @@ - (WKWebView *)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWe
    return nil;
  }
  
@@ -2692,7 +2790,7 @@ index 3890426..2065531 100644
  /**
   * Enables file input on macos, see https://developer.apple.com/documentation/webkit/wkuidelegate/1641952-webview
   */
-@@ -487,9 +573,7 @@ - (WKWebViewConfiguration *)setUpWkWebViewConfig
+@@ -487,9 +574,7 @@ - (WKWebViewConfiguration *)setUpWkWebViewConfig
    }
  #endif
  
@@ -2703,7 +2801,7 @@ index 3890426..2065531 100644
    [self resetupScripts:wkWebViewConfig];
  
    if(@available(macos 10.11, ios 9.0, *)) {
-@@ -506,7 +590,9 @@ - (WKWebViewConfiguration *)setUpWkWebViewConfig
+@@ -506,7 +591,9 @@ - (WKWebViewConfiguration *)setUpWkWebViewConfig
  #endif // !TARGET_OS_OSX
  
    if (_applicationNameForUserAgent) {
@@ -2714,7 +2812,7 @@ index 3890426..2065531 100644
    }
  
    return wkWebViewConfig;
-@@ -515,8 +601,22 @@ - (WKWebViewConfiguration *)setUpWkWebViewConfig
+@@ -515,8 +602,22 @@ - (WKWebViewConfiguration *)setUpWkWebViewConfig
  - (void)didMoveToWindow
  {
    if (self.window != nil && _webView == nil) {
@@ -2739,7 +2837,7 @@ index 3890426..2065531 100644
      [self setBackgroundColor: _savedBackgroundColor];
  #if !TARGET_OS_OSX
      // Apply once at creation time. The prop is documented as non-reactive —
-@@ -562,6 +662,9 @@ - (void)didMoveToWindow
+@@ -562,6 +663,9 @@ - (void)didMoveToWindow
  #endif // !TARGET_OS_OSX
      _webView.allowsLinkPreview = _allowsLinkPreview;
      [_webView addObserver:self forKeyPath:@"estimatedProgress" options:NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew context:nil];
@@ -2749,7 +2847,7 @@ index 3890426..2065531 100644
      _webView.allowsBackForwardNavigationGestures = _allowsBackForwardNavigationGestures;
  
      _webView.customUserAgent = _userAgent;
-@@ -585,10 +688,15 @@ - (void)didMoveToWindow
+@@ -585,10 +689,15 @@ - (void)didMoveToWindow
        _webView.inspectable = _webviewDebuggingEnabled;
  #endif
  
@@ -2766,7 +2864,7 @@ index 3890426..2065531 100644
    }
  
  #if !TARGET_OS_OSX
-@@ -627,10 +735,13 @@ - (void)destroyWebView
+@@ -627,10 +736,13 @@ - (void)destroyWebView
  - (void)removeFromSuperview
  #endif
  {
@@ -2780,7 +2878,7 @@ index 3890426..2065531 100644
      [_webView removeFromSuperview];
      if (@available(iOS 15.0, macOS 12.0, *)) {
          [_webView pauseAllMediaPlaybackWithCompletionHandler:nil];
-@@ -721,6 +832,22 @@ - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(N
+@@ -721,6 +833,22 @@ - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(N
        [event addEntriesFromDictionary:@{@"progress":[NSNumber numberWithDouble:self.webView.estimatedProgress]}];
        _onLoadingProgress(event);
      }
@@ -2803,7 +2901,7 @@ index 3890426..2065531 100644
    }else{
      [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
    }
-@@ -737,6 +864,16 @@ - (void)setBackgroundColor:(RCTUIColor *)backgroundColor
+@@ -737,6 +865,16 @@ - (void)setBackgroundColor:(RCTUIColor *)backgroundColor
      return;
    }
  
@@ -2820,7 +2918,7 @@ index 3890426..2065531 100644
    CGFloat alpha = CGColorGetAlpha(backgroundColor.CGColor);
    BOOL opaque = (alpha == 1.0);
  #if !TARGET_OS_OSX
-@@ -789,13 +926,7 @@ - (void)setAutomaticallyAdjustsScrollIndicatorInsets:(BOOL)automaticallyAdjustsS
+@@ -789,13 +927,7 @@ - (void)setAutomaticallyAdjustsScrollIndicatorInsets:(BOOL)automaticallyAdjustsS
  - (void)userContentController:(WKUserContentController *)userContentController
        didReceiveScriptMessage:(WKScriptMessage *)message
  {
@@ -2835,7 +2933,7 @@ index 3890426..2065531 100644
      if (_onMessage) {
        NSMutableDictionary<NSString *, id> *event = [self baseEvent];
        [event addEntriesFromDictionary: @{@"data": message.body}];
-@@ -1205,9 +1336,56 @@ - (void)                    webView:(WKWebView *)webView
+@@ -1205,9 +1337,56 @@ - (void)                    webView:(WKWebView *)webView
        return;
      }
    }
@@ -2892,7 +2990,7 @@ index 3890426..2065531 100644
  #pragma mark - WKNavigationDelegate methods
  
  /**
-@@ -1300,6 +1478,28 @@ - (void)webView:(WKWebView *)webView runJavaScriptTextInputPanelWithPrompt:(NSSt
+@@ -1300,6 +1479,28 @@ - (void)webView:(WKWebView *)webView runJavaScriptTextInputPanelWithPrompt:(NSSt
  }
  
  #if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED >= 150000 /* iOS 15 */
@@ -2921,7 +3019,7 @@ index 3890426..2065531 100644
  /**
   * Media capture permissions (prevent multiple prompts)
   */
-@@ -1308,6 +1508,10 @@ - (void)                         webView:(WKWebView *)webView
+@@ -1308,6 +1509,10 @@ - (void)                         webView:(WKWebView *)webView
                          initiatedByFrame:(WKFrameInfo *)frame
                                      type:(WKMediaCaptureType)type
                           decisionHandler:(void (^)(WKPermissionDecision decision))decisionHandler {
@@ -2932,7 +3030,33 @@ index 3890426..2065531 100644
    if (_mediaCapturePermissionGrantType == RNCWebViewPermissionGrantType_GrantIfSameHost_ElsePrompt || _mediaCapturePermissionGrantType == RNCWebViewPermissionGrantType_GrantIfSameHost_ElseDeny) {
      if ([origin.host isEqualToString:webView.URL.host]) {
        decisionHandler(WKPermissionDecisionGrant);
-@@ -1456,6 +1660,10 @@ - (void)                    webView:(WKWebView *)webView
+@@ -1335,6 +1540,25 @@ -(UIViewController *)topViewController{
+ 
+ #endif // !TARGET_OS_OSX
+ 
++/**
++ * Qutai patch (WPERM-22): WebKit calls this form when it exists. A main-frame navigation to a JavaScript-off site
++ * (javaScriptOffSites) loads with the page's own scripts off; everything else is decided by the method below.
++ */
++- (void)                  webView:(WKWebView *)webView
++  decidePolicyForNavigationAction:(WKNavigationAction *)navigationAction
++                      preferences:(WKWebpagePreferences *)preferences
++                  decisionHandler:(void (^)(WKNavigationActionPolicy, WKWebpagePreferences *))decisionHandler
++{
++  if (@available(iOS 14.0, macOS 11.0, *)) {
++    if (navigationAction.targetFrame != nil && navigationAction.targetFrame.isMainFrame) {
++      preferences.allowsContentJavaScript = ![self isJavaScriptOffForHost:navigationAction.request.URL.host];
++    }
++  }
++  [self webView:webView decidePolicyForNavigationAction:navigationAction decisionHandler:^(WKNavigationActionPolicy policy) {
++    decisionHandler(policy, preferences);
++  }];
++}
++
+ /**
+  * Decides whether to allow or cancel a navigation.
+  * @see https://fburl.com/42r9fxob
+@@ -1456,6 +1680,10 @@ - (void)                    webView:(WKWebView *)webView
                      decisionHandler:(void (^)(WKNavigationResponsePolicy))decisionHandler
  {
    WKNavigationResponsePolicy policy = WKNavigationResponsePolicyAllow;
@@ -2943,7 +3067,7 @@ index 3890426..2065531 100644
    if ([navigationResponse.response isKindOfClass:[NSHTTPURLResponse class]]) {
      NSHTTPURLResponse *response = (NSHTTPURLResponse *)navigationResponse.response;
      NSInteger statusCode = response.statusCode;
-@@ -1499,8 +1707,16 @@ - (void)               webView:(WKWebView *)webView
+@@ -1499,8 +1727,16 @@ - (void)               webView:(WKWebView *)webView
    didFailProvisionalNavigation:(WKNavigation *)navigation
                       withError:(NSError *)error
  {
@@ -2961,7 +3085,7 @@ index 3890426..2065531 100644
        // NSURLErrorCancelled is reported when a page has a redirect OR if you load
        // a new URL in the WebView before the previous one came back. We can just
        // ignore these since they aren't real errors.
-@@ -1508,8 +1724,7 @@ - (void)               webView:(WKWebView *)webView
+@@ -1508,8 +1744,7 @@ - (void)               webView:(WKWebView *)webView
        return;
      }
  
@@ -2971,7 +3095,7 @@ index 3890426..2065531 100644
        // Error code 102 "Frame load interrupted" is raised by the WKWebView
        // when the URL is from an http redirect. This is a common pattern when
        // implementing OAuth with a WebView.
-@@ -1579,9 +1794,16 @@ -(void)appWillResignActive
+@@ -1579,9 +1814,16 @@ -(void)appWillResignActive
   * Called when the navigation is complete.
   * @see https://fburl.com/rtys6jlb
   */
@@ -2988,7 +3112,7 @@ index 3890426..2065531 100644
    if (_ignoreSilentHardwareSwitch) {
      [self forceIgnoreSilentHardwareSwitch:true];
    }
-@@ -1842,6 +2064,108 @@ - (void)syncCookiesToWebView:(void (^)(void))completion {
+@@ -1842,6 +2084,135 @@ - (void)syncCookiesToWebView:(void (^)(void))completion {
    [self writeCookiesToWebView:cookies completion:completion];
  }
  
@@ -3056,6 +3180,33 @@ index 3890426..2065531 100644
 +  [self applyContentRuleListsForURL:_webView.URL];
 +}
 +
++// Qutai patch (WPERM-22): applies from the next navigation.
++- (void)setJavaScriptOffSites:(NSString *)javaScriptOffSites
++{
++  _javaScriptOffSites = [javaScriptOffSites copy];
++  NSMutableSet<NSString *> *sites = [NSMutableSet new];
++  for (NSString *line in RNCLines(javaScriptOffSites)) {
++    NSString *site = line.lowercaseString;
++    // The app keys sites with a non-default port ("example.com:8443"); pages are matched by host.
++    NSRange colon = [site rangeOfString:@":" options:NSBackwardsSearch];
++    if (colon.location != NSNotFound && ![site hasPrefix:@"["]) site = [site substringToIndex:colon.location];
++    if (site.length > 0) [sites addObject:site];
++  }
++  _javaScriptOffSiteSet = sites;
++}
++
++/** Whether host is one of the JavaScript-off sites or a subdomain of one. */
++- (BOOL)isJavaScriptOffForHost:(NSString *)host
++{
++  if (host.length == 0 || _javaScriptOffSiteSet.count == 0) return NO;
++  NSString *h = host.lowercaseString;
++  if ([h hasSuffix:@"."]) h = [h substringToIndex:h.length - 1];
++  for (NSString *site in _javaScriptOffSiteSet) {
++    if ([h isEqualToString:site] || [h hasSuffix:[@"." stringByAppendingString:site]]) return YES;
++  }
++  return NO;
++}
++
 +/** Whether host is one of the off sites or a subdomain of one. */
 +- (BOOL)isContentBlockingOffForHost:(NSString *)host
 +{
@@ -3097,7 +3248,7 @@ index 3890426..2065531 100644
  - (void)resetupScripts:(WKWebViewConfiguration *)wkWebViewConfig {
    [wkWebViewConfig.userContentController removeAllUserScripts];
    [wkWebViewConfig.userContentController removeScriptMessageHandlerForName:MessageHandlerName];
-@@ -1853,28 +2177,7 @@ - (void)resetupScripts:(WKWebViewConfiguration *)wkWebViewConfig {
+@@ -1853,28 +2224,7 @@ - (void)resetupScripts:(WKWebViewConfiguration *)wkWebViewConfig {
      return;
    }
  
@@ -3371,7 +3522,7 @@ index ae60768..dba1bc5 100644
  declare const _default: Spec;
  export default _default;
 diff --git a/node_modules/react-native-webview/lib/WebViewTypes.d.ts b/node_modules/react-native-webview/lib/WebViewTypes.d.ts
-index f666e81..87c7015 100644
+index f666e81..a1cec48 100644
 --- a/node_modules/react-native-webview/lib/WebViewTypes.d.ts
 +++ b/node_modules/react-native-webview/lib/WebViewTypes.d.ts
 @@ -86,7 +86,23 @@ export interface WebViewRenderProcessGoneDetail {
@@ -3457,7 +3608,7 @@ index f666e81..87c7015 100644
      /**
       * Function that is invoked when the `WebView` process crashes or is killed by the OS.
       * Works only on Android (minimum API level 26).
-@@ -974,6 +1028,72 @@ export interface AndroidWebViewProps extends WebViewSharedProps {
+@@ -974,6 +1028,80 @@ export interface AndroidWebViewProps extends WebViewSharedProps {
      onLoadSubResourceError?: (event: WebViewErrorEvent) => void;
  }
  export interface WebViewSharedProps extends ViewProps {
@@ -3511,6 +3662,14 @@ index f666e81..87c7015 100644
 +     * against the top-level page's host. Applies from the next request (Android) or navigation (iOS).
 +     */
 +    contentBlockingOffSites?: string;
++
++    /**
++     * Qutai patch: sites (one per line, e.g. "example.com") whose pages run no JavaScript of their own, with their
++     * subdomains; matched against the top-level page's host as a navigation starts. Android: the WebView's JavaScript
++     * setting is switched, so injected scripts stop there too. iOS: WKWebpagePreferences.allowsContentJavaScript;
++     * injected scripts are still evaluated, but their event listeners do not fire on such a page.
++     */
++    javaScriptOffSites?: string;
 +
 +    /**
 +     * Qutai patch, Android: certificates the user chose to continue past, one "host:port sha256" per line (host
@@ -3569,7 +3728,7 @@ index 146bdf3..06575bd 100644
  
  export default TurboModuleRegistry.getEnforcing<Spec>('RNCWebViewModule');
 diff --git a/node_modules/react-native-webview/src/RNCWebViewNativeComponent.ts b/node_modules/react-native-webview/src/RNCWebViewNativeComponent.ts
-index ca3af15..c6ea8f1 100644
+index ca3af15..6f71a56 100644
 --- a/node_modules/react-native-webview/src/RNCWebViewNativeComponent.ts
 +++ b/node_modules/react-native-webview/src/RNCWebViewNativeComponent.ts
 @@ -32,6 +32,19 @@ export type WebViewMessageEvent = Readonly<{
@@ -3610,7 +3769,7 @@ index ca3af15..c6ea8f1 100644
  type WebViewDownloadEvent = Readonly<{
    downloadUrl: string;
  }>;
-@@ -136,6 +160,30 @@ export interface NativeProps extends ViewProps {
+@@ -136,6 +160,32 @@ export interface NativeProps extends ViewProps {
    allowsProtectedMedia?: boolean;
    allowsFullscreenVideo?: boolean;
    androidLayerType?: WithDefault<'none' | 'software' | 'hardware', 'none'>;
@@ -3634,6 +3793,8 @@ index ca3af15..c6ea8f1 100644
 +  // Qutai patch: network ad and tracker blocking, see contentBlocking in WebViewTypes.ts.
 +  contentBlocking?: WithDefault<boolean, false>;
 +  contentBlockingOffSites?: string;
++  // Qutai patch: see javaScriptOffSites in WebViewTypes.ts.
++  javaScriptOffSites?: string;
 +  contentRuleLists?: string;
 +  // Qutai patch: see certificateExceptions in WebViewTypes.ts. Android; iOS ignores it.
 +  certificateExceptions?: string;
@@ -3641,7 +3802,7 @@ index ca3af15..c6ea8f1 100644
    cacheMode?: WithDefault<
      'LOAD_DEFAULT' | 'LOAD_CACHE_ELSE_NETWORK' | 'LOAD_NO_CACHE' | 'LOAD_CACHE_ONLY',
      'LOAD_DEFAULT'
-@@ -208,6 +256,8 @@ export interface NativeProps extends ViewProps {
+@@ -208,6 +258,8 @@ export interface NativeProps extends ViewProps {
      'prompt' | 'grant' | 'deny' | 'grantIfSameHostElsePrompt' | 'grantIfSameHostElseDeny',
      'prompt'
    >;
@@ -3651,7 +3812,7 @@ index ca3af15..c6ea8f1 100644
    pullToRefreshEnabled?: boolean;
    refreshControlLightMode?: boolean;
 diff --git a/node_modules/react-native-webview/src/WebViewTypes.ts b/node_modules/react-native-webview/src/WebViewTypes.ts
-index 4e7247f..0209d10 100644
+index 4e7247f..7e18de4 100644
 --- a/node_modules/react-native-webview/src/WebViewTypes.ts
 +++ b/node_modules/react-native-webview/src/WebViewTypes.ts
 @@ -127,7 +127,23 @@ export interface WebViewRenderProcessGoneDetail {
@@ -3740,7 +3901,7 @@ index 4e7247f..0209d10 100644
    /**
     * Function that is invoked when the `WebView` process crashes or is killed by the OS.
     * Works only on Android (minimum API level 26).
-@@ -1172,6 +1229,78 @@ export interface AndroidWebViewProps extends WebViewSharedProps {
+@@ -1172,6 +1229,86 @@ export interface AndroidWebViewProps extends WebViewSharedProps {
  }
  
  export interface WebViewSharedProps extends ViewProps {
@@ -3800,6 +3961,14 @@ index 4e7247f..0209d10 100644
 +   * against the top-level page's host. Applies from the next request (Android) or navigation (iOS).
 +   */
 +  contentBlockingOffSites?: string;
++
++  /**
++   * Qutai patch: sites (one per line, e.g. "example.com") whose pages run no JavaScript of their own, with their
++   * subdomains; matched against the top-level page's host as a navigation starts. Android: the WebView's JavaScript
++   * setting is switched, so injected scripts stop there too. iOS: WKWebpagePreferences.allowsContentJavaScript;
++   * injected scripts are still evaluated, but their event listeners do not fire on such a page.
++   */
++  javaScriptOffSites?: string;
 +
 +  /**
 +   * Qutai patch, Android: certificates the user chose to continue past, one "host:port sha256" per line (host

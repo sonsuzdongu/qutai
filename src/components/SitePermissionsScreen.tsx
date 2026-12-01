@@ -74,6 +74,7 @@ export function SitePermissionsScreen({ visible, store, blockingEnabled, onClose
                   </Text>
                 )}
                 {!item.blocking && <Text style={styles.level}>{t('site.blockingOffSummary')}</Text>}
+                {!item.javaScript && <Text style={styles.level}>{t('site.javaScriptOffSummary')}</Text>}
                 {item.microphone !== 'ask' && (
                   <Text style={[styles.level, item.microphone === 'block' && styles.danger]}>
                     {t(`site.microphoneSummary.${item.microphone}`)}
@@ -110,6 +111,8 @@ export function SitePermissionsScreen({ visible, store, blockingEnabled, onClose
           blocking={editing ? store.blockingFor(editing) : true}
           onSetBlocking={(on) => editing && store.setBlocking(editing, on)}
           blockingEnabled={blockingEnabled}
+          javaScript={editing ? store.javaScriptFor(editing) : true}
+          onSetJavaScript={(on) => editing && store.setJavaScript(editing, on)}
           onClose={() => setEditing(null)}
         />
       </SafeAreaView>

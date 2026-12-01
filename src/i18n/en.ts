@@ -886,6 +886,11 @@ export const en = {
   'site.blockedCountUnavailable': "iOS doesn't tell apps how many requests it blocked on a page.",
   'site.blockingReload': 'Reload the page to apply',
   'site.blockingOffSummary': 'Ads and trackers: not blocked',
+  'site.javaScriptTitle': 'Run JavaScript here',
+  'site.javaScriptOnHint': 'The site’s own scripts run. Turning this off stops trackers and pop-ups that need scripts, but many sites then work only partly or not at all.',
+  'site.javaScriptOffHint': 'The site’s own scripts don’t run here. If the site doesn’t work, turn this back on and reload.',
+  'site.javaScriptOffAlso': 'Qutai’s own help on the page (the assistant’s actions, the long-press menu, hiding cookie notices) doesn’t work here either.',
+  'site.javaScriptOffSummary': 'JavaScript: off',
   'site.postingSummary': "Posting: without asking",
   'site.scriptsSummary': "Scripts: without asking",
   'location.promptTitle': '{host} wants to use your location',
@@ -1258,6 +1263,8 @@ export const en = {
 
   'settings.httpsOnly': 'HTTPS-only',
   'settings.httpsOnlyHint': 'Opens sites over a secure connection and asks before loading an insecure (http) page.',
+  'settings.gpc': 'Tell sites not to sell or share my data',
+  'settings.gpcHint': 'Pages you open see the Global Privacy Control signal. Each site decides whether to respect it; in some places the law requires it.',
   'settings.thirdPartyCookies': 'Block third-party cookies',
   'settings.thirdPartyCookiesHint':
     'Stops sites from tracking you across other sites (Android; iOS always blocks them).',

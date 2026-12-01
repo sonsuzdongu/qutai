@@ -8,6 +8,7 @@ import { listSavedTasks, MAX_SAVED_TASKS } from '../storage/savedTasks';
 import { loadSession } from '../storage/session';
 import {
   listBlockingOff,
+  listJavaScriptOff,
   listLocationSettings,
   listPersonalSettings,
   listMediaSettings,
@@ -34,7 +35,7 @@ export async function collectBackup(
   db: Db,
   choice: ExportChoice,
 ): Promise<Omit<BackupPayload, 'app' | 'payloadVersion' | 'createdAt' | 'appVersion'>> {
-  const [version, bookmarks, history, memories, permissions, location, media, blockingOff, tasks, personal, rules, styles, scripts] =
+  const [version, bookmarks, history, memories, permissions, location, media, blockingOff, tasks, personal, rules, styles, scripts, javaScriptOff] =
     await Promise.all([
     db.getFirstAsync<{ user_version: number }>('PRAGMA user_version', []),
     exportBookmarks(db),
@@ -52,6 +53,7 @@ export async function collectBackup(
     listSiteRules(db),
     listUserStyles(db),
     listUserScripts(db),
+    listJavaScriptOff(db),
   ]);
   const payload: Omit<BackupPayload, 'app' | 'payloadVersion' | 'createdAt' | 'appVersion'> = {
     schemaVersion: version?.user_version ?? 0,
@@ -86,6 +88,7 @@ export async function collectBackup(
       location: location.flatMap((l) => (l.setting === 'ask' ? [] : [{ host: l.host, setting: l.setting }])),
       media: media.flatMap((m) => (m.setting === 'ask' ? [] : [{ host: m.host, kind: m.kind, setting: m.setting }])),
       blockingOff,
+      javaScriptOff,
       personal: personal.flatMap((p) => (p.setting === 'ask' ? [] : [{ host: p.host, setting: p.setting }])),
       rules: rules.map(({ line, enabled, source, site, url, createdAt }) => ({
         line,
@@ -335,6 +338,7 @@ export async function applyBackup(
         await db.runAsync('DELETE FROM site_location', []);
         await db.runAsync('DELETE FROM site_media', []);
         await db.runAsync('DELETE FROM site_blocking', []);
+        await db.runAsync('DELETE FROM site_javascript', []);
         await db.runAsync('DELETE FROM site_personal', []);
         await db.runAsync('DELETE FROM site_rules', []);
       }
@@ -361,6 +365,12 @@ export async function applyBackup(
         'INSERT OR IGNORE INTO site_blocking (host, updated_at)',
         2,
         (p.sites.blockingOff ?? []).map((host) => [host, now]),
+      );
+      await insertRows(
+        db,
+        'INSERT OR IGNORE INTO site_javascript (host, updated_at)',
+        2,
+        (p.sites.javaScriptOff ?? []).map((host) => [host, now]),
       );
       await insertRows(
         db,

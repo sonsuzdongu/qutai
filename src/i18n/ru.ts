@@ -894,6 +894,11 @@ export const ru: Record<keyof typeof en, string> = {
   'site.blockedCountUnavailable': 'iOS не сообщает приложениям, сколько запросов заблокировано на странице.',
   'site.blockingReload': 'Перезагрузите страницу, чтобы применить',
   'site.blockingOffSummary': 'Реклама и трекеры: не блокируются',
+  'site.javaScriptTitle': 'Выполнять JavaScript здесь',
+  'site.javaScriptOnHint': 'Собственные скрипты сайта выполняются. Если отключить, перестанут работать трекеры и всплывающие окна, которым нужны скрипты, но многие сайты будут работать лишь частично или не будут работать совсем.',
+  'site.javaScriptOffHint': 'Собственные скрипты сайта здесь не выполняются. Если сайт не работает, включите это снова и обновите страницу.',
+  'site.javaScriptOffAlso': 'Помощь Qutai на странице (действия ассистента, меню по долгому нажатию, скрытие уведомлений о cookie) здесь тоже не работает.',
+  'site.javaScriptOffSummary': 'JavaScript: выключен',
   'site.postingSummary': "Публикация: без вопросов",
   'site.scriptsSummary': "Скрипты: без вопросов",
   'location.promptTitle': '{host} запрашивает ваше местоположение',
@@ -1266,6 +1271,8 @@ export const ru: Record<keyof typeof en, string> = {
 
   'settings.httpsOnly': 'Только HTTPS',
   'settings.httpsOnlyHint': 'Открывает сайты по защищённому соединению и спрашивает, прежде чем загрузить незащищённую (http) страницу.',
+  'settings.gpc': 'Просить сайты не продавать и не передавать мои данные',
+  'settings.gpcHint': 'Открываемые страницы видят сигнал Global Privacy Control. Соблюдать ли его, решает каждый сайт; в некоторых странах этого требует закон.',
   'settings.thirdPartyCookies': 'Блокировать сторонние cookie',
   'settings.thirdPartyCookiesHint':
     'Не даёт сайтам отслеживать вас на других сайтах (Android; iOS блокирует их всегда).',

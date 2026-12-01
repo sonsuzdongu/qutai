@@ -613,6 +613,12 @@ function SettingsPages({
                 value={settings.httpsOnly}
                 onChange={(httpsOnly) => set({ httpsOnly })}
               />
+              <GroupSwitch
+                title={t('settings.gpc')}
+                hint={t('settings.gpcHint')}
+                value={settings.globalPrivacyControl}
+                onChange={(globalPrivacyControl) => set({ globalPrivacyControl })}
+              />
               <AnalyticsSwitch />
               <GroupLink title={t('settings.clearData')} onPress={() => setClearDataVisible(true)} />
             </SettingsSection>

@@ -894,6 +894,11 @@ export const id: Record<keyof typeof en, string> = {
   'site.blockedCountUnavailable': 'iOS tidak memberi tahu aplikasi berapa banyak permintaan yang diblokirnya di sebuah halaman.',
   'site.blockingReload': 'Muat ulang halaman untuk menerapkan',
   'site.blockingOffSummary': 'Iklan dan pelacak: tidak diblokir',
+  'site.javaScriptTitle': 'Jalankan JavaScript di sini',
+  'site.javaScriptOnHint': 'Skrip milik situs dijalankan. Jika dimatikan, pelacak dan pop-up yang memerlukan skrip akan berhenti, tetapi banyak situs hanya berfungsi sebagian atau tidak berfungsi sama sekali.',
+  'site.javaScriptOffHint': 'Skrip milik situs tidak dijalankan di sini. Jika situs tidak berfungsi, aktifkan lagi lalu muat ulang.',
+  'site.javaScriptOffAlso': 'Bantuan Qutai di halaman (tindakan asisten, menu tekan lama, penyembunyian pemberitahuan cookie) juga tidak berfungsi di sini.',
+  'site.javaScriptOffSummary': 'JavaScript: mati',
   'site.postingSummary': "Posting: tanpa bertanya",
   'site.scriptsSummary': "Skrip: tanpa bertanya",
   'location.promptTitle': '{host} ingin menggunakan lokasi Anda',
@@ -1266,6 +1271,8 @@ export const id: Record<keyof typeof en, string> = {
 
   'settings.httpsOnly': 'Hanya HTTPS',
   'settings.httpsOnlyHint': 'Membuka situs melalui koneksi aman dan bertanya sebelum memuat halaman yang tidak aman (http).',
+  'settings.gpc': 'Minta situs tidak menjual atau membagikan data saya',
+  'settings.gpcHint': 'Halaman yang Anda buka melihat sinyal Global Privacy Control. Setiap situs memutuskan sendiri apakah mematuhinya; di beberapa tempat, hukum mewajibkannya.',
   'settings.thirdPartyCookies': 'Blokir cookie pihak ketiga',
   'settings.thirdPartyCookiesHint':
     'Mencegah situs melacak Anda di situs lain (Android; iOS selalu memblokirnya).',

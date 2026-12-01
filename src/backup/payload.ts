@@ -38,7 +38,7 @@ import { cleanScriptSites, isLanguageTag, type ScriptSite } from '../storage/set
  *            // (= general); sensitive (hidden from the AI) and label: absent before hidden memories (= not hidden)
  *   tasks?: [{ name, prompt, target, url, research, createdAt, lastUsedAt, schedule, paused, private, autoRun }],
  *   sites?: { permissions: [{ host, level }], location: [{ host, setting }], media?: [{ host, kind, setting }],
- *            blockingOff?: [host], personal?: [{ host, setting }],
+ *            blockingOff?: [host], javaScriptOff?: [host], personal?: [{ host, setting }],
  *            rules?: [{ line, enabled, source, site, url?, createdAt }],   // the user's own site rules (filter lines)
  *            styles?: [{ name, scope, css, enabled, source, site, url?, createdAt }],   // user styles, CSS sanitised
  *            // again on restore (docs/page-customisation.md)
@@ -141,6 +141,8 @@ export type BackupSettings = Partial<{
   tabStrip?: boolean;
   haptics: boolean;
   httpsOnly: boolean;
+  /** Not in backups made before 1 Dec 2026 (DATA-36). */
+  globalPrivacyControl?: boolean;
   blockThirdPartyCookies: boolean;
   showAssistantButton: boolean;
   forceZoom: boolean;
@@ -184,6 +186,8 @@ export type BackupPayload = {
     media?: BackupMedia[];
     /** Sites where ad and tracker blocking is off. */
     blockingOff?: string[];
+    /** Sites where the page's own JavaScript is off (WPERM-22; not in backups made before 1 Dec 2026). */
+    javaScriptOff?: string[];
     /** Whether the assistant may enter personal details there (not in backups made before it existed). */
     personal?: BackupLocation[];
     /** The user's own site rules (content/siteRules.ts); not in backups made before them. */
@@ -404,6 +408,11 @@ function parseSites(v: unknown): BackupPayload['sites'] {
     const host = siteHost(h);
     if (host) blockingOff.add(host);
   }
+  const javaScriptOff = new Set<string>();
+  for (const h of list(v.javaScriptOff, LIMITS.sites)) {
+    const host = siteHost(h);
+    if (host) javaScriptOff.add(host);
+  }
   const personal = new Map<string, BackupLocation>();
   for (const l of list(v.personal, LIMITS.sites)) {
     if (!isObj(l)) continue;
@@ -435,6 +444,7 @@ function parseSites(v: unknown): BackupPayload['sites'] {
     location: [...location.values()],
     media: [...media.values()],
     blockingOff: [...blockingOff],
+    ...(javaScriptOff.size ? { javaScriptOff: [...javaScriptOff] } : {}),
     personal: [...personal.values()],
     rules: [...rules.values()],
     ...(styles.length ? { styles } : {}),
@@ -454,6 +464,7 @@ export const BOOLEAN_SETTINGS = [
   'tabStrip',
   'haptics',
   'httpsOnly',
+  'globalPrivacyControl',
   'blockThirdPartyCookies',
   'showAssistantButton',
   'forceZoom',
@@ -801,6 +812,7 @@ export function summarize(p: BackupPayload): BackupSummary {
               (s) => s.host,
             ),
             ...(p.sites.blockingOff ?? []),
+            ...(p.sites.javaScriptOff ?? []),
             ...(p.sites.rules ?? []).map((r) => r.site),
             ...(p.sites.styles ?? []).flatMap((st) => (st.site === '*' ? [] : [st.site])),
             ...(p.sites.scripts ?? []).map((sc) => sc.site),

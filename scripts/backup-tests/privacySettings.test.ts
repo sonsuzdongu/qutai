@@ -1,0 +1,33 @@
+// "Tell sites not to sell or share my data" (DATA-36) and the sites where JavaScript is off (WPERM-22) travel in
+// backups; a backup made before them leaves this phone as it is.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { DEFAULT_SETTINGS, type Settings } from '../../src/storage/settings.ts';
+import { parseBackup, serializeBackup, PAYLOAD_VERSION, type BackupPayload } from '../../src/backup/payload.ts';
+import { backupSettings, mergeSettings } from '../../src/backup/backup.ts';
+
+const base = { app: 'qutai', payloadVersion: PAYLOAD_VERSION, createdAt: 1, appVersion: '0.1.40', schemaVersion: 1 };
+const roundTrip = (rest: object) => parseBackup(serializeBackup({ ...base, ...rest } as BackupPayload));
+
+test('the privacy signal is off by default and restored from a backup', () => {
+  assert.equal(DEFAULT_SETTINGS.globalPrivacyControl, false);
+  const on: Settings = { ...DEFAULT_SETTINGS, globalPrivacyControl: true };
+  const backup = roundTrip({ settings: backupSettings(on) });
+  assert.equal(mergeSettings(DEFAULT_SETTINGS, backup, 'replace', false).globalPrivacyControl, true);
+  assert.equal(mergeSettings(DEFAULT_SETTINGS, backup, 'merge', false).globalPrivacyControl, true);
+});
+
+test('a backup made before the signal existed leaves this phone’s choice', () => {
+  const old = { ...backupSettings(DEFAULT_SETTINGS) } as Record<string, unknown>;
+  delete old.globalPrivacyControl;
+  const phone: Settings = { ...DEFAULT_SETTINGS, globalPrivacyControl: true };
+  assert.equal(mergeSettings(phone, roundTrip({ settings: old }), 'replace', false).globalPrivacyControl, true);
+});
+
+test('JavaScript-off sites round trip, checked like any host from a file', () => {
+  const sites = { permissions: [], location: [], javaScriptOff: ['news.example', 'NEWS.example', 'not a host', 7, 'shop.example'] };
+  const read = roundTrip({ sites }).sites;
+  assert.deepEqual([...(read?.javaScriptOff ?? [])].sort(), ['news.example', 'shop.example']);
+  // None: the field is left out, as in a backup made before it existed.
+  assert.equal(roundTrip({ sites: { permissions: [], location: [] } }).sites?.javaScriptOff, undefined);
+});

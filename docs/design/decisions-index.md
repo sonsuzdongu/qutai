@@ -187,6 +187,7 @@ Moved to Details (ids retired, not reused): `AI-3`, `AI-20`, `AI-23`, `AI-10`, `
 | `DATA-33` | iOS/iPadOS/Mac tabs end their User-Agent like Safari on that device, with the system's Safari version; desktop-site mode uses the real Safari/Chrome versions; never a Qutai string. | Owner | 2026-11-25 |
 | `DATA-34` | Android's User-Agent comes from the system's WebView in one fixed form; a page can't write into it (older builds: only a slightly newer version, once per run). | Default | 2026-11-26 |
 | `DATA-35` | Settings › Privacy and security › User agent: shows the tabs' User-Agent, editable, one button back to the default; not for desktop-site tabs, Qutai's server or other web views; applies from the next page load; stays with the phone. | Owner | 2026-12-01 |
+| `DATA-36` | "Tell sites not to sell or share my data": pages read navigator.globalPrivacyControl as true (off by default); no Sec-GPC header, the web views can't add one to every request. | Owner | 2026-12-01 |
 
 ## [4. Page content is untrusted](04-untrusted-content.md)
 
@@ -396,6 +397,7 @@ Moved to Details (ids retired, not reused): `BLK-5`, `BLK-8`, `BLK-9`, `BLK-10`,
 | `WPERM-19` | Payment Request / Google Pay / Apple Pay never hang: Android has no PaymentRequest, Google Pay opens its pop-up; iOS Apple Pay rejects at once (scripts injected) | Default | 2026-11-25 |
 | `WPERM-20` | "Allow developer tools": Safari's Web Inspector / Chrome's DevTools may see Qutai's tabs; on by default on a Mac only, never incognito tabs on iOS, not in backups, not in the settings tool; steps shown under it. | Owner | 2026-11-25 |
 | `WPERM-21` | The camera, location, share, playback and autoplay scripts call kept functions directly (Reflect.apply), never through Function.prototype.call/.apply a page can replace. | Default | 2026-11-26 |
+| `WPERM-22` | Per-site "Run JavaScript here" switch: off, the site's own scripts never run (decided natively per navigation); Qutai's own page help (long-press menu, assistant's page actions) stops there too; in backups; needs a new native build. | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `WPERM-8`, `WPERM-11`
 

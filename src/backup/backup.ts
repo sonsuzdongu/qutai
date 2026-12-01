@@ -73,6 +73,7 @@ export const BACKUP_POLICY = {
   devTools: 'phone',
   haptics: 'backup',
   httpsOnly: 'backup',
+  globalPrivacyControl: 'backup',
   blockThirdPartyCookies: 'backup',
   // The locks stay with the phone (INC-27).
   appLock: 'phone',
@@ -133,6 +134,7 @@ export function backupSettings(s: Settings): BackupSettings {
     tabStrip: s.tabStrip,
     haptics: s.haptics,
     httpsOnly: s.httpsOnly,
+    globalPrivacyControl: s.globalPrivacyControl,
     blockThirdPartyCookies: s.blockThirdPartyCookies,
     showAssistantButton: s.showAssistantButton,
     forceZoom: s.forceZoom,
@@ -234,6 +236,7 @@ export function mergeSettings(current: Settings, p: BackupPayload, mode: ApplyMo
     take('tabStrip', s.tabStrip);
     take('haptics', s.haptics);
     take('httpsOnly', s.httpsOnly);
+    take('globalPrivacyControl', s.globalPrivacyControl);
     take('blockThirdPartyCookies', s.blockThirdPartyCookies);
     take('showAssistantButton', s.showAssistantButton);
     take('forceZoom', s.forceZoom);

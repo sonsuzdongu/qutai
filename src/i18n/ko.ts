@@ -893,6 +893,11 @@ export const ko: Record<keyof typeof en, string> = {
   'site.blockedCountUnavailable': 'iOS는 페이지에서 차단된 요청 수를 앱에 알려 주지 않습니다.',
   'site.blockingReload': '적용하려면 페이지 새로고침',
   'site.blockingOffSummary': '광고 및 추적기: 차단 안 함',
+  'site.javaScriptTitle': '여기에서 JavaScript 실행',
+  'site.javaScriptOnHint': '사이트 자체 스크립트가 실행됩니다. 끄면 스크립트가 필요한 추적기와 팝업이 멈추지만, 많은 사이트가 일부만 작동하거나 전혀 작동하지 않습니다.',
+  'site.javaScriptOffHint': '여기에서는 사이트 자체 스크립트가 실행되지 않습니다. 사이트가 제대로 작동하지 않으면 다시 켜고 새로고침하세요.',
+  'site.javaScriptOffAlso': '페이지에서 Qutai가 제공하는 기능(어시스턴트의 동작, 길게 누르기 메뉴, 쿠키 알림 숨기기)도 여기에서는 작동하지 않습니다.',
+  'site.javaScriptOffSummary': 'JavaScript: 꺼짐',
   'site.postingSummary': "게시: 묻지 않음",
   'site.scriptsSummary': "스크립트: 묻지 않음",
   'location.promptTitle': '{host}에서 위치 정보를 사용하려고 합니다',
@@ -1265,6 +1270,8 @@ export const ko: Record<keyof typeof en, string> = {
 
   'settings.httpsOnly': 'HTTPS 전용',
   'settings.httpsOnlyHint': '사이트를 보안 연결로 열고, 안전하지 않은(http) 페이지를 로드하기 전에 묻습니다.',
+  'settings.gpc': '사이트에 내 데이터를 판매하거나 공유하지 말라고 알리기',
+  'settings.gpcHint': '여는 페이지에 Global Privacy Control 신호가 전달됩니다. 따를지는 각 사이트가 결정하며, 일부 지역에서는 법으로 의무화되어 있습니다.',
   'settings.thirdPartyCookies': '서드 파티 쿠키 차단',
   'settings.thirdPartyCookiesHint':
     '사이트가 다른 사이트에서 사용자를 추적하지 못하게 합니다(Android 전용, iOS에서는 항상 차단됨).',

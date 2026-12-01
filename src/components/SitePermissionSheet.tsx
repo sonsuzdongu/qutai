@@ -41,6 +41,9 @@ type Props = {
   onSetBlocking: (on: boolean) => void;
   /** "Block ads and trackers" is on in Settings (otherwise the switch has nothing to do). */
   blockingEnabled: boolean;
+  /** The page's own JavaScript runs on this site (the default; WPERM-22). */
+  javaScript: boolean;
+  onSetJavaScript: (on: boolean) => void;
   /**
    * Requests blocked on the page on screen: a number (Android), 'unavailable' (iOS: WebKit doesn't report them),
    * or undefined when the sheet isn't about the page on screen.
@@ -81,6 +84,8 @@ export function SitePermissionSheet({
   blocking,
   onSetBlocking,
   blockingEnabled,
+  javaScript,
+  onSetJavaScript,
   blockedCount,
   ownRules,
   onReload,
@@ -92,6 +97,8 @@ export function SitePermissionSheet({
   // After the switch changes, offer to reload: blocking changes apply from the next load.
   const [changedFor, setChangedFor] = useState<string | null>(null);
   const changed = host !== null && changedFor === host;
+  const [scriptChangedFor, setScriptChangedFor] = useState<string | null>(null);
+  const scriptChanged = host !== null && scriptChangedFor === host;
   return (
     <BottomSheet visible={host !== null} onClose={onClose} style={styles.sheet} bottomPadding={12}>
       <Text style={styles.title}>{t('site.title')}</Text>
@@ -150,6 +157,36 @@ export function SitePermissionSheet({
             setChangedFor(host);
           }}
           accessibilityLabel={t('site.blockingTitle')}
+        />
+      </View>
+      {/* The page's own JavaScript (WPERM-22). Qutai's own page scripts stop working there too (Android switches the
+          whole WebView's JavaScript; on iOS they are still added but their listeners never fire), so the hint says so. */}
+      <View style={styles.blockRow}>
+        <View style={styles.texts}>
+          <Text style={styles.label}>{t('site.javaScriptTitle')}</Text>
+          <Text style={styles.hint}>
+            {javaScript ? t('site.javaScriptOnHint') : `${t('site.javaScriptOffHint')} ${t('site.javaScriptOffAlso')}`}
+          </Text>
+          {scriptChanged && onReload && (
+            <Pressable
+              onPress={() => {
+                onReload();
+                onClose();
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
+            >
+              <Text style={styles.link}>{t('site.blockingReload')}</Text>
+            </Pressable>
+          )}
+        </View>
+        <ThemedSwitch
+          value={javaScript}
+          onValueChange={(on) => {
+            onSetJavaScript(on);
+            setScriptChangedFor(host);
+          }}
+          accessibilityLabel={t('site.javaScriptTitle')}
         />
       </View>
       {SITE_LEVELS.map((option) => {

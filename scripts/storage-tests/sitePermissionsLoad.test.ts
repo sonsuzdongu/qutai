@@ -20,6 +20,7 @@ function slowDb() {
     site_blocking: [{ host: 'a.example' }],
     site_posting: [{ host: 'a.example' }],
     site_scripts: [{ host: 'a.example' }],
+    site_javascript: [{ host: 'a.example' }],
   };
   const db = {
     // The lists wait until the test lets them through; writes go through at once.
@@ -46,6 +47,8 @@ test('a reset made while loading is not undone by what was on disk', async () =>
   assert.equal(store.blockingFor('a.example'), true);
   assert.equal(store.postingFor('a.example'), false);
   assert.equal(store.scriptsFor('a.example'), false);
+  assert.equal(store.javaScriptFor('a.example'), true);
+  assert.deepEqual(store.javaScriptOffSites(), []);
   // A site nobody touched gets its stored setting.
   assert.equal(store.levelFor('b.example'), 'blocked');
 });
@@ -62,4 +65,7 @@ test('without a change while loading, the stored settings are read as before', a
   assert.equal(store.blockingFor('a.example'), false);
   assert.equal(store.postingFor('a.example'), true);
   assert.equal(store.scriptsFor('a.example'), true);
+  assert.equal(store.javaScriptFor('a.example'), false);
+  assert.deepEqual(store.javaScriptOffSites(), ['a.example']);
+  assert.equal(store.list().find((s) => s.host === 'a.example')?.javaScript, false);
 });
