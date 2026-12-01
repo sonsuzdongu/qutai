@@ -2661,7 +2661,7 @@ index 1f637c1..919335d 100644
  
  #if !TARGET_OS_OSX
 diff --git a/node_modules/react-native-webview/apple/RNCWebViewImpl.m b/node_modules/react-native-webview/apple/RNCWebViewImpl.m
-index 3890426..28cf0d4 100644
+index 3890426..e97b9c9 100644
 --- a/node_modules/react-native-webview/apple/RNCWebViewImpl.m
 +++ b/node_modules/react-native-webview/apple/RNCWebViewImpl.m
 @@ -114,6 +114,25 @@ - (void)scrollWheel:(NSEvent *)theEvent {
@@ -2790,7 +2790,27 @@ index 3890426..28cf0d4 100644
  /**
   * Enables file input on macos, see https://developer.apple.com/documentation/webkit/wkuidelegate/1641952-webview
   */
-@@ -487,9 +574,7 @@ - (WKWebViewConfiguration *)setUpWkWebViewConfig
+@@ -456,6 +543,19 @@ - (WKWebViewConfiguration *)setUpWkWebViewConfig
+     }
+   }
+ #endif
++  // Qutai (DATA-37): the iOS app on a Mac. WebKit leaves Media Source Extensions off for an iPad app running on a Mac
++  // (neither MediaSource nor ManagedMediaSource exists in pages), so desktop video sites that stream through it
++  // (YouTube's watch page after a reload) cannot play. Turned on there through WKPreferences' own setter, which is not
++  // public API; if a system has no such setter, nothing changes. iPhone and iPad keep WebKit's defaults.
++  if (@available(iOS 14.0, *)) {
++    if ([NSProcessInfo processInfo].isiOSAppOnMac) {
++      @try {
++        [prefs setValue:@YES forKey:@"mediaSourceEnabled"];
++        _prefsUsed = YES;
++      } @catch (NSException *exception) {
++      }
++    }
++  }
+   if (_prefsUsed) {
+     wkWebViewConfig.preferences = prefs;
+   }
+@@ -487,9 +587,7 @@ - (WKWebViewConfiguration *)setUpWkWebViewConfig
    }
  #endif
  
@@ -2801,7 +2821,7 @@ index 3890426..28cf0d4 100644
    [self resetupScripts:wkWebViewConfig];
  
    if(@available(macos 10.11, ios 9.0, *)) {
-@@ -506,7 +591,9 @@ - (WKWebViewConfiguration *)setUpWkWebViewConfig
+@@ -506,7 +604,9 @@ - (WKWebViewConfiguration *)setUpWkWebViewConfig
  #endif // !TARGET_OS_OSX
  
    if (_applicationNameForUserAgent) {
@@ -2812,7 +2832,7 @@ index 3890426..28cf0d4 100644
    }
  
    return wkWebViewConfig;
-@@ -515,8 +602,22 @@ - (WKWebViewConfiguration *)setUpWkWebViewConfig
+@@ -515,8 +615,22 @@ - (WKWebViewConfiguration *)setUpWkWebViewConfig
  - (void)didMoveToWindow
  {
    if (self.window != nil && _webView == nil) {
@@ -2837,7 +2857,7 @@ index 3890426..28cf0d4 100644
      [self setBackgroundColor: _savedBackgroundColor];
  #if !TARGET_OS_OSX
      // Apply once at creation time. The prop is documented as non-reactive —
-@@ -562,6 +663,9 @@ - (void)didMoveToWindow
+@@ -562,6 +676,9 @@ - (void)didMoveToWindow
  #endif // !TARGET_OS_OSX
      _webView.allowsLinkPreview = _allowsLinkPreview;
      [_webView addObserver:self forKeyPath:@"estimatedProgress" options:NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew context:nil];
@@ -2847,7 +2867,7 @@ index 3890426..28cf0d4 100644
      _webView.allowsBackForwardNavigationGestures = _allowsBackForwardNavigationGestures;
  
      _webView.customUserAgent = _userAgent;
-@@ -585,10 +689,15 @@ - (void)didMoveToWindow
+@@ -585,10 +702,15 @@ - (void)didMoveToWindow
        _webView.inspectable = _webviewDebuggingEnabled;
  #endif
  
@@ -2864,7 +2884,7 @@ index 3890426..28cf0d4 100644
    }
  
  #if !TARGET_OS_OSX
-@@ -627,10 +736,13 @@ - (void)destroyWebView
+@@ -627,10 +749,13 @@ - (void)destroyWebView
  - (void)removeFromSuperview
  #endif
  {
@@ -2878,7 +2898,7 @@ index 3890426..28cf0d4 100644
      [_webView removeFromSuperview];
      if (@available(iOS 15.0, macOS 12.0, *)) {
          [_webView pauseAllMediaPlaybackWithCompletionHandler:nil];
-@@ -721,6 +833,22 @@ - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(N
+@@ -721,6 +846,22 @@ - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(N
        [event addEntriesFromDictionary:@{@"progress":[NSNumber numberWithDouble:self.webView.estimatedProgress]}];
        _onLoadingProgress(event);
      }
@@ -2901,7 +2921,7 @@ index 3890426..28cf0d4 100644
    }else{
      [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
    }
-@@ -737,6 +865,16 @@ - (void)setBackgroundColor:(RCTUIColor *)backgroundColor
+@@ -737,6 +878,16 @@ - (void)setBackgroundColor:(RCTUIColor *)backgroundColor
      return;
    }
  
@@ -2918,7 +2938,7 @@ index 3890426..28cf0d4 100644
    CGFloat alpha = CGColorGetAlpha(backgroundColor.CGColor);
    BOOL opaque = (alpha == 1.0);
  #if !TARGET_OS_OSX
-@@ -789,13 +927,7 @@ - (void)setAutomaticallyAdjustsScrollIndicatorInsets:(BOOL)automaticallyAdjustsS
+@@ -789,13 +940,7 @@ - (void)setAutomaticallyAdjustsScrollIndicatorInsets:(BOOL)automaticallyAdjustsS
  - (void)userContentController:(WKUserContentController *)userContentController
        didReceiveScriptMessage:(WKScriptMessage *)message
  {
@@ -2933,7 +2953,7 @@ index 3890426..28cf0d4 100644
      if (_onMessage) {
        NSMutableDictionary<NSString *, id> *event = [self baseEvent];
        [event addEntriesFromDictionary: @{@"data": message.body}];
-@@ -1205,9 +1337,56 @@ - (void)                    webView:(WKWebView *)webView
+@@ -1205,9 +1350,56 @@ - (void)                    webView:(WKWebView *)webView
        return;
      }
    }
@@ -2990,7 +3010,7 @@ index 3890426..28cf0d4 100644
  #pragma mark - WKNavigationDelegate methods
  
  /**
-@@ -1300,6 +1479,28 @@ - (void)webView:(WKWebView *)webView runJavaScriptTextInputPanelWithPrompt:(NSSt
+@@ -1300,6 +1492,28 @@ - (void)webView:(WKWebView *)webView runJavaScriptTextInputPanelWithPrompt:(NSSt
  }
  
  #if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED >= 150000 /* iOS 15 */
@@ -3019,7 +3039,7 @@ index 3890426..28cf0d4 100644
  /**
   * Media capture permissions (prevent multiple prompts)
   */
-@@ -1308,6 +1509,10 @@ - (void)                         webView:(WKWebView *)webView
+@@ -1308,6 +1522,10 @@ - (void)                         webView:(WKWebView *)webView
                          initiatedByFrame:(WKFrameInfo *)frame
                                      type:(WKMediaCaptureType)type
                           decisionHandler:(void (^)(WKPermissionDecision decision))decisionHandler {
@@ -3030,7 +3050,7 @@ index 3890426..28cf0d4 100644
    if (_mediaCapturePermissionGrantType == RNCWebViewPermissionGrantType_GrantIfSameHost_ElsePrompt || _mediaCapturePermissionGrantType == RNCWebViewPermissionGrantType_GrantIfSameHost_ElseDeny) {
      if ([origin.host isEqualToString:webView.URL.host]) {
        decisionHandler(WKPermissionDecisionGrant);
-@@ -1335,6 +1540,25 @@ -(UIViewController *)topViewController{
+@@ -1335,6 +1553,25 @@ -(UIViewController *)topViewController{
  
  #endif // !TARGET_OS_OSX
  
@@ -3056,7 +3076,7 @@ index 3890426..28cf0d4 100644
  /**
   * Decides whether to allow or cancel a navigation.
   * @see https://fburl.com/42r9fxob
-@@ -1456,6 +1680,10 @@ - (void)                    webView:(WKWebView *)webView
+@@ -1456,6 +1693,10 @@ - (void)                    webView:(WKWebView *)webView
                      decisionHandler:(void (^)(WKNavigationResponsePolicy))decisionHandler
  {
    WKNavigationResponsePolicy policy = WKNavigationResponsePolicyAllow;
@@ -3067,7 +3087,7 @@ index 3890426..28cf0d4 100644
    if ([navigationResponse.response isKindOfClass:[NSHTTPURLResponse class]]) {
      NSHTTPURLResponse *response = (NSHTTPURLResponse *)navigationResponse.response;
      NSInteger statusCode = response.statusCode;
-@@ -1499,8 +1727,16 @@ - (void)               webView:(WKWebView *)webView
+@@ -1499,8 +1740,16 @@ - (void)               webView:(WKWebView *)webView
    didFailProvisionalNavigation:(WKNavigation *)navigation
                       withError:(NSError *)error
  {
@@ -3085,7 +3105,7 @@ index 3890426..28cf0d4 100644
        // NSURLErrorCancelled is reported when a page has a redirect OR if you load
        // a new URL in the WebView before the previous one came back. We can just
        // ignore these since they aren't real errors.
-@@ -1508,8 +1744,7 @@ - (void)               webView:(WKWebView *)webView
+@@ -1508,8 +1757,7 @@ - (void)               webView:(WKWebView *)webView
        return;
      }
  
@@ -3095,7 +3115,7 @@ index 3890426..28cf0d4 100644
        // Error code 102 "Frame load interrupted" is raised by the WKWebView
        // when the URL is from an http redirect. This is a common pattern when
        // implementing OAuth with a WebView.
-@@ -1579,9 +1814,16 @@ -(void)appWillResignActive
+@@ -1579,9 +1827,16 @@ -(void)appWillResignActive
   * Called when the navigation is complete.
   * @see https://fburl.com/rtys6jlb
   */
@@ -3112,7 +3132,7 @@ index 3890426..28cf0d4 100644
    if (_ignoreSilentHardwareSwitch) {
      [self forceIgnoreSilentHardwareSwitch:true];
    }
-@@ -1842,6 +2084,135 @@ - (void)syncCookiesToWebView:(void (^)(void))completion {
+@@ -1842,6 +2097,135 @@ - (void)syncCookiesToWebView:(void (^)(void))completion {
    [self writeCookiesToWebView:cookies completion:completion];
  }
  
@@ -3248,7 +3268,7 @@ index 3890426..28cf0d4 100644
  - (void)resetupScripts:(WKWebViewConfiguration *)wkWebViewConfig {
    [wkWebViewConfig.userContentController removeAllUserScripts];
    [wkWebViewConfig.userContentController removeScriptMessageHandlerForName:MessageHandlerName];
-@@ -1853,28 +2224,7 @@ - (void)resetupScripts:(WKWebViewConfiguration *)wkWebViewConfig {
+@@ -1853,28 +2237,7 @@ - (void)resetupScripts:(WKWebViewConfiguration *)wkWebViewConfig {
      return;
    }
  

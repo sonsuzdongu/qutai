@@ -188,6 +188,7 @@ Moved to Details (ids retired, not reused): `AI-3`, `AI-20`, `AI-23`, `AI-10`, `
 | `DATA-34` | Android's User-Agent comes from the system's WebView in one fixed form; a page can't write into it (older builds: only a slightly newer version, once per run). | Default | 2026-11-26 |
 | `DATA-35` | Settings › Privacy and security › User agent: shows the tabs' User-Agent, editable, one button back to the default; not for desktop-site tabs, Qutai's server or other web views; applies from the next page load; stays with the phone. | Owner | 2026-12-01 |
 | `DATA-36` | "Tell sites not to sell or share my data": pages read navigator.globalPrivacyControl as true (off by default); no Sec-GPC header, the web views can't add one to every request. | Owner | 2026-12-01 |
+| `DATA-37` | Mac only: web views turn on Media Source Extensions (off by WebKit's default for an iPad app on a Mac), so desktop video sites play after a reload; set through a WKPreferences setter that is not public API (store review risk, a trial). | Owner | 2026-12-01 |
 
 ## [4. Page content is untrusted](04-untrusted-content.md)
 
