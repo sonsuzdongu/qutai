@@ -107,8 +107,8 @@ export function SettingsModal({ visible, onClose, ...rest }: Props) {
   return (
     <AppModal
       visible={visible}
-      // On a Mac it opens at once (UI-94); phones and tablets keep the sheet's slide.
-      animationType={isIosAppOnMac ? 'none' : 'slide'}
+      // On a Mac it opens at once (AppModal, UI-94); it slides away everywhere.
+      animationType="slide"
       presentationStyle="pageSheet"
       onRequestClose={() => back.run()}
     >

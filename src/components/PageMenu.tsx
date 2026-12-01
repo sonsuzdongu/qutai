@@ -85,8 +85,9 @@ export function PageMenu({ visible, iconRow, items, incognito, darkMode, anchor 
     <AppModal
       visible={visible}
       transparent
-      // On a Mac the menu shows and goes at once, so what it opens (Settings…) is not kept waiting behind its fade (UI-94).
-      animationType={isIosAppOnMac ? 'none' : 'fade'}
+      // On a Mac the menu shows and goes at once (AppModal: a transparent one), so what it opens (Settings…) is not
+      // kept waiting behind its fade (UI-94).
+      animationType="fade"
       onRequestClose={() => (sub ? setSub(null) : close())}
       statusBarTranslucent
       navigationBarTranslucent

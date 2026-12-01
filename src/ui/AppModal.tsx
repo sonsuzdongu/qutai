@@ -15,16 +15,17 @@ export const MODAL_ORIENTATIONS: ModalProps['supportedOrientations'] = [
 ];
 
 /**
- * On a Mac every one of them appears and goes at once (UI-94, UI-100): a slide or a fade there only reads as a delay
- * after the click, and a screen opened from a menu had to wait for the menu's own to end. Phones and tablets keep the
- * animation each screen asks for.
+ * On a Mac a screen or sheet appears at once (UI-94, UI-100): a slide or a fade there only reads as a delay after the
+ * click. It still goes with the animation it asks for (UI-105): closed without one, a page showed for a moment emptied,
+ * or the window behind it snapped back, which read as a glitch. Menus and sheets over a dimmed page (transparent ones)
+ * come and go at once, so what a menu opens is never kept waiting behind it. Phones and tablets keep the animation
+ * each screen asks for, both ways.
  */
 export function AppModal(props: ModalProps) {
-  return (
-    <Modal
-      supportedOrientations={MODAL_ORIENTATIONS}
-      {...props}
-      animationType={isIosAppOnMac ? 'none' : props.animationType}
-    />
-  );
+  const animationType = !isIosAppOnMac
+    ? props.animationType
+    : props.transparent || props.visible !== false
+      ? 'none'
+      : props.animationType;
+  return <Modal supportedOrientations={MODAL_ORIENTATIONS} {...props} animationType={animationType} />;
 }

@@ -21,7 +21,6 @@ import type { Tab } from '../browser/Tab';
 import { matchesTabQuery } from '../browser/tabSearch';
 import { bump } from '../device/haptics';
 import { incognitoInfoKey, incognitoIsolated } from '../device/webviewProfile';
-import { isIosAppOnMac } from '../device/macDevice';
 import { useMouseButtons } from '../device/mouseButtons';
 import { ActionSheet, SheetAction } from './ActionSheet';
 import { PointMenu } from './PointMenu';
@@ -96,8 +95,8 @@ export function TabSwitcher({ visible, darkMode = false, browser, onClose, onCom
   return (
     <AppModal
       visible={visible}
-      // On a Mac it opens at once, like a desktop browser's own screens (UI-94); phones and tablets keep the fade.
-      animationType={isIosAppOnMac ? 'none' : 'fade'}
+      // On a Mac it opens at once (AppModal, UI-94); it fades out everywhere.
+      animationType="fade"
       presentationStyle="fullScreen"
       onRequestClose={onClose}
     >
