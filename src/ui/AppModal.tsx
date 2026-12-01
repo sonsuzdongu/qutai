@@ -1,3 +1,4 @@
+import { type ReactNode, useState } from 'react';
 import { Modal, type ModalProps } from 'react-native';
 import { isIosAppOnMac } from '../device/macDevice';
 
@@ -15,12 +16,34 @@ export const MODAL_ORIENTATIONS: ModalProps['supportedOrientations'] = [
 ];
 
 /**
- * On a Mac, menus and sheets over a dimmed page (transparent ones) come and go at once, so what a menu opens is never
- * kept waiting behind its fade (UI-94). Screens (page sheets, full screens) keep the animation they ask for, both
- * ways, as on phones and tablets (UI-105): shown or closed without one, or with one only on the way out, a screen
- * glitched or flashed white as it closed.
+ * Two things every Modal in Qutai gets here.
+ *
+ * What it showed stays in it until it has gone (UI-105). Most screens take their content away the moment they are
+ * told to close (`{visible && <Content />}`, so they open fresh the next time), and the window then closed empty: on a
+ * Mac a white sheet flashed where Settings had been (the owner's recording, 1 Dec 2026). The last content is kept
+ * while the Modal closes; React Native stops drawing a closed Modal's content itself, so the screen still starts
+ * fresh the next time.
+ *
+ * On a Mac everything appears and goes at once (UI-94, UI-100): a slide or a fade there only reads as a delay after
+ * the click, and a screen opened from a menu would wait for the menu's own. Phones and tablets keep the animation
+ * each screen asks for.
  */
 export function AppModal(props: ModalProps) {
-  const animationType = isIosAppOnMac && props.transparent ? 'none' : props.animationType;
-  return <Modal supportedOrientations={MODAL_ORIENTATIONS} {...props} animationType={animationType} />;
+  const { children, visible, onDismiss } = props;
+  const open = visible !== false;
+  const [kept, setKept] = useState<ReactNode>(null);
+  if (open && kept !== children) setKept(children);
+  return (
+    <Modal
+      supportedOrientations={MODAL_ORIENTATIONS}
+      {...props}
+      animationType={isIosAppOnMac ? 'none' : props.animationType}
+      onDismiss={() => {
+        setKept(null);
+        onDismiss?.();
+      }}
+    >
+      {open ? children : kept}
+    </Modal>
+  );
 }

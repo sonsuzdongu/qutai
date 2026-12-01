@@ -973,7 +973,7 @@ Moved to Details (ids retired, not reused): `LANG-4`, `LANG-11`, `LANG-12`, `LAN
 | `UI-102` | Settings › About › Keyboard shortcuts (Mac and iPad): every registered shortcut, built from the same list; on a Mac also what the mouse does. | Owner | 2026-12-01 |
 | `UI-103` | The site's settings are a page like Downloads: a header with the title and Done, the settings scrolling under it (was a bottom sheet). | Owner | 2026-12-01 |
 | `UI-104` | New tab page: the light is drawn as waving curtains with rays (blue, teal, violet); moves and stops as before; setup and Buy credits keep the plain light. | Owner | 2026-12-01 |
-| `UI-105` | Mac: screens open and close with their own animation again (without it, or with it only on the way out, they glitched or flashed white on closing); menus and sheets over a dimmed page still come and go at once. Changes `UI-94`, `UI-100`. | Owner | 2026-12-01 |
+| `UI-105` | A screen keeps its content until it has gone (it used to close empty: a white sheet flashed on a Mac); with that, every screen, sheet and menu appears and goes at once on a Mac. | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `UI-2`, `UI-3`, `UI-5`, `UI-6`, `UI-7`, `UI-8`, `UI-11`, `UI-13`, `UI-20`
 
