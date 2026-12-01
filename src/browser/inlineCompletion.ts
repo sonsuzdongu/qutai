@@ -70,6 +70,16 @@ export type FieldState = {
    * (the report comes after the text change). That one report is not the user moving the cursor.
    */
   awaitingCursor: boolean;
+  /**
+   * The last thing the field reported was a selection collapsing to its own end: the selection it was (`from`), and
+   * the completion it was, if it was one. Android reports this in two cases that are not the user moving the cursor:
+   * just before the text change when a letter is typed over a selection (the key handler first puts the cursor at
+   * the selection's end, then replaces the selection), so the change that follows is read against `from`; and while
+   * a completion is being put in the field (the new text first has the cursor at its end, then the selection), so a
+   * report of `from` itself right after brings the completion back. On its own it is the user pressing → or tapping
+   * at the end.
+   */
+  collapsed: { from: Selection; completion: Completion | null } | null;
 };
 
 export const fieldState = (typed: string): FieldState => ({
@@ -78,6 +88,7 @@ export const fieldState = (typed: string): FieldState => ({
   mayComplete: false,
   selection: null,
   awaitingCursor: false,
+  collapsed: null,
 });
 
 export const shownText = (state: FieldState): string => state.typed + (state.completion?.rest ?? '');
@@ -105,6 +116,7 @@ function withCompletion(state: FieldState, typed: string, completion: Completion
     // The cursor of this key press may still be on its way.
     awaitingCursor: completion !== null && !cursorAt(state.selection, typed.length),
     selection: state.selection,
+    collapsed: null,
   };
 }
 
@@ -126,12 +138,19 @@ export function textChanged(state: FieldState, next: string, urls: string[]): Fi
     // Not known until the field reports it (the report follows the text change).
     selection: null,
     awaitingCursor: false,
+    collapsed: null,
   });
   if (state.completion) {
     if (oneMore(state.typed, next)) return withCompletion(state, next, inlineCompletion(next, urls));
     return plain(false);
   }
-  const { selection, typed } = state;
+  const { selection, typed, collapsed } = state;
+  // A letter typed over a selection that reached the end, reported as "cursor to the end" first (Android).
+  if (collapsed && collapsed.from.end === typed.length && oneMore(typed.slice(0, collapsed.from.start), next)) {
+    // Over a completion: typing continues, completed again at once, as when the change is reported first.
+    if (collapsed.completion) return withCompletion({ ...state, selection: null }, next, inlineCompletion(next, urls));
+    return plain(true);
+  }
   const typing =
     selection !== null && selection.end <= typed.length
       ? selection.end === typed.length && oneMore(typed.slice(0, selection.start), next)
@@ -163,19 +182,45 @@ export function offer(state: FieldState, typed: string, urls: string[]): FieldSt
  */
 export function selectionChanged(state: FieldState, selection: Selection): FieldState {
   const expected = completionSelection(state);
+  const before = expected ?? state.selection;
+  const collapsed =
+    before !== null && before.start < before.end && cursorAt(selection, before.end)
+      ? { from: before, completion: state.completion }
+      : null;
+  // The completion's own selection, right after "cursor at the end": the field was still putting the completion in.
+  const was = state.collapsed;
+  if (!expected && was?.completion && selection.start === was.from.start && selection.end === was.from.end) {
+    return {
+      typed: state.typed.slice(0, was.from.start),
+      completion: was.completion,
+      mayComplete: true,
+      selection,
+      awaitingCursor: false,
+      collapsed: null,
+    };
+  }
   if (expected) {
     if (selection.start === expected.start && selection.end === expected.end) {
-      return { ...state, selection, awaitingCursor: false };
+      return { ...state, selection, awaitingCursor: false, collapsed: null };
     }
-    if (state.awaitingCursor && cursorAt(selection, state.typed.length)) return { ...state, awaitingCursor: false };
-    return { typed: shownText(state), completion: null, mayComplete: false, selection, awaitingCursor: false };
+    if (state.awaitingCursor && cursorAt(selection, state.typed.length)) {
+      return { ...state, awaitingCursor: false, collapsed: null };
+    }
+    return {
+      typed: shownText(state),
+      completion: null,
+      mayComplete: false,
+      selection,
+      awaitingCursor: false,
+      collapsed,
+    };
   }
   const atEnd = cursorAt(selection, state.typed.length);
-  return { ...state, selection, mayComplete: state.mayComplete && atEnd, awaitingCursor: false };
+  return { ...state, selection, mayComplete: state.mayComplete && atEnd, awaitingCursor: false, collapsed };
 }
 
 /** The completion is taken away and the typed text stays (Esc, or an arrow key moving into the suggestion list). */
 export function dropCompletion(state: FieldState): FieldState {
   if (!state.completion && !state.mayComplete) return state;
-  return { ...state, completion: null, mayComplete: false, awaitingCursor: false };
+  return { ...state, completion: null, mayComplete: false, awaitingCursor: false, collapsed: null };
 }

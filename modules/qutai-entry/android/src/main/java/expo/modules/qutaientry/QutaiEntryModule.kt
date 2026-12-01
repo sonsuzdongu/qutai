@@ -66,6 +66,17 @@ class QutaiEntryModule : Module() {
       try { android.webkit.WebSettings.getDefaultUserAgent(context) ?: "" } catch (_: Exception) { "" }
     }
 
+    /**
+     * Whether the focused text field is composing text (the keyboard's underlined word, or Japanese, Korean or
+     * Chinese input): the address bar does not fill in an inline completion then, since changing the text would
+     * break what the keyboard is composing (UI-91).
+     */
+    AsyncFunction("isComposingText") {
+      val field = appContext.currentActivity?.currentFocus as? android.widget.EditText ?: return@AsyncFunction false
+      val text = field.text ?: return@AsyncFunction false
+      android.view.inputmethod.BaseInputConnection.getComposingSpanStart(text) >= 0
+    }.runOnQueue(Queues.MAIN)
+
     /** Everything that arrived since the last call, oldest first; each item is returned once. */
     Function("takePending") {
       // The launch intent: read here because the activity may not exist yet when the module is created.

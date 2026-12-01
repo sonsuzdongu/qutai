@@ -954,7 +954,7 @@ Moved to Details (ids retired, not reused): `LANG-4`, `LANG-11`, `LANG-12`, `LAN
 | `UI-88` | Mac and iPad keyboard: ↑/↓ move through the address bar's suggestions the way they point (list above a bottom bar), the field shows the row, Return opens it, Esc clears the highlight then ends editing; no lookup while arrowing, the list holds still. | Owner | 2026-11-26 |
 | `UI-89` | Mac and iPad keyboard: ⌘E opens or closes the assistant panel like a tap on the Qutai button, also with the button hidden; not behind the app lock or a full screen. | Owner | 2026-11-26 |
 | `UI-90` | Mac only: the address bar and the tab strip are taller with larger text (field 44 pt and 17 pt text, tabs 42 pt and 15 pt), because macOS draws the app at 77%. | Owner | 2026-12-01 |
-| `UI-91` | Address bar inline completion (iPhone, iPad, Mac; not Android): the rest of the first history or bookmark address starting with the typed text is filled in as a selection; typing continues, Return goes there, Backspace removes it; never for searches, pasted text or while a keyboard composes. | Owner | 2026-12-01 |
+| `UI-91` | Address bar inline completion (iPhone, iPad, Mac, Android): the rest of the first history or bookmark address starting with the typed text is filled in as a selection; typing continues, Return goes there, Backspace removes it; never for searches, pasted text or while a keyboard composes. | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `UI-2`, `UI-3`, `UI-5`, `UI-6`, `UI-7`, `UI-8`, `UI-11`, `UI-13`, `UI-20`
 

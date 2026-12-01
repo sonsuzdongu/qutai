@@ -537,8 +537,8 @@ export function AddressBar({
 }
 
 /**
- * Inline completion (UI-91) is on where the app can tell that the keyboard is composing text: iPhone, iPad and Mac
- * with a binary that has the native check. Not on Android.
+ * Inline completion (UI-91) is on where the app can tell that the keyboard is composing text: iPhone, iPad, Mac and
+ * Android, with a binary that has the native check.
  */
 const INLINE_COMPLETION = canTellComposing;
 

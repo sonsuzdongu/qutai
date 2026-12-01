@@ -164,3 +164,55 @@ test('Esc or an arrow key into the list drops the completion until the next lett
   s = type(s, 't');
   assert.equal(shownText(s), 'chatgpt.com');
 });
+
+// Android reports "cursor to the end of the selection" before the text change when a letter is typed over a selection.
+test('Android order: a letter typed over the completion keeps completing', () => {
+  let s = type(empty(), 'ex', ['https://example.com/']);
+  assert.equal(shownText(s), 'example.com');
+  s = selectionChanged(s, { start: 2, end: 11 });
+  s = selectionChanged(s, { start: 11, end: 11 });
+  s = textChanged(s, 'exa', ['https://example.com/']);
+  assert.equal(s.typed, 'exa');
+  assert.equal(shownText(s), 'example.com');
+  s = selectionChanged(s, { start: 3, end: 3 });
+  s = selectionChanged(s, { start: 3, end: 11 });
+  assert.equal(s.typed, 'exa');
+  assert.deepEqual(completionSelection(s), { start: 3, end: 11 });
+});
+
+test('Android order: Backspace over the completion, and the first letter over the whole address', () => {
+  const urls = ['https://example.com/'];
+  let s = selectionChanged(type(empty(), 'ex', urls), { start: 11, end: 11 });
+  s = textChanged(s, 'ex', urls);
+  assert.equal(shownText(s), 'ex');
+  assert.equal(wantsOffer(s, urls), false);
+  s = selectionChanged(fieldState('https://example.com/'), { start: 0, end: 20 });
+  s = selectionChanged(s, { start: 20, end: 20 });
+  s = textChanged(s, 'e', urls);
+  assert.equal(s.mayComplete, true);
+});
+
+test('→ at the end of a completion, then more typing, is ordinary typing', () => {
+  const urls = ['https://example.com/'];
+  let s = selectionChanged(type(empty(), 'ex', urls), { start: 11, end: 11 });
+  assert.equal(s.typed, 'example.com');
+  s = textChanged(s, 'example.com/', urls);
+  assert.equal(s.typed, 'example.com/');
+  assert.equal(s.completion, null);
+});
+
+test('Android: the field reports "cursor at the end" while a completion is put in; the completion stays', () => {
+  const urls = ['https://example.com/'];
+  let s = selectionChanged(textChanged(empty(), 'e', urls), { start: 1, end: 1 });
+  s = offer(s, 'e', urls);
+  s = selectionChanged(s, { start: 11, end: 11 });
+  s = selectionChanged(s, { start: 1, end: 11 });
+  assert.equal(s.typed, 'e');
+  assert.equal(shownText(s), 'example.com');
+  assert.deepEqual(completionSelection(s), { start: 1, end: 11 });
+  // And typing goes on from there.
+  s = selectionChanged(s, { start: 11, end: 11 });
+  s = textChanged(s, 'ex', urls);
+  assert.equal(shownText(s), 'example.com');
+  assert.equal(s.typed, 'ex');
+});
