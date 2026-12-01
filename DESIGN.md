@@ -19,6 +19,7 @@ Last updated: 2026-12-01
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-01:** The page is no longer dimmed while the address field is empty; the last empty tab outside a group cannot be closed (`UI-106`, `TABS-39`; owner).
 - **2026-12-01:** Screens keep their content until they have closed (they closed empty: a white flash on a Mac, seen in the owner's recording); the Mac goes back to no modal animation (`UI-105`; owner).
 - **2026-12-01:** On a Mac screens open and close with their own animation again; the faster ways glitched or flashed white on closing. The task-saving tests wait for what they check instead of a fixed time (`UI-105`; owner).
 - **2026-12-01:** Tab groups always stand first, loose tabs after them (`TABS-38`; owner).

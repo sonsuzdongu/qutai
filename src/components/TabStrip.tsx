@@ -142,7 +142,7 @@ export function TabStrip({
       ...(others.length > 0
         ? [{ label: t('tabs.closeOthers'), destructive: true, onPress: () => void browser.closeTabs(others.map((x) => x.id)) }]
         : []),
-      { label: t('tabs.closeTab'), destructive: true, onPress: () => onCloseTab(tab) },
+      ...(browser.canClose(tab) ? [{ label: t('tabs.closeTab'), destructive: true, onPress: () => onCloseTab(tab) }] : []),
     ];
   };
   // What a mouse button other than the main one did is not also a click on the tab.
@@ -345,6 +345,7 @@ export function TabStrip({
                 }
                 onPointerLeave={item.groupColor !== null ? endHover : undefined}
                 onClose={() => onCloseTab(tab)}
+                closable={browser.canClose(tab)}
               />
               {/* Where a dragged tab would land: a line before or after this tab, or a frame when the two would be grouped. */}
               {mark === 'before' || mark === 'after' ? (
@@ -419,6 +420,7 @@ const StripTab = memo(function StripTab({
   onPointerEnter,
   onPointerLeave,
   onClose,
+  closable,
 }: {
   tab: Tab;
   title: string;
@@ -438,6 +440,8 @@ const StripTab = memo(function StripTab({
   onPointerEnter?: () => void;
   onPointerLeave?: () => void;
   onClose: () => void;
+  /** False for the last empty tab outside a group (TABS-39): no × to close it. */
+  closable: boolean;
 }) {
   const styles = useStyles(dark);
   const system = usePalette();
@@ -488,7 +492,7 @@ const StripTab = memo(function StripTab({
           <Icon name="readAloud" size={14} color={palette.tintText} />
         </Pressable>
       ) : null}
-      {compact ? null : (
+      {compact || !closable ? null : (
         <Pressable
           onPress={onClose}
           hitSlop={6}

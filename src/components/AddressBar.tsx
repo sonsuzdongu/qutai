@@ -517,12 +517,16 @@ export function AddressBar({
           page behind (components/overlaySlot.ts). */}
       {editing && (
         <BarOverlay>
-          <Pressable
-            style={[styles.backdrop, overlayFrame.backdrop]}
-            onPress={finishEditing}
-            accessibilityLabel={t('common.close')}
-            accessibilityRole="button"
-          />
+          {/* The page is dimmed only once something is typed (UI-106): a new tab's cursor in the bar leaves the page
+              as it is, and taps on it go through. */}
+          {text.trim() !== '' && (
+            <Pressable
+              style={[styles.backdrop, overlayFrame.backdrop]}
+              onPress={finishEditing}
+              accessibilityLabel={t('common.close')}
+              accessibilityRole="button"
+            />
+          )}
           {/* Nothing until something is typed: no empty box (and no paste row) on a fresh tab (UI-80). */}
           {text.trim() !== '' && (
           <OmniboxSuggestions

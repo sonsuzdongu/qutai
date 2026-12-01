@@ -304,6 +304,15 @@ export class Browser {
     this.emit();
   }
 
+  /**
+   * Whether the tab can be closed (TABS-39): not when it is an empty new tab and the only normal tab outside a group.
+   * Closing it would only open the same empty tab again. Incognito tabs can always be closed (that ends incognito).
+   */
+  canClose(tab: Tab): boolean {
+    if (tab.incognito || tab.groupId || !tab.isNewTab) return true;
+    return this.tabs.some((t) => t !== tab && !t.incognito && !t.groupId);
+  }
+
   /** Returns true when the tab was remembered in recently closed (normal web pages only). */
   closeTab(id: string): boolean {
     return this.closeTabs([id]).remembered.length > 0;
@@ -316,7 +325,14 @@ export class Browser {
    * remembered tabs (the active one if it was there, else the first), so reopening that tab brings it back.
    */
   closeTabs(ids: string[]): { remembered: ClosedTab[]; chats: Map<string, { chat: Conversation; uid: string }> } {
-    const closing = this.tabs.filter((t) => ids.includes(t.id));
+    let closing = this.tabs.filter((t) => ids.includes(t.id));
+    // Closing would leave no normal tab outside a group: an empty new tab among those closing stays open instead of
+    // being closed and opened again (TABS-39).
+    const looseLeft = this.tabs.some((t) => !t.incognito && !t.groupId && !closing.includes(t));
+    if (!looseLeft) {
+      const keep = closing.find((t) => !t.incognito && !t.groupId && t.isNewTab);
+      if (keep) closing = closing.filter((t) => t !== keep);
+    }
     const chats = new Map<string, { chat: Conversation; uid: string }>();
     if (closing.length === 0) return { remembered: [], chats };
     const active = this.active;

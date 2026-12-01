@@ -172,3 +172,35 @@ test('groups stand first and loose tabs after them, each keeping its order (TABS
   browser.setGroup(c.id, null);
   assert.equal(order(), 'bdcea', 'a tab that leaves its group joins the loose tabs');
 });
+
+test('the last empty tab outside a group cannot be closed; with a page open beside it, it can (TABS-39)', () => {
+  const browser = new Browser();
+  const only = browser.active;
+  assert.equal(only.isNewTab, true);
+  assert.equal(browser.canClose(only), false);
+  browser.closeTab(only.id);
+  assert.equal(browser.tabs.length, 1);
+  assert.equal(browser.activeId, only.id, 'the same tab, not closed and opened again');
+  const page = browser.openTab('https://a.example/', { activate: false });
+  assert.equal(browser.canClose(only), true);
+  browser.closeTab(only.id);
+  assert.deepEqual(browser.tabs.map((t) => t.id), [page.id]);
+});
+
+test('with groups open, the empty loose tab stays; closing every tab keeps one empty tab (TABS-39)', () => {
+  const browser = new Browser();
+  const empty = browser.active;
+  const a = browser.openTab('https://a.example/', { activate: false });
+  browser.createGroup([a.id], 'One');
+  assert.equal(browser.canClose(empty), false);
+  assert.equal(browser.canClose(a), true, 'a group tab can always be closed');
+  const b = browser.openTab('https://b.example/', { activate: false });
+  browser.closeTabs([empty.id, a.id, b.id]);
+  assert.deepEqual(browser.tabs.map((t) => t.id), [empty.id]);
+});
+
+test('an incognito empty tab can always be closed', () => {
+  const browser = new Browser();
+  const inc = browser.openTab(undefined, { incognito: true });
+  assert.equal(browser.canClose(inc), true);
+});

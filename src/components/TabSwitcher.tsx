@@ -162,7 +162,7 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
       .filter((g) => g.id !== tab.groupId && browser.tabs.some((x) => x.groupId === g.id && x.incognito === incognito))
       .map((g) => ({ label: t('tabs.addToGroup', { name: g.name }), onPress: () => browser.setGroup(tab.id, g.id) })),
     ...(tab.groupId ? [{ label: t('tabs.removeFromGroup'), onPress: () => browser.setGroup(tab.id, null) }] : []),
-    { label: t('tabs.closeTab'), destructive: true, onPress: () => closeTab(tab) },
+    ...(browser.canClose(tab) ? [{ label: t('tabs.closeTab'), destructive: true, onPress: () => closeTab(tab) }] : []),
   ];
 
   /** What the undo bar brings back: the last closed tab, or a whole closed group. */
@@ -283,6 +283,7 @@ function TabSwitcherContent({ browser, onClose, onCompare }: Omit<Props, 'visibl
       dropMark={dropMarkFor(drag, browser, 'tab', item.id)}
       canDrag={!comparing && !searching}
       handlers={cardHandlers}
+      closable={browser.canClose(item)}
       shown={`${item.title}|${item.url}|${item.thumbnail ? item.thumbnailVersion : '-'}|${item.thumbnailAspect}|${item.playback.audible}|${item.isNewTab}`}
     />
   );
@@ -727,6 +728,7 @@ const TabCard = memo(
     a.selected === b.selected &&
     a.dragging === b.dragging &&
     a.dropMark === b.dropMark &&
+    a.closable === b.closable &&
     a.canDrag === b.canDrag &&
     a.handlers === b.handlers &&
     a.shown === b.shown,
@@ -741,6 +743,7 @@ function TabCardView({
   selected,
   dragging,
   dropMark,
+  closable = true,
   canDrag,
   handlers,
 }: {
@@ -756,6 +759,8 @@ function TabCardView({
   dragging?: Animated.ValueXY;
   /** A dragged card is over this one: where it would land (UI-93). */
   dropMark?: DropMark | null;
+  /** False for the last empty tab outside a group (TABS-39): no × on its card. */
+  closable?: boolean;
   /** A long press picks the card up (not while comparing or searching). */
   canDrag: boolean;
   handlers: CardHandlers;
@@ -823,7 +828,7 @@ function TabCardView({
                 color={selection.selected ? iconColors(theme).accent : iconColors(theme).dim}
               />
             </View>
-          ) : (
+          ) : !closable ? null : (
             <Pressable
               onPress={onCloseTab}
               hitSlop={10}

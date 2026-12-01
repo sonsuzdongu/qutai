@@ -519,6 +519,7 @@ Moved to Details (ids retired, not reused): `LOG-7`
 | `TABS-36` | Mac only: 12 tabs keep their page (5 elsewhere), and on a memory warning the 5 used last keep theirs (elsewhere only the tab on screen), so tabs reload less when the user comes back. | Owner | 2026-12-01 |
 | `TABS-37` | A new tab group gets a random colour that no open group has (eight colours; any once all are taken). | Owner | 2026-12-01 |
 | `TABS-38` | Tab groups always stand before the loose tabs, in the strip, the tab screen and the tab order itself; a loose tab dragged in front of a group goes back behind them. | Owner | 2026-12-01 |
+| `TABS-39` | The last normal tab outside a group cannot be closed when it is an empty new tab (no ×, no menu item, ⌘W does nothing); close-all keeps it. | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `TABS-3`, `TABS-4`, `TABS-5`, `TABS-8`
 
@@ -974,6 +975,7 @@ Moved to Details (ids retired, not reused): `LANG-4`, `LANG-11`, `LANG-12`, `LAN
 | `UI-103` | The site's settings are a page like Downloads: a header with the title and Done, the settings scrolling under it (was a bottom sheet). | Owner | 2026-12-01 |
 | `UI-104` | New tab page: the light is drawn as waving curtains with rays (blue, teal, violet); moves and stops as before; setup and Buy credits keep the plain light. | Owner | 2026-12-01 |
 | `UI-105` | A screen keeps its content until it has gone (it used to close empty: a white sheet flashed on a Mac); with that, every screen, sheet and menu appears and goes at once on a Mac. | Owner | 2026-12-01 |
+| `UI-106` | Editing the address dims the page only once something is typed; an empty field leaves the page as it is. | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `UI-2`, `UI-3`, `UI-5`, `UI-6`, `UI-7`, `UI-8`, `UI-11`, `UI-13`, `UI-20`
 

@@ -99,6 +99,9 @@ assistant panel does while a task works.
 - **`TABS-38`** Tab groups always stand before the loose tabs (owner, 1 Dec 2026: "tab grupları hep sola align olmalı, yani solda gruplar, diğer sekmeler sağda"): each group's tabs together, the groups in the order their first tab stands, then the tabs in no group; every tab keeps its place among its own. The browser keeps this order after every change (`Browser.arrange`), so the tab strip, the tab screen, the keyboard's ⌘1…⌘9 and a saved session all see it. A loose tab dragged in front of a group goes back behind the groups; a tab that leaves its group joins the loose tabs; a tab opened from a group's tab into that group stays in it. Incognito and normal tabs are ordered the same way, each among its own kind.
   Status: Decided (owner) · Source: src/browser/Browser.ts
 
+- **`TABS-39`** The last normal tab outside a group cannot be closed when it is an empty new tab (owner, 1 Dec 2026: "kapatıp açıyoruz aslında aynı şeyi yapıyoruz; eğer son açık sekme (tab gruptakiler değil) bir boş sekme ise, bunu kapatamayalım"). Closing it only opened the same empty tab again (`UI-93`). It has no × in the tab strip or on its card in the tab screen, no "Close tab" in its menus, and ⌘W does nothing on it; closing several tabs at once (close all, close other tabs) leaves it open instead of closing and reopening it. It can be closed again as soon as another normal tab outside a group is open. Incognito tabs can always be closed (closing the last one ends incognito); a tab in a group can always be closed.
+  Status: Decided (owner) · Source: `Browser.canClose` and `closeTabs` in src/browser/Browser.ts
+
 ## Details
 
 **Conversations on disk and in memory**
