@@ -24,10 +24,10 @@ export type SetupFacts = {
 };
 
 /**
- * The steps, in order (owner, 30 Nov 2026). "What Qutai may use" ('permissions') is shown to everyone: with an AI set
- * up it has the phone's permissions (the notification row says that tasks keep working in the background) and the
- * blocking choice; without one it is the blocking choice alone (`permissionsContent`). There is no separate protection
- * step, no background step and no search engine choice. The get-to-know-you step comes only with an AI set up, memory
+ * The steps, in order (owner, 30 Nov and 1 Dec 2026). "What Qutai may use" ('permissions') is shown only with an AI set
+ * up (`INTRO-42`): the phone's permissions (the notification row says that tasks keep working in the background) and
+ * the one blocking choice. Without an AI setup ends at the AI step, and blocking keeps its default (on). There is no
+ * separate protection step, no background step and no search engine choice. The get-to-know-you step comes only with an AI set up, memory
  * on and nothing known about the user yet.
  *
  * Everything that depends on `aiSetUp` comes after the AI step, so the index of a step up to and including 'ai' never
@@ -38,14 +38,10 @@ export function setupSteps(facts: SetupFacts): Step[] {
   if (facts.legalOnly) return ['legal'];
   return ALL_STEPS.filter((step) => {
     if (step === 'language') return facts.languageChoice;
+    if (step === 'permissions') return facts.aiSetUp;
     if (step === 'profile') return facts.aiSetUp && facts.memoryEnabled && !facts.known;
     return true;
   });
-}
-
-/** What "What Qutai may use" holds: the assistant's phone permissions only when an AI was set up; blocking always. */
-export function permissionsContent(aiSetUp: boolean): { permissions: boolean; blocking: true } {
-  return { permissions: aiSetUp, blocking: true };
 }
 
 /** What the protection step's one switch turns on and off together. */

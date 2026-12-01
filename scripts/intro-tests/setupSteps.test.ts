@@ -2,7 +2,7 @@
 // and the defaults setup no longer asks about. Server-free.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ALL_STEPS, permissionsContent, protectionOn, setProtection, setupSteps, type SetupFacts } from '../../src/onboarding/steps.ts';
+import { ALL_STEPS, protectionOn, setProtection, setupSteps, type SetupFacts } from '../../src/onboarding/steps.ts';
 import { DEFAULT_SETTINGS } from '../../src/storage/settings.ts';
 
 const AI: SetupFacts = { aiSetUp: true, memoryEnabled: true, known: false, languageChoice: true };
@@ -15,17 +15,16 @@ test('an AI was set up: language, welcome (with the acceptance, INTRO-40), AI, "
   assert.ok(!(ALL_STEPS as string[]).includes('background') && !(ALL_STEPS as string[]).includes('protection'));
 });
 
-test('no AI set up: no get-to-know-you step, and "What Qutai may use" is the blocking choice alone', () => {
-  assert.deepEqual(setupSteps(NO_AI), ['language', 'welcome', 'ai', 'permissions']);
-  assert.deepEqual(permissionsContent(false), { permissions: false, blocking: true });
-  assert.deepEqual(permissionsContent(true), { permissions: true, blocking: true });
+test('no AI set up: setup ends at the AI step, with no "What Qutai may use" and no get-to-know-you step (INTRO-42)', () => {
+  assert.deepEqual(setupSteps(NO_AI), ['language', 'welcome', 'ai']);
+  assert.deepEqual(setupSteps({ ...NO_AI, languageChoice: false }), ['welcome', 'ai']);
 });
 
 test('the get-to-know-you step needs memory on and nothing known about the user yet', () => {
   const short = ['language', 'welcome', 'ai', 'permissions'];
   assert.deepEqual(setupSteps({ ...AI, memoryEnabled: false }), short);
   assert.deepEqual(setupSteps({ ...AI, known: true }), short);
-  assert.deepEqual(setupSteps({ ...NO_AI, memoryEnabled: false, known: true }), short);
+  assert.deepEqual(setupSteps({ ...NO_AI, memoryEnabled: false, known: true }), ['language', 'welcome', 'ai']);
 });
 
 test('the steps up to the AI step keep their place whatever is answered there (dots and Back)', () => {
@@ -35,9 +34,9 @@ test('the steps up to the AI step keep their place whatever is answered there (d
     const at = withAi.indexOf('ai');
     assert.equal(without.indexOf('ai'), at);
     assert.deepEqual(without.slice(0, at + 1), withAi.slice(0, at + 1));
-    // The blocking choice is reached by everyone, right after the AI step.
+    // With an AI the permissions and the blocking choice come right after; without one the AI step is the last.
     assert.equal(withAi[at + 1], 'permissions');
-    assert.equal(without.at(-1), 'permissions');
+    assert.equal(without.at(-1), 'ai');
   }
 });
 

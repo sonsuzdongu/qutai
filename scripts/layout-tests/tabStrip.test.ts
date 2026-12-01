@@ -9,6 +9,8 @@ import {
   STRIP_TAB_MAX,
   STRIP_TAB_MIN,
   stripItems,
+  stripWidths,
+  STRIP_TAB_COMPACT,
   stripTabWidth,
   TAB_STRIP_MIN_WIDTH,
 } from '../../src/ui/tabStrip';
@@ -125,4 +127,23 @@ test('the bar and the tabs are taller on a Mac only (UI-90)', () => {
   assert.deepEqual(phone, { field: 36, fieldFont: 15, tab: 34, tabFont: 13, newTab: 32 });
   const mac = barSizes('mac');
   for (const key of Object.keys(phone) as (keyof typeof phone)[]) assert.ok(mac[key] > phone[key], key);
+});
+
+test('tabs in a group are icon-only and the other tabs share the room that is left (UI-92)', () => {
+  const items = stripItems(
+    [{ id: 'a', groupId: 'g1' }, { id: 'b', groupId: 'g1' }, { id: 'c' }, { id: 'd' }],
+    [{ id: 'g1', name: 'Work', color: '#f00' }],
+    'c',
+  );
+  const w = stripWidths(600, items);
+  assert.equal(w.compact, STRIP_TAB_COMPACT);
+  // Two icon-only tabs take 80 of the 600; the two others share 520, capped at the largest width.
+  assert.equal(w.tab, STRIP_TAB_MAX);
+  assert.equal(stripWidths(360, items).tab, 140);
+  // No group: exactly as before.
+  const plain = stripItems([{ id: 'a' }, { id: 'b' }], [], 'a');
+  assert.equal(stripWidths(300, plain).tab, 150);
+  // Only grouped tabs: nothing left to share, the icon width stands.
+  const all = stripItems([{ id: 'a', groupId: 'g1' }], [{ id: 'g1', name: 'Work', color: '#f00' }], 'a');
+  assert.equal(stripWidths(300, all).compact, STRIP_TAB_COMPACT);
 });

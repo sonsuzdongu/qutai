@@ -1890,8 +1890,6 @@ export const ptBR: Record<keyof typeof en, string> = {
   'onboarding.aiTitle': 'Conecte sua IA',
   'onboarding.aiLead':
     'O Qutai funciona com sua própria chave da Anthropic, OpenAI, Google ou OpenRouter, ou com seu próprio servidor compatível com OpenAI. Adicione agora ou depois nas Configurações.',
-  'onboarding.protectionTitle': 'Navegue sem poluição visual',
-  'onboarding.protectionLead': 'Escolha como o Qutai protege você.',
   'onboarding.protectAllHint':
     'Bloqueia anúncios, rastreadores e anúncios em vídeos, e oculta os avisos de cookies. Quando ativado, o Qutai baixa listas de filtros (EasyList, EasyPrivacy) de quem as publica.',
   'onboarding.protectionDetails': 'Cada um desses itens tem sua própria chave em Configurações › Privacidade e segurança.',

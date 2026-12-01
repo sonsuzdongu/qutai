@@ -1889,8 +1889,6 @@ export const id: Record<keyof typeof en, string> = {
   'onboarding.aiTitle': 'Hubungkan AI Anda',
   'onboarding.aiLead':
     'Qutai bekerja dengan kunci Anda sendiri dari Anthropic, OpenAI, Google, atau OpenRouter, atau dengan server Anda sendiri yang kompatibel dengan OpenAI. Tambahkan sekarang, atau nanti di Setelan.',
-  'onboarding.protectionTitle': 'Menjelajah tanpa gangguan',
-  'onboarding.protectionLead': 'Pilih cara Qutai melindungi Anda.',
   'onboarding.protectAllHint':
     'Memblokir iklan, pelacak, dan iklan video, serta menyembunyikan banner cookie. Jika aktif, Qutai mendownload daftar filter (EasyList, EasyPrivacy) dari penerbitnya.',
   'onboarding.protectionDetails': 'Masing-masing punya tombolnya sendiri di Setelan › Privasi dan keamanan.',

@@ -31,7 +31,7 @@ import { chooseSetupLanguage, setupLanguageAvailable, setupLanguageStart } from 
 import { noteAcceptedLegalVersion } from '../legal/accepted';
 import { LEGAL_VERSION, LegalKind } from '../legal/documents';
 import { markIntroOffered } from '../intro/offerStore';
-import { permissionsContent, protectionOn, setProtection, setupSteps } from '../onboarding/steps';
+import { protectionOn, setProtection, setupSteps } from '../onboarding/steps';
 import { getDb } from '../storage/db';
 import { listMemories } from '../storage/memory';
 import type { Settings } from '../storage/settings';
@@ -94,13 +94,14 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
       .then((memories) => setKnown(memories.length > 0))
       .catch(() => {});
   }, []);
-  const steps = setupSteps({
+  const stepFacts = {
     legalOnly,
     aiSetUp,
     memoryEnabled: settings.memoryEnabled,
     known,
     languageChoice: setupLanguageAvailable(),
-  });
+  };
+  const steps = setupSteps(stepFacts);
   const profileBack = useRef<(() => boolean) | null>(null);
   const [index, setIndex] = useState(0);
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -136,11 +137,14 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
   };
   const go = (to: number) => transition(() => show(to));
   /** On from the AI step: the list of steps after it follows whether an AI was set up, changed under the blur. */
-  const leaveAi = (ready: boolean) =>
+  const leaveAi = (ready: boolean) => {
+    // No AI set up: nothing comes after the AI step, so setup ends here (`INTRO-42`).
+    if (!setupSteps({ ...stepFacts, aiSetUp: ready }).includes('permissions')) return finish();
     transition(() => {
       setAiSetUp(ready);
       show(index + 1);
     });
+  };
   const [draft, setDraft] = useState(settings);
   // The language step opens on the language Qutai is already in; a pick switches everything at once.
   const [languageStart] = useState(setupLanguageStart);
@@ -219,6 +223,10 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
     // Skipped ("Skip for now"), or an own key saved: Qutai Credits counts only signed in.
     if (step === 'ai') return leaveAi(draft.provider === 'qutai' ? signedIn() : hasKey);
     if (!last) return go(index + 1);
+    finish();
+  };
+  /** Ends setup: from its last step, or from the AI step when no AI was set up. */
+  const finish = () => {
     if (finished.current) return;
     finished.current = true;
     // The get-to-know-you step was shown here: the one-time offer in the browser is not made as well (`INTRO-39`).
@@ -260,6 +268,9 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
             ? t('onboarding.continue')
             : step === 'ai' && !hasKey
           ? t('onboarding.skipForNow')
+          : step === 'ai'
+            ? // With an AI set up more steps follow, though the list only grows when this step is left (`INTRO-42`).
+              t('onboarding.continue')
           : last
             ? t('onboarding.finish')
             : t('onboarding.continue');
@@ -521,7 +532,7 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
                         // Opening a section changes the step in place: no blur, and the page stays where it is.
                         dispatchSetupRaw(event);
                       }}
-                      // "Decide later": no AI yet, so the assistant's steps are left out.
+                      // "Decide later": no AI yet, so nothing comes after this step and setup ends (`INTRO-42`).
                       onSkip={() => leaveAi(false)}
                       ownKeyFields={aiFields}
                     />
@@ -555,18 +566,7 @@ export function Onboarding({ settings, legalOnly = false, onDone }: Props) {
                           <Text style={styles.hint}>{t('onboarding.protectionDetails')}</Text>
                         </>
                       );
-                      // Without an AI the assistant's permissions are left out: the screen is the blocking choice alone.
-                      if (!permissionsContent(aiSetUp).permissions) {
-                        return (
-                          <>
-                            <Text style={styles.title} accessibilityRole="header">
-                              {t('onboarding.protectionTitle')}
-                            </Text>
-                            <Text style={styles.lead}>{t('onboarding.protectionLead')}</Text>
-                            {blocking}
-                          </>
-                        );
-                      }
+                      // Shown only with an AI set up (`INTRO-42`): the assistant's permissions, then the blocking choice.
                       return (
                         <>
                           <Text style={styles.title} accessibilityRole="header">

@@ -7,7 +7,7 @@ import { hostOf } from '../i18n/format';
 import { useSiteIcon } from '../storage/siteIcons';
 import { Icon } from '../ui/Icon';
 import { siteColor } from '../ui/siteColor';
-import { STRIP_TAB_MIN, barSizes, stripItems, stripTabWidth } from '../ui/tabStrip';
+import { STRIP_TAB_MIN, barSizes, stripItems, stripWidths } from '../ui/tabStrip';
 import { stripDevice } from '../device/macDevice';
 import { makeStyles, radii, usePalette, darkPalette } from '../ui/theme';
 
@@ -45,7 +45,7 @@ export function TabStrip({
   const palette = incognito || darkMode ? darkPalette : system;
   const tabs = browser.tabsOf(incognito);
   const items = stripItems(tabs, browser.groups, browser.activeId);
-  const tabWidth = stripTabWidth(width - NEW_TAB_ROOM, items.filter((i) => i.kind === 'tab').length);
+  const widths = stripWidths(width - NEW_TAB_ROOM, items);
 
   // Keeps the active tab in view when it changes (a new tab, a switch from the switcher or the bar's swipe).
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -141,7 +141,9 @@ export function TabStrip({
                 audible={tab.playback.audible}
                 active={item.active}
                 groupColor={item.groupColor}
-                width={tabWidth}
+                // In a group: the site's icon alone, like a pinned tab (UI-92).
+                compact={item.groupColor !== null}
+                width={item.groupColor !== null ? widths.compact : widths.tab}
                 dark={incognito || darkMode}
                 onPress={() => browser.switchTab(tab.id)}
                 onClose={() => onCloseTab(tab)}
@@ -172,6 +174,7 @@ const StripTab = memo(function StripTab({
   audible,
   active,
   groupColor,
+  compact,
   width,
   dark,
   onPress,
@@ -184,6 +187,7 @@ const StripTab = memo(function StripTab({
   audible: boolean;
   active: boolean;
   groupColor: string | null;
+  compact: boolean;
   width: number;
   dark: boolean;
   onPress: () => void;
@@ -199,7 +203,7 @@ const StripTab = memo(function StripTab({
       onPress={onPress}
       style={({ pressed }) => [
         styles.tab,
-        { width: Math.max(STRIP_TAB_MIN, width) },
+        compact ? [styles.compactTab, { width }] : { width: Math.max(STRIP_TAB_MIN, width) },
         active ? styles.activeTab : pressed && styles.pressed,
       ]}
       accessibilityRole="tab"
@@ -213,14 +217,16 @@ const StripTab = memo(function StripTab({
       ) : (
         <SiteIcon host={host} dark={dark} />
       )}
-      <Text
-        style={[styles.title, active && styles.activeTitle]}
-        numberOfLines={1}
-        maxFontSizeMultiplier={MAX_FONT_SCALE}
-      >
-        {label}
-      </Text>
-      {audible ? (
+      {compact ? null : (
+        <Text
+          style={[styles.title, active && styles.activeTitle]}
+          numberOfLines={1}
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+        >
+          {label}
+        </Text>
+      )}
+      {audible && !compact ? (
         <Pressable
           onPress={() => tab.playback.command('pause')}
           hitSlop={6}
@@ -230,15 +236,17 @@ const StripTab = memo(function StripTab({
           <Icon name="readAloud" size={14} color={palette.tintText} />
         </Pressable>
       ) : null}
-      <Pressable
-        onPress={onClose}
-        hitSlop={6}
-        style={({ pressed }) => [styles.close, pressed && styles.closePressed]}
-        accessibilityRole="button"
-        accessibilityLabel={t('tabStrip.closeNamed', { title: label })}
-      >
-        <Icon name="close" size={12} color={palette.textSecondary} />
-      </Pressable>
+      {compact ? null : (
+        <Pressable
+          onPress={onClose}
+          hitSlop={6}
+          style={({ pressed }) => [styles.close, pressed && styles.closePressed]}
+          accessibilityRole="button"
+          accessibilityLabel={t('tabStrip.closeNamed', { title: label })}
+        >
+          <Icon name="close" size={12} color={palette.textSecondary} />
+        </Pressable>
+      )}
       {groupColor ? <View style={[styles.groupLine, { backgroundColor: groupColor }]} /> : null}
     </Pressable>
   );
@@ -301,6 +309,8 @@ const useStyles = makeStyles((c) => ({
     borderTopLeftRadius: radii.control,
     borderTopRightRadius: radii.control,
   },
+  // A tab in a group: only its icon, centred.
+  compactTab: { justifyContent: 'center', paddingLeft: 0, paddingRight: 0, gap: 0 },
   activeTab: { backgroundColor: c.chrome },
   pressed: { backgroundColor: c.pressed },
   title: { flex: 1, fontSize: SIZES.tabFont, color: c.textSecondary },

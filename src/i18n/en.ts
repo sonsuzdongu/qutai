@@ -1881,8 +1881,6 @@ export const en = {
   'onboarding.aiTitle': 'Connect your AI',
   'onboarding.aiLead':
     'Qutai works with your own key from Anthropic, OpenAI, Google or OpenRouter, or with your own OpenAI-compatible server. Add it now, or later in Settings.',
-  'onboarding.protectionTitle': 'Browse without the clutter',
-  'onboarding.protectionLead': 'Choose how Qutai protects you.',
   'onboarding.protectAllHint':
     'Blocks ads, trackers and video ads, and hides cookie banners. When on, Qutai downloads filter lists (EasyList, EasyPrivacy) from their publishers.',
   'onboarding.protectionDetails': 'Each of these has its own switch in Settings › Privacy and security.',

@@ -1883,8 +1883,6 @@ export const tr: Record<keyof typeof en, string> = {
   'onboarding.aiTitle': 'Yapay zekânızı bağlayın',
   'onboarding.aiLead':
     'Qutai, Anthropic, OpenAI, Google veya OpenRouter’dan alacağınız kendi anahtarınızla ya da kendi OpenAI uyumlu sunucunuzla çalışır. Şimdi ya da daha sonra Ayarlar’dan ekleyebilirsiniz.',
-  'onboarding.protectionTitle': 'Reklamsız, sade gezinme',
-  'onboarding.protectionLead': 'Qutai’ın sizi nasıl koruyacağını seçin.',
   'onboarding.protectAllHint':
     'Reklamları, izleyicileri ve video reklamlarını engeller, çerez bildirimlerini gizler. Açıkken Qutai filtre listelerini (EasyList, EasyPrivacy) yayıncılarından indirir.',
   'onboarding.protectionDetails': 'Bunları tek tek açıp kapatmak isterseniz Ayarlar › Gizlilik ve güvenlik bölümüne bakabilirsiniz.',

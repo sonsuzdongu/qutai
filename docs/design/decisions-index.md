@@ -187,7 +187,7 @@ Moved to Details (ids retired, not reused): `AI-3`, `AI-20`, `AI-23`, `AI-10`, `
 | `DATA-33` | iOS/iPadOS/Mac tabs end their User-Agent like Safari on that device, with the system's Safari version; desktop-site mode uses the real Safari/Chrome versions; never a Qutai string. | Owner | 2026-11-25 |
 | `DATA-34` | Android's User-Agent comes from the system's WebView in one fixed form; a page can't write into it (older builds: only a slightly newer version, once per run). | Default | 2026-11-26 |
 | `DATA-35` | Settings › Privacy and security › User agent: shows the tabs' User-Agent, editable, one button back to the default; not for desktop-site tabs, Qutai's server or other web views; applies from the next page load; stays with the phone. | Owner | 2026-12-01 |
-| `DATA-36` | "Tell sites not to sell or share my data": pages read navigator.globalPrivacyControl as true (off by default); no Sec-GPC header, the web views can't add one to every request. | Owner | 2026-12-01 |
+| `DATA-36` | "Tell sites not to sell or share my data": pages read navigator.globalPrivacyControl as true (on by default from 0.1.43; a stored choice is kept); no Sec-GPC header, the web views can't add one to every request. | Owner | 2026-12-01 |
 | `DATA-37` | Tried and removed: turning on Media Source Extensions in web views on a Mac. An iPad app's WebKit on a Mac exposes no MediaSource whatever the setting (seven settings tried on the Mac), so YouTube after a reload stays a known limit; the non-public setting is gone after 0.1.41. | Owner | 2026-12-01 |
 | `DATA-38` | Mac (no Media Source in the web view): a YouTube watch page opened by address or reloaded plays; a page script asks the site for its own navigation to the same video once the player has given up, then puts the address back. Nothing where Media Source exists. | Owner | 2026-12-01 |
 
@@ -956,6 +956,7 @@ Moved to Details (ids retired, not reused): `LANG-4`, `LANG-11`, `LANG-12`, `LAN
 | `UI-89` | Mac and iPad keyboard: ⌘E opens or closes the assistant panel like a tap on the Qutai button, also with the button hidden; not behind the app lock or a full screen. | Owner | 2026-11-26 |
 | `UI-90` | Mac only: the address bar and the tab strip are taller with larger text (field 44 pt and 17 pt text, tabs 42 pt and 15 pt), because macOS draws the app at 77%. | Owner | 2026-12-01 |
 | `UI-91` | Address bar inline completion (iPhone, iPad, Mac, Android): the rest of the first history or bookmark address starting with the typed text is filled in as a selection; typing continues, Return goes there, Backspace removes it; never for searches, pasted text or while a keyboard composes. | Owner | 2026-12-01 |
+| `UI-92` | Tab strip: a tab in a group shows its site icon alone (40 pt, no title, no ×), like a pinned tab; other tabs unchanged. | Owner | 2026-12-01 |
 
 Moved to Details (ids retired, not reused): `UI-2`, `UI-3`, `UI-5`, `UI-6`, `UI-7`, `UI-8`, `UI-11`, `UI-13`, `UI-20`
 
@@ -1038,6 +1039,7 @@ Moved to Details (ids retired, not reused): `WORK-4`, `WORK-8`, `WORK-11`, `WORK
 | `INTRO-39` | Get-to-know-you only with an AI and nothing known (no saved memory); after an AI is set up later, one dialog "Help me get to know you", after the restore offer, never with memory off or incognito, never repeated. | Owner | 2026-11-30 |
 | `INTRO-40` | First-run setup has no legal screen: the welcome screen holds the privacy and terms links and the "I have read and accept" checkbox; a later legal update still asks on the legal screen alone. | Owner | 2026-11-30 |
 | `INTRO-41` | Pro builds: the AI step starts with neither Qutai Credits nor the own key open; the button reads "Choose" and is disabled until one is picked; "Decide later" still goes on. | Owner | 2026-11-30 |
+| `INTRO-42` | No AI set up: setup ends at the AI step; "What Qutai may use" (permissions and the blocking switch) is shown only with an AI set up, blocking keeps its default (on). Changes `INTRO-35`, `INTRO-38`. | Owner | 2026-12-01 |
 | `INTRO-32` | iOS: Settings › About (was Search, `UI-58`) has no "Make Qutai your default browser" row until Apple grants the web-browser entitlement; Android unchanged. | Owner | 2026-11-21 |
 | `INTRO-31` | The city question has "Use my location" wherever setup asks it; the permission only on that tap; district, city… | Owner | 2026-11-20 |
 | `INTRO-30` | Setup has no "Make Qutai your default browser" step; protection is the last step; the option is in Settings › About since `UI-58` (was Search). | Owner | 2026-11-20 |

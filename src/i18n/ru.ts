@@ -1889,8 +1889,6 @@ export const ru: Record<keyof typeof en, string> = {
   'onboarding.aiTitle': 'Подключите ИИ',
   'onboarding.aiLead':
     'Qutai работает с вашим собственным ключом от Anthropic, OpenAI, Google или OpenRouter либо с вашим собственным OpenAI-совместимым сервером. Добавьте его сейчас или позже в настройках.',
-  'onboarding.protectionTitle': 'Без лишнего на страницах',
-  'onboarding.protectionLead': 'Выберите, как Qutai будет вас защищать.',
   'onboarding.protectAllHint':
     'Блокирует рекламу, трекеры и видеорекламу, скрывает баннеры о cookie. Если включено, Qutai загружает списки фильтров (EasyList, EasyPrivacy) у их издателей.',
   'onboarding.protectionDetails': 'У каждой из этих функций есть свой переключатель в разделе Настройки › Конфиденциальность и безопасность.',

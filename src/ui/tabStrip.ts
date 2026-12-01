@@ -70,6 +70,19 @@ export function stripTabWidth(room: number, tabs: number): number {
   return Math.max(STRIP_TAB_MIN, Math.min(STRIP_TAB_MAX, Math.floor(room / tabs)));
 }
 
+/** A tab that belongs to a group: its site icon alone, like a pinned tab in a desktop browser (UI-92). */
+export const STRIP_TAB_COMPACT = 40;
+
+/**
+ * The strip's tab widths: tabs in a group are icon-only at STRIP_TAB_COMPACT, and the other tabs share the room that
+ * is left (between STRIP_TAB_MIN and STRIP_TAB_MAX, as before).
+ */
+export function stripWidths(room: number, items: StripItem[]): { tab: number; compact: number } {
+  const tabs = items.filter((i) => i.kind === 'tab');
+  const compact = tabs.filter((i) => i.kind === 'tab' && i.groupColor !== null).length;
+  return { tab: stripTabWidth(room - compact * STRIP_TAB_COMPACT, tabs.length - compact), compact: STRIP_TAB_COMPACT };
+}
+
 export type StripTabIn = { id: string; groupId?: string | null };
 export type StripGroupIn = {
   id: string;

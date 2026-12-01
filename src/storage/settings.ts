@@ -91,7 +91,7 @@ export type Settings = {
   httpsOnly: boolean;
   /**
    * "Tell sites not to sell or share my data": pages read navigator.globalPrivacyControl as true (DATA-36,
-   * browser/privacySignal.ts). Off by default.
+   * browser/privacySignal.ts). On by default (owner, 1 Dec 2026): on unless the user turned it off.
    */
   globalPrivacyControl: boolean;
   /** Block third-party cookies (Android; iOS blocks them anyway). */
@@ -194,7 +194,7 @@ export const DEFAULT_SETTINGS: Settings = {
   devTools: devToolsFor(null, isIosAppOnMac),
   haptics: true,
   httpsOnly: false,
-  globalPrivacyControl: false,
+  globalPrivacyControl: true,
   blockThirdPartyCookies: true,
   appLock: false,
   incognitoLock: false,
@@ -469,7 +469,7 @@ export async function loadSettings(): Promise<Settings> {
     devTools: devToolsFor(devTools, isIosAppOnMac),
     haptics: haptics !== 'false',
     httpsOnly: httpsOnly === 'true',
-    globalPrivacyControl: globalPrivacyControl === 'true',
+    globalPrivacyControl: globalPrivacyControl !== 'false',
     blockThirdPartyCookies: blockThirdPartyCookies !== 'false',
     appLock: appLock === 'true',
     incognitoLock: incognitoLock === 'true',

@@ -1885,8 +1885,6 @@ export const es: Record<keyof typeof en, string> = {
   'onboarding.acceptCheck': 'He leído y acepto la Política de privacidad y las Condiciones de uso',
   'onboarding.aiTitle': 'Conecta tu IA',
   'onboarding.aiLead': 'Qutai funciona con tu propia clave de Anthropic, OpenAI, Google u OpenRouter, o con tu propio servidor compatible con OpenAI. Agrégala ahora o más tarde en Configuración.',
-  'onboarding.protectionTitle': 'Navega sin distracciones',
-  'onboarding.protectionLead': 'Elige cómo te protege Qutai.',
   'onboarding.protectAllHint':
     'Bloquea anuncios, rastreadores y anuncios de vídeo, y oculta los avisos de cookies. Si está activado, Qutai descarga listas de filtros (EasyList, EasyPrivacy) desde sus editores.',
   'onboarding.protectionDetails': 'Cada una de estas opciones tiene su propio interruptor en Configuración › Privacidad y seguridad.',

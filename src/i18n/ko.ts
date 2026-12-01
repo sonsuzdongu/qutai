@@ -1888,8 +1888,6 @@ export const ko: Record<keyof typeof en, string> = {
   'onboarding.aiTitle': 'AI 연결',
   'onboarding.aiLead':
     'Qutai는 Anthropic, OpenAI, Google, OpenRouter의 개인 키나 자체 OpenAI 호환 서버로 작동합니다. 지금 추가하거나 나중에 설정에서 추가하세요.',
-  'onboarding.protectionTitle': '깔끔하게 브라우징',
-  'onboarding.protectionLead': 'Qutai의 보호 방식을 선택하세요.',
   'onboarding.protectAllHint':
     '광고, 추적기, 동영상 광고를 차단하고 쿠키 배너를 숨깁니다. 켜면 Qutai가 게시자로부터 필터 목록(EasyList, EasyPrivacy)을 다운로드합니다.',
   'onboarding.protectionDetails': '각 기능은 설정 › 개인정보 보호 및 보안에서 따로 켜고 끌 수 있습니다.',

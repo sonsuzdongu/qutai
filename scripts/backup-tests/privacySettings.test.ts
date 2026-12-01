@@ -9,19 +9,21 @@ import { backupSettings, mergeSettings } from '../../src/backup/backup.ts';
 const base = { app: 'qutai', payloadVersion: PAYLOAD_VERSION, createdAt: 1, appVersion: '0.1.40', schemaVersion: 1 };
 const roundTrip = (rest: object) => parseBackup(serializeBackup({ ...base, ...rest } as BackupPayload));
 
-test('the privacy signal is off by default and restored from a backup', () => {
-  assert.equal(DEFAULT_SETTINGS.globalPrivacyControl, false);
-  const on: Settings = { ...DEFAULT_SETTINGS, globalPrivacyControl: true };
-  const backup = roundTrip({ settings: backupSettings(on) });
-  assert.equal(mergeSettings(DEFAULT_SETTINGS, backup, 'replace', false).globalPrivacyControl, true);
-  assert.equal(mergeSettings(DEFAULT_SETTINGS, backup, 'merge', false).globalPrivacyControl, true);
+test('the privacy signal is on by default (owner, 1 Dec 2026) and a backup with it off turns it off', () => {
+  assert.equal(DEFAULT_SETTINGS.globalPrivacyControl, true);
+  const off: Settings = { ...DEFAULT_SETTINGS, globalPrivacyControl: false };
+  const backup = roundTrip({ settings: backupSettings(off) });
+  assert.equal(mergeSettings(DEFAULT_SETTINGS, backup, 'replace', false).globalPrivacyControl, false);
+  assert.equal(mergeSettings(DEFAULT_SETTINGS, backup, 'merge', false).globalPrivacyControl, false);
 });
 
 test('a backup made before the signal existed leaves this phone’s choice', () => {
   const old = { ...backupSettings(DEFAULT_SETTINGS) } as Record<string, unknown>;
   delete old.globalPrivacyControl;
-  const phone: Settings = { ...DEFAULT_SETTINGS, globalPrivacyControl: true };
-  assert.equal(mergeSettings(phone, roundTrip({ settings: old }), 'replace', false).globalPrivacyControl, true);
+  for (const choice of [true, false]) {
+    const phone: Settings = { ...DEFAULT_SETTINGS, globalPrivacyControl: choice };
+    assert.equal(mergeSettings(phone, roundTrip({ settings: old }), 'replace', false).globalPrivacyControl, choice);
+  }
 });
 
 test('JavaScript-off sites round trip, checked like any host from a file', () => {

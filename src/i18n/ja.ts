@@ -1890,8 +1890,6 @@ export const ja: Record<keyof typeof en, string> = {
   'onboarding.aiTitle': 'AI を接続',
   'onboarding.aiLead':
     'Qutai は、Anthropic、OpenAI、Google、OpenRouter のご自身のキー、またはご自身の OpenAI 互換サーバーで動作します。今すぐ追加するか、後で設定から追加してください。',
-  'onboarding.protectionTitle': 'すっきりとしたブラウジング',
-  'onboarding.protectionLead': 'Qutai による保護の方法を選んでください。',
   'onboarding.protectAllHint':
     '広告、トラッカー、動画広告をブロックし、Cookie バナーを非表示にします。オンにすると、Qutai は各公開元からフィルタリスト（EasyList、EasyPrivacy）をダウンロードします。',
   'onboarding.protectionDetails': 'それぞれ「設定 › プライバシーとセキュリティ」で個別に切り替えられます。',
