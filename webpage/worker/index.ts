@@ -13,6 +13,7 @@
  */
 import { INTENT_PATH, intentConfig, intentPage } from './intent';
 import { pickLanguage } from './language';
+import { withRange } from './range';
 import { wellKnown, type WellKnownEnv } from './wellKnown';
 
 interface Env extends WellKnownEnv {
@@ -36,6 +37,8 @@ export default {
       if (!file.ok) return file;
       return new Response(await file.text(), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     }
+    // The home page films: Safari needs 206 answers to Range requests, which the static assets don't give (worker/range.ts).
+    if (url.pathname.startsWith('/video/')) return withRange(request, await env.ASSETS.fetch(request));
     if (url.pathname === INTENT_PATH || url.pathname === `${INTENT_PATH}/`) {
       if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
       return intentPage(request, intentConfig(env));

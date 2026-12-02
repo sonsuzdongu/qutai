@@ -2,6 +2,7 @@
 import { readFile, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { pickLanguage } from '../worker/language.ts';
+import { withRange } from '../worker/range.ts';
 import { policyFromApp, termsFromApp } from './make-legal.mjs';
 
 const dist = fileURLToPath(new URL('../dist/client/', import.meta.url));
@@ -31,6 +32,29 @@ const cases = [
 for (const [cookie, header, want] of cases) {
   const got = pickLanguage(cookie, header);
   expect(got === want, `pickLanguage(${JSON.stringify(cookie)}, ${JSON.stringify(header)}) = ${got}, want ${want}`);
+}
+
+// Byte ranges for the films (WEB-21): Safari plays video only with 206 answers.
+{
+  const file = () => new Response(new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]), { headers: { 'Content-Type': 'video/mp4' } });
+  const ask = (range, method = 'GET') => withRange(new Request('https://x/video/a.mp4', { method, headers: range ? { Range: range } : {} }), file());
+  const bytes = async (r) => Array.from(new Uint8Array(await r.arrayBuffer()));
+  let r = await ask('bytes=0-1');
+  expect(r.status === 206 && r.headers.get('Content-Range') === 'bytes 0-1/10' && (await bytes(r)).join() === '0,1', 'range bytes=0-1');
+  r = await ask('bytes=8-');
+  expect(r.status === 206 && (await bytes(r)).join() === '8,9', 'range bytes=8-');
+  r = await ask('bytes=-3');
+  expect(r.status === 206 && r.headers.get('Content-Range') === 'bytes 7-9/10', 'range bytes=-3');
+  r = await ask('bytes=5-100');
+  expect(r.status === 206 && r.headers.get('Content-Range') === 'bytes 5-9/10', 'range past the end is cut');
+  r = await ask('bytes=10-');
+  expect(r.status === 416 && r.headers.get('Content-Range') === 'bytes */10', 'range from the end gets 416');
+  r = await ask(null);
+  expect(r.status === 200 && r.headers.get('Accept-Ranges') === 'bytes' && (await bytes(r)).length === 10, 'no range: whole file');
+  r = await ask('bytes=0-1,4-5');
+  expect(r.status === 200, 'several ranges: whole file');
+  const wrangler = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
+  expect(wrangler.includes('"/video/*"'), 'wrangler run_worker_first has /video/*');
 }
 
 // The prerendered pages.
