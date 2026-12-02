@@ -421,6 +421,8 @@ export function Beta() {
         </a>
       </p>
       <p className="beta-note">{t('beta.note')}</p>
+      {/* On a Mac, pages get no camera, microphone or WebRTC (WPERM-23, WEB-20). */}
+      <p className="beta-note beta-mac">{t('beta.mac')}</p>
     </div>
   );
 }

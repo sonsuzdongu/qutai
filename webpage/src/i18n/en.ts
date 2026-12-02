@@ -319,6 +319,8 @@ export const en = {
   'beta.step2': 'On that device, open the invitation link below and tap Accept, then Install.',
   'beta.step3': 'Qutai appears like any other app. TestFlight offers each new beta version, and you can send feedback and screenshots from it.',
   'beta.link': 'Open the TestFlight invitation',
+  'beta.mac':
+    'One thing to know on a Mac: websites can’t use the microphone or the camera there, so voice and video calls in web pages, and other site features that need them, don’t work. This comes from the browser engine Apple gives iPhone and iPad apps on a Mac, so Qutai can’t turn it on. Talking to Qutai’s assistant still works, and on iPhone and iPad sites can use both as usual.',
   'beta.note': 'Each beta version stops working 90 days after it’s released, so keep Qutai updated in TestFlight. On a Mac, Qutai needs Apple silicon.',
   'oss.kicker': 'Open source',
   'oss.title': 'Read every line. Build it yourself.',

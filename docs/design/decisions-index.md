@@ -1446,6 +1446,7 @@ Moved to Details (ids retired, not reused): `LEGAL-16`, `LEGAL-17`
 | `WEB-17` | SEO and GEO: an agentic-browser guide with FAQ data, a Qutai vs … page per competitor from the table, `/llms.txt`, offers in JSON-LD… | Owner | 2026-11-26 |
 | `WEB-18` | The reviewers' videos under `/review/` are served noindex: reachable by link, not in search results. | Default | 2026-11-26 |
 | `WEB-19` | Short home page: the assistant that knows you, ad blocking with video ads, planning with calendar, reminders and contacts; then the comparison, a link to `/<lang>/more/` (the old home page) and the download block; plain, conversational copy. | Owner | 2026-11-30 |
+| `WEB-20` | The beta box says that on a Mac websites can't use the microphone or camera (calls in pages don't work; Apple's engine, not fixable by Qutai); Qutai's own voice input works; iPhone and iPad are fine. | Owner | 2026-12-02 |
 
 Moved to Details (ids retired, not reused): `WEB-3`, `WEB-10`
 

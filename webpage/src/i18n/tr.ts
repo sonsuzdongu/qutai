@@ -327,6 +327,8 @@ export const tr: Messages = {
   'beta.step2': 'Aynı cihazda aşağıdaki davet bağlantısını açın, önce Kabul Et’e, sonra Yükle’ye dokunun.',
   'beta.step3': 'Qutai diğer uygulamalar gibi görünür. Her yeni beta sürümü TestFlight’a gelir. Geri bildiriminizi ve ekran görüntülerinizi de oradan gönderebilirsiniz.',
   'beta.link': 'TestFlight davetini açın',
+  'beta.mac':
+    'Mac’te bilmeniz gereken bir şey var: orada web siteleri mikrofonu ve kamerayı kullanamıyor. Bu yüzden sitelerdeki sesli ve görüntülü aramalar, mikrofon ya da kamera isteyen diğer özellikler Mac’te çalışmaz. Bunun sebebi Apple’ın Mac’te iPhone ve iPad uygulamalarına verdiği tarayıcı motoru; Qutai bunu açamıyor. Qutai’ın asistanıyla sesli konuşmak Mac’te de çalışır. iPhone ve iPad’de ise siteler mikrofonu ve kamerayı her zamanki gibi kullanabilir.',
   'beta.note': 'Her beta sürümü yayımlandıktan 90 gün sonra çalışmaz olur. Bu yüzden Qutai’ı TestFlight’tan güncel tutun. Mac’te Qutai için Apple silicon işlemci gerekir.',
   'oss.kicker': 'Açık kaynak',
   'oss.title': 'Her satırını okuyun, kendiniz derleyin.',
