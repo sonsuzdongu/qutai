@@ -1,5 +1,5 @@
 import { Comparison } from './components/Comparison';
-import { Download, Highlights, HomeHero, LearnMore } from './components/Home';
+import { Download, Film, Highlights, HomeHero, LearnMore } from './components/Home';
 import {
   Agent,
   BrowserFeatures,
@@ -42,6 +42,7 @@ export function App({ page = 'home' }: { page?: AppPage }) {
       <Header />
       <main id="main">
         <HomeHero />
+        <Film />
         <Highlights />
         <Comparison />
         <LearnMore />

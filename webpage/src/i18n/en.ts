@@ -58,6 +58,10 @@ export const en = {
   'home.chip2': 'Blocks ads, even in videos',
   'home.chip3': 'Plans around your calendar',
 
+  'home.film.kicker': 'In 74 seconds',
+  'home.film.title': 'See Qutai at work.',
+  'home.film.note': 'The sites and people in the film are made-up examples, and some parts are sped up.',
+
   'home.assistant.kicker': 'An assistant that knows you',
   'home.assistant.title': 'Tell it once. It handles the rest.',
   'home.assistant.body':

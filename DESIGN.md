@@ -19,6 +19,7 @@ Last updated: 2026-12-01
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-02:** Website: the home page shows the new promo film under the opening, Turkish or English by page, with a note that its sites and people are made-up examples; the site serves small web copies that load only when played (`WEB-21`; owner: "bu 16x9 videoları … ana sayfada güzel bir yere koysun").
 - **2026-12-02:** Website: the beta box on the home page says that in Qutai on a Mac websites can't use the microphone or the camera, so calls in web pages don't work there, while talking to the assistant does (`WEB-20`, `WPERM-23`; owner: "ana sayfaya mac sürümü için bir not eklesin").
 - **2026-12-02:** Recorded a known limit: on a Mac pages have no camera, microphone or WebRTC at all (measured; nothing to turn on) (`WPERM-23`; owner's report).
 - **2026-12-02:** Backups carry the server backup's choices (daily backup, Wi-Fi only, what goes in); a restore from the account's server backup keeps the password that opened it when none is kept (`BACK-24`, `BACK-25`; owner).

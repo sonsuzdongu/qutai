@@ -58,6 +58,10 @@ export const tr: Messages = {
   'home.chip2': 'Reklamsız gezinti, videolarda bile',
   'home.chip3': 'Takviminize göre plan yapar',
 
+  'home.film.kicker': '74 saniyede Qutai',
+  'home.film.title': 'Qutai’ı iş başında görün.',
+  'home.film.note': 'Filmdeki siteler ve kişiler hayalî örnekler; bazı bölümler hızlandırıldı.',
+
   'home.assistant.kicker': 'Sizi tanıyan asistan',
   'home.assistant.title': 'Bir kez anlatın, gerisini o halletsin.',
   'home.assistant.body':

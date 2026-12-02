@@ -152,3 +152,33 @@ export function Download() {
     </section>
   );
 }
+
+/** The promo film (WEB-21): the visitor's language, loaded only when played; the poster is the only thing fetched up front. */
+export function Film() {
+  const { t, lang } = useI18n();
+  return (
+    <section id="film" className="section film" aria-labelledby="film-title">
+      <div className="section-head reveal">
+        <p className="kicker">{t('home.film.kicker')}</p>
+        <h2 id="film-title">{t('home.film.title')}</h2>
+      </div>
+      <div className="film-frame reveal">
+        <video
+          controls
+          playsInline
+          preload="none"
+          poster={`/video/qutai-film-${lang}.jpg`}
+          width={1280}
+          height={720}
+          aria-describedby="film-note"
+        >
+          <source src={`/video/qutai-film-${lang}.mp4`} type="video/mp4" />
+        </video>
+      </div>
+      <p id="film-note" className="film-note">
+        {t('home.film.note')}
+      </p>
+    </section>
+  );
+}
+
