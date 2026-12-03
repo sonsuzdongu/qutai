@@ -31,7 +31,7 @@ import { chooseSetupLanguage, setupLanguageAvailable, setupLanguageStart } from 
 import { noteAcceptedLegalVersion } from '../legal/accepted';
 import { LEGAL_VERSION, LegalKind } from '../legal/documents';
 import { markIntroOffered } from '../intro/offerStore';
-import { protectionOn, setProtection, setupSteps } from '../onboarding/steps';
+import { protectionOn, setProtection, setupBlurIntensity, setupSteps } from '../onboarding/steps';
 import { getDb } from '../storage/db';
 import { listMemories } from '../storage/memory';
 import type { Settings } from '../storage/settings';
@@ -115,7 +115,8 @@ export function Onboarding({ settings, legalOnly = false, permissionsOnly = fals
   const [switching, setSwitching] = useState(false);
   const reduceMotion = useReducedMotion();
   const blur = useSharedValue(0);
-  const blurProps = useAnimatedProps(() => ({ intensity: blur.value }));
+  // The strength never reaches 0 while the layer is mounted: Android 12 to 14 crash on a blur of radius 0 (`INTRO-44`).
+  const blurProps = useAnimatedProps(() => ({ intensity: setupBlurIntensity(blur.value) }));
   // The layer fades in with the blur rather than appearing at once (that jump read as a flicker).
   const blurStyle = useAnimatedStyle(() => ({
     opacity: Math.min(1, blur.value / 12),

@@ -69,3 +69,17 @@ export function protectionOn(settings: Protection, android: boolean): boolean {
 export function setProtection(on: boolean, android: boolean): Partial<Protection> {
   return Object.fromEntries(protectionKeys(android).map((key) => [key, on]));
 }
+
+/**
+ * The lowest blur strength the layer over setup is ever given (`INTRO-44`). Never 0: on Android 12, 13 and 14 the
+ * system cannot build a blur of radius 0 ("nativePtr is null"), and expo-blur hands the strength to it unchecked when
+ * it connects the layer to what it blurs, which crashes the app at the next frame. At this strength the layer is
+ * fully transparent (its opacity follows the animation, not this floor), so nothing shows.
+ */
+export const SETUP_BLUR_FLOOR = 1;
+
+/** The blur strength for an animation value: the value, but never under the floor (also for a value that is not a number). */
+export function setupBlurIntensity(value: number): number {
+  'worklet';
+  return value > SETUP_BLUR_FLOOR ? value : SETUP_BLUR_FLOOR;
+}

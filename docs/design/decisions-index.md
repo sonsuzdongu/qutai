@@ -1064,6 +1064,7 @@ Moved to Details (ids retired, not reused): `WORK-4`, `WORK-8`, `WORK-11`, `WORK
 | `INTRO-41` | Pro builds: the AI step starts with neither Qutai Credits nor the own key open; the button reads "Choose" and is disabled until one is picked; "Decide later" still goes on. | Owner | 2026-11-30 |
 | `INTRO-42` | No AI set up: setup ends at the AI step; "What Qutai may use" (permissions and the blocking switch) is shown only with an AI set up, blocking keeps its default (on). Changes `INTRO-35`, `INTRO-38`. | Owner | 2026-12-01 |
 | `INTRO-43` | Setup ended by a restore from the account's backup: "What Qutai may use" comes on its own at the next start, before the browser (a phone-only pending flag). | Owner | 2026-12-02 |
+| `INTRO-44` | The blur over setup never gets a strength of 0 (floor 1, at opacity 0): Android 12 to 14 crash on a blur of radius 0 ("nativePtr is null"), and expo-blur does not guard it when it connects the layer. | Implementing session | 2026-12-03 |
 | `INTRO-32` | iOS: Settings › About (was Search, `UI-58`) has no "Make Qutai your default browser" row until Apple grants the web-browser entitlement; Android unchanged. | Owner | 2026-11-21 |
 | `INTRO-31` | The city question has "Use my location" wherever setup asks it; the permission only on that tap; district, city… | Owner | 2026-11-20 |
 | `INTRO-30` | Setup has no "Make Qutai your default browser" step; protection is the last step; the option is in Settings › About since `UI-58` (was Search). | Owner | 2026-11-20 |

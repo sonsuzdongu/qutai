@@ -2,7 +2,15 @@
 // and the defaults setup no longer asks about. Server-free.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ALL_STEPS, protectionOn, setProtection, setupSteps, type SetupFacts } from '../../src/onboarding/steps.ts';
+import {
+  ALL_STEPS,
+  protectionOn,
+  SETUP_BLUR_FLOOR,
+  setProtection,
+  setupBlurIntensity,
+  setupSteps,
+  type SetupFacts,
+} from '../../src/onboarding/steps.ts';
 import { DEFAULT_SETTINGS } from '../../src/storage/settings.ts';
 
 const AI: SetupFacts = { aiSetUp: true, memoryEnabled: true, known: false, languageChoice: true };
@@ -88,4 +96,15 @@ test('the pending permissions step is the phone\'s own: never in a backup, off b
   const { BACKUP_POLICY } = await import('../../src/backup/backup.ts');
   assert.equal(BACKUP_POLICY.permissionsPending, 'phone');
   assert.equal(DEFAULT_SETTINGS.permissionsPending, false);
+});
+
+test('the blur over setup is never given a strength of 0, which crashes Android 12 to 14 (INTRO-44)', () => {
+  assert.ok(SETUP_BLUR_FLOOR > 0);
+  // Where the animation rests, and whatever else it could hand over.
+  for (const value of [0, -0, -3, 0.0001, SETUP_BLUR_FLOOR, Number.NaN, Number.NEGATIVE_INFINITY]) {
+    assert.equal(setupBlurIntensity(value), SETUP_BLUR_FLOOR);
+  }
+  // Above the floor the animation's value is used as it is.
+  assert.equal(setupBlurIntensity(12), 12);
+  assert.equal(setupBlurIntensity(45), 45);
 });

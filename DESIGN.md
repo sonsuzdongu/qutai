@@ -14,11 +14,12 @@ for the map, then only the area files you need; never load all of them at once.
 
 ## Changelog
 
-Last updated: 2026-12-01
+Last updated: 2026-12-03
 
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-03:** Android crash fixed: the blur over setup is never given a strength of 0, which Android 12, 13 and 14 cannot build ("nativePtr is null" while drawing); it rests at strength 1 and opacity 0, so nothing looks different (`INTRO-44`; crash report from the field).
 - **2026-12-02:** Website: the films are served by the Worker with byte ranges (206), since the static assets sent the whole file to every Range request and Safari on iPhone, iPad and Mac won't play video without them (`WEB-21`).
 - **2026-12-02:** Website: the home page shows the new promo film under the opening, Turkish or English by page, with a note that its sites and people are made-up examples; the site serves small web copies that load only when played (`WEB-21`; owner: "bu 16x9 videoları … ana sayfada güzel bir yere koysun").
 - **2026-12-02:** Website: the beta box on the home page says that in Qutai on a Mac websites can't use the microphone or the camera, so calls in web pages don't work there, while talking to the assistant does (`WEB-20`, `WPERM-23`; owner: "ana sayfaya mac sürümü için bir not eklesin").
