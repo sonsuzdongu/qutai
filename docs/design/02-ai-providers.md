@@ -22,7 +22,7 @@ that change a request (model per chat, streaming, web search, the custom endpoin
 4. **Model per chat:** the model name under the panel's title opens a sheet; "use Gemini for this chat" sets a provider
    and model for this conversation only. Settings keeps the default. A task already running keeps its model.
 5. **Streaming:** Anthropic, OpenAI and OpenRouter answers appear as they are written. Gemini does so only with
-   Settings › Assistant › "Stream Gemini responses (experimental)", off by default.
+   Settings › Assistant › "Stream Gemini responses", off by default.
 6. **Web search** (Settings › Assistant › AI search, on by default): the assistant may use the provider's own search
    (Anthropic web search, OpenAI web search, Google Search for Gemini). Each search is billed to the user's key.
    OpenRouter and the custom endpoint have none; there the assistant searches in the browser.
@@ -51,7 +51,7 @@ that change a request (model per chat, streaming, web search, the custom endpoin
   Status: Owner, 2026-11-16; changed by the owner 2026-11-20 (`CRED-39`) · Why: see [section 34](34-credits-and-relay.md) · Source: README › Qutai Credits › Tiers; 6aa2efe
 - **`AI-9`** A conversation's own model is saved with the conversation, read when a message is sent (so a running task keeps its model) and cleared by "New chat"; it never changes the default in Settings.
   Status: Default (manager or implementing session; open to change) · Why: reason not recorded · Source: src/chat/Conversation.ts (model); d09f015
-- **`AI-13`** Today Gemini streams only with "Stream Gemini responses (experimental)" on (off by default); a broken stream, or a request the API rejects as such (400, 404, 405, 415, 422), is repeated once without streaming, but not a refusal that has nothing to do with streaming (the key, the quota, the rate limit, a server error already retried: a second request may be billed, 26 Nov 2026); a refusal over a thought signature after a streamed answer is repeated once as text and turns Gemini streaming off until the app restarts.
+- **`AI-13`** Today Gemini streams only with "Stream Gemini responses" on (off by default); a broken stream, or a request the API rejects as such (400, 404, 405, 415, 422), is repeated once without streaming, but not a refusal that has nothing to do with streaming (the key, the quota, the rate limit, a server error already retried: a second request may be billed, 26 Nov 2026); a refusal over a thought signature after a streamed answer is repeated once as text and turns Gemini streaming off until the app restarts. The label lost its "(experimental)" tag on 6 Dec 2026 (App Store review audit, guideline 2.2); the default stays off.
   Status: Waiting for the owner ([TODO.md](../../TODO.md#assistant): "decide whether streaming becomes the default for Gemini") · Why: rebuilding thought signatures from pieces "is not fully defined in the documentation"; not yet tried against the live service · Source: 632472a, f2204eb; src/ai/geminiStream.ts
 - **`AI-14`** AI search is on by default and can be turned off in Settings › Assistant; when off, neither the search tool nor its instructions are sent.
   Status: Owner, date not recorded (ROADMAP.md › 5. Decisions) · Why: each search costs extra on the user's own key · Enforced: In the app: src/agent/runAgent.ts (systemPrompt adds the search part only with webSearch); each adapter adds the tool only when req.webSearch · Source: ROADMAP.md › 5. Decisions; 7cab11d

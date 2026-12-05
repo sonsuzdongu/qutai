@@ -12,7 +12,7 @@ The open questions, in one place (each row says what the app does today).
 
 | Id | Today | Area |
 |---|---|---|
-| `AI-13` | Today Gemini streams only with "Stream Gemini responses (experimental)" on (off by default); a broken stream is repeated once without… | [2](02-ai-providers.md) |
+| `AI-13` | Today Gemini streams only with "Stream Gemini responses" on (off by default); a broken stream is repeated once without… | [2](02-ai-providers.md) |
 | `AI-27` | Today one such hold lasts at most 3 minutes on Android. | [2](02-ai-providers.md) |
 | `AI-28` | Today there is no hold for incognito conversations on Android; iOS holds them (its background time is invisible). | [2](02-ai-providers.md) |
 | `DATA-7` | Today new backups use scrypt N = 2^14, r = 8, p = 1 (16 MiB). | [3](03-data-on-the-phone.md) |
@@ -122,7 +122,7 @@ Moved to Details (ids retired, not reused): `PROD-5`
 | `AI-7` | Qutai Credits can be used only while signed in and after the user accepted its notice once on this phone;… | Default |  |
 | `AI-8` | In credit mode the user picks no provider model and, since 20 Nov, no tier (changed; `CRED-39`). | Owner | 2026-11-16, changed 2026-11-20 |
 | `AI-9` | A conversation's own model is saved with the conversation, read when a message is sent (so a running task… | Default |  |
-| `AI-13` | Today Gemini streams only with "Stream Gemini responses (experimental)" on (off by default); a broken… | **Waiting** |  |
+| `AI-13` | Today Gemini streams only with "Stream Gemini responses" on (off by default); a broken… | **Waiting** |  |
 | `AI-14` | AI search is on by default and can be turned off in Settings › Assistant; when off, neither the search… | Owner | not recorded |
 | `AI-15` | Anthropic web search allows at most 5 searches per request, 20 in deep research. | Default |  |
 | `AI-16` | OpenRouter has no web search in Qutai; Settings shows a note. | Default |  |

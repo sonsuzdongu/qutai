@@ -655,7 +655,7 @@ function SettingsPages({
                 title={t('settings.devTools')}
                 hint={
                   Platform.OS === 'ios'
-                    ? `${t('settings.devToolsHint')} ${t('settings.devToolsIncognito')}`
+                    ? `${t('settings.devToolsHintIos')} ${t('settings.devToolsIncognito')}`
                     : t('settings.devToolsHint')
                 }
                 value={settings.devTools}
