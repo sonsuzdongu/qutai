@@ -1937,7 +1937,7 @@ export const ja: Record<keyof typeof en, string> = {
     '一部のスマートフォン（Honor、Huawei、Xiaomi、Samsung など）は、バッテリー節約のためにバックグラウンドのアプリを停止し、再生が途切れます。しばらくすると音声が止まる場合は、バッテリー設定で Qutai のバックグラウンド実行を許可してください。',
   'settings.backgroundPlaybackBatteryButton': 'Qutai のアプリ設定を開く',
   'settings.pictureInPicture': 'ピクチャー イン ピクチャー',
-  'settings.pictureInPictureHint': 'ホーム画面に移動すると、再生中の動画（全画面でないものも含む）が小さなウィンドウに縮小されます。シークレット タブやアプリのロックがオンの間は使用できません。YouTube では Premium の場合のみ使用でき、それ以外の場合は音声が続きます。',
+  'settings.pictureInPictureHint': 'ホーム画面に移動すると、再生中の動画（全画面でないものも含む）が小さなウィンドウに縮小されます。シークレット タブやアプリのロックがオンの間は使用できません。',
   'playback.privateTab': 'シークレット タブ',
   'playback.channel': 'メディアの再生',
   'background.channel': 'アシスタントのタスク',

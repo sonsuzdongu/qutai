@@ -1925,7 +1925,7 @@ export const de: Record<keyof typeof en, string> = {
     'Manche Telefone (Honor, Huawei, Xiaomi, Samsung und andere) beenden Apps im Hintergrund, um Akku zu sparen, wodurch die Wiedergabe abbricht. Wenn der Ton nach einer Weile stoppt, erlauben Sie Qutai in den Akku-Einstellungen, im Hintergrund zu laufen.',
   'settings.backgroundPlaybackBatteryButton': 'App-Einstellungen von Qutai öffnen',
   'settings.pictureInPicture': 'Bild-im-Bild',
-  'settings.pictureInPictureHint': 'Ein laufendes Video schrumpft zu einem kleinen Fenster, wenn Sie zum Startbildschirm wechseln, auch wenn es nicht im Vollbild ist. Nicht für Inkognito-Tabs oder bei aktiver App-Sperre. YouTube erlaubt es nur mit Premium; sonst läuft der Ton weiter.',
+  'settings.pictureInPictureHint': 'Ein laufendes Video schrumpft zu einem kleinen Fenster, wenn Sie zum Startbildschirm wechseln, auch wenn es nicht im Vollbild ist. Nicht für Inkognito-Tabs oder bei aktiver App-Sperre.',
   'playback.privateTab': 'Privater Tab',
   'playback.channel': 'Medienwiedergabe',
   'background.channel': 'Assistentenaufgaben',

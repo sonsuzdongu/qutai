@@ -822,6 +822,7 @@ Moved to Details (ids retired, not reused): `DL-12`
 | `MEDIA-29` | "Let sites play videos with sound automatically", off by default: sound waits for a touch, muted autoplay plays (page script in every frame) | Default | 2026-11-24 |
 | `MEDIA-30` | Android: a wide full-screen video turns to landscape (sensor, also with auto-rotate off) and back on exit; iOS's own player already rotates | Default | 2026-11-24 |
 | `MEDIA-31` | A tab's playback nonce is never in a frame message or a name on `window`; frames use a one-way frame key and the real play() needs the play key. | Default | 2026-11-26 |
+| `MEDIA-32` | The Picture-in-picture hint in Settings names no site; the YouTube Premium sentence is gone in all ten languages, behaviour unchanged. | Owner | 2026-12-06 |
 
 Moved to Details (ids retired, not reused): `MEDIA-1`, `MEDIA-8`, `MEDIA-9`, `MEDIA-13`, `MEDIA-16`, `MEDIA-21`, `MEDIA-22`
 

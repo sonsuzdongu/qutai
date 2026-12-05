@@ -1937,7 +1937,7 @@ export const ptBR: Record<keyof typeof en, string> = {
     'Alguns celulares (Honor, Huawei, Xiaomi, Samsung e outros) param apps em segundo plano para economizar bateria, o que interrompe a reprodução. Se o som parar depois de um tempo, permita que o Qutai seja executado em segundo plano nas configurações de bateria dele.',
   'settings.backgroundPlaybackBatteryButton': 'Abrir as configurações do app Qutai',
   'settings.pictureInPicture': 'Picture-in-picture',
-  'settings.pictureInPictureHint': 'Um vídeo em reprodução encolhe para uma janela pequena quando você vai para a tela inicial, mesmo que não esteja em tela cheia. Não vale para guias anônimas nem com o bloqueio do app ativado. O YouTube só permite isso com o Premium; caso contrário, o som continua.',
+  'settings.pictureInPictureHint': 'Um vídeo em reprodução encolhe para uma janela pequena quando você vai para a tela inicial, mesmo que não esteja em tela cheia. Não vale para guias anônimas nem com o bloqueio do app ativado.',
   'playback.privateTab': 'Guia anônima',
   'playback.channel': 'Mídia em reprodução',
   'background.channel': 'Tarefas do assistente',

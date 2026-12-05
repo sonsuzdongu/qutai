@@ -1936,7 +1936,7 @@ export const fr: Record<keyof typeof en, string> = {
     'Certains téléphones (Honor, Huawei, Xiaomi, Samsung et d’autres) arrêtent les applications en arrière-plan pour économiser la batterie, ce qui coupe la lecture. Si le son s’arrête au bout d’un moment, autorisez Qutai à fonctionner en arrière-plan dans ses paramètres de batterie.',
   'settings.backgroundPlaybackBatteryButton': 'Ouvrir les paramètres de l’application Qutai',
   'settings.pictureInPicture': 'Image dans l’image',
-  'settings.pictureInPictureHint': 'Une vidéo en cours de lecture se réduit dans une petite fenêtre quand vous allez à l’écran d’accueil, même si elle n’est pas en plein écran. Pas pour les onglets privés ni quand le verrouillage de l’application est activé. YouTube ne le permet qu’avec Premium ; sinon, le son continue.',
+  'settings.pictureInPictureHint': 'Une vidéo en cours de lecture se réduit dans une petite fenêtre quand vous allez à l’écran d’accueil, même si elle n’est pas en plein écran. Pas pour les onglets privés ni quand le verrouillage de l’application est activé.',
   'playback.privateTab': 'Onglet privé',
   'playback.channel': 'Lecture de médias',
   'background.channel': 'Tâches de l’assistant',

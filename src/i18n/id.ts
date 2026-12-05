@@ -1936,7 +1936,7 @@ export const id: Record<keyof typeof en, string> = {
     'Beberapa ponsel (Honor, Huawei, Xiaomi, Samsung, dan lainnya) menghentikan aplikasi di latar belakang untuk menghemat baterai, sehingga pemutaran terputus. Jika suara berhenti setelah beberapa saat, izinkan Qutai berjalan di latar belakang di setelan baterainya.',
   'settings.backgroundPlaybackBatteryButton': 'Buka setelan aplikasi Qutai',
   'settings.pictureInPicture': 'Picture-in-picture',
-  'settings.pictureInPictureHint': 'Video yang sedang diputar mengecil menjadi jendela kecil saat Anda membuka layar utama, termasuk video yang tidak dalam layar penuh. Tidak untuk tab Samaran atau saat kunci aplikasi aktif. YouTube hanya mengizinkannya dengan Premium; jika tidak, suaranya tetap diputar.',
+  'settings.pictureInPictureHint': 'Video yang sedang diputar mengecil menjadi jendela kecil saat Anda membuka layar utama, termasuk video yang tidak dalam layar penuh. Tidak untuk tab Samaran atau saat kunci aplikasi aktif.',
   'playback.privateTab': 'Tab Samaran',
   'playback.channel': 'Media yang sedang diputar',
   'background.channel': 'Tugas asisten',

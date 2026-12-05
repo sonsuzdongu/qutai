@@ -1935,7 +1935,7 @@ export const ko: Record<keyof typeof en, string> = {
     '일부 휴대전화(Honor, Huawei, Xiaomi, Samsung 등)는 배터리를 절약하기 위해 백그라운드 앱을 중지하므로 재생이 끊깁니다. 잠시 후 소리가 멈추면 배터리 설정에서 Qutai가 백그라운드에서 실행되도록 허용하세요.',
   'settings.backgroundPlaybackBatteryButton': 'Qutai 앱 설정 열기',
   'settings.pictureInPicture': 'PIP 모드',
-  'settings.pictureInPictureHint': '홈 화면으로 이동하면 재생 중인 동영상이 전체 화면이 아니더라도 작은 창으로 축소됩니다. 시크릿 탭이나 앱 잠금이 켜져 있는 동안에는 사용할 수 없습니다. YouTube는 Premium에서만 허용하며, 그렇지 않으면 소리만 계속 재생됩니다.',
+  'settings.pictureInPictureHint': '홈 화면으로 이동하면 재생 중인 동영상이 전체 화면이 아니더라도 작은 창으로 축소됩니다. 시크릿 탭이나 앱 잠금이 켜져 있는 동안에는 사용할 수 없습니다.',
   'playback.privateTab': '시크릿 탭',
   'playback.channel': '미디어 재생',
   'background.channel': '어시스턴트 작업',

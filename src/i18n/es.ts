@@ -1932,7 +1932,7 @@ export const es: Record<keyof typeof en, string> = {
     'Algunos teléfonos (Honor, Huawei, Xiaomi, Samsung y otros) detienen las apps en segundo plano para ahorrar batería, lo que corta la reproducción. Si el sonido se detiene al cabo de un rato, permite que Qutai funcione en segundo plano en su configuración de batería.',
   'settings.backgroundPlaybackBatteryButton': 'Abrir la configuración de la app Qutai',
   'settings.pictureInPicture': 'Pantalla en pantalla',
-  'settings.pictureInPictureHint': 'Un video en reproducción se reduce a una ventana pequeña cuando vas a la pantalla de inicio, aunque no esté en pantalla completa. No en pestañas de incógnito ni con el bloqueo de la app activado. YouTube solo lo permite con Premium; si no, sigue el sonido.',
+  'settings.pictureInPictureHint': 'Un video en reproducción se reduce a una ventana pequeña cuando vas a la pantalla de inicio, aunque no esté en pantalla completa. No en pestañas de incógnito ni con el bloqueo de la app activado.',
   'playback.privateTab': 'Pestaña privada',
   'playback.channel': 'Reproducción multimedia',
   'background.channel': 'Tareas del asistente',
