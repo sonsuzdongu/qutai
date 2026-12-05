@@ -303,7 +303,7 @@ export const ptBR: LegalTranslation = {
             '• Os sites que você visita recebem o que qualquer navegador lhes envia, e os dados que você pede ao ' +
             'assistente para digitar neles (como seu nome ou endereço em um formulário).\n' +
             '• Com sua própria chave de API, sua mensagem e o conteúdo de que o assistente precisa (o texto da ' +
-            'página, capturas de tela quando ele olha uma página, arquivos e imagens que você anexa, o resultado de ' +
+            'página, capturas de tela quando ele olha uma página, arquivos e imagens que você anexa (como fotos da câmera ou da sua galeria), o resultado de ' +
             'um script que você aprovou em uma página, quando você pergunta sobre cookies seus nomes, sites e ' +
             'configurações, mas nunca seus valores, sua memória e suas instruções personalizadas) vão diretamente ' +
             'para o provedor de IA que você escolheu (Anthropic, OpenAI, Google, OpenRouter ou seu próprio ' +
@@ -312,7 +312,7 @@ export const ptBR: LegalTranslation = {
             'desfazer isso em Configurações › Assistente › “Permitido sem perguntar”); em conversas ' +
             'com guias anônimas, eles nunca são usados.\n' +
             '• Com os Qutai Credits, o mesmo conteúdo vai primeiro para o servidor do Qutai, que o repassa ao ' +
-            'provedor de IA (Anthropic, OpenAI ou Google) pela conta do próprio Qutai e envia a resposta de volta. O ' +
+            'provedor de IA (Anthropic) pela conta do próprio Qutai e envia a resposta de volta. O ' +
             'servidor do Qutai não armazena nem registra esse conteúdo. O app pergunta antes de você usar os Qutai ' +
             'Credits pela primeira vez.\n' +
             '• Se a pesquisa na web estiver ativada, o provedor de IA pode fazer pesquisas para você. As políticas ' +
@@ -383,7 +383,7 @@ export const ptBR: LegalTranslation = {
             'conta, o que foi pedido, quanto tempo levou e, para solicitações ao assistente, o modelo, os tokens e o ' +
             'custo). As empresas que tratam dados para o Qutai, cada uma sob sua própria política de ' +
             'privacidade, são: Cloudflare (o servidor), {{ios:Apple (login e a App Store), Google (login)|android:Google (login e o Google Play), Apple (login)}}, Mailjet (e-mails de ' +
-            'login), RevenueCat (compras) e, com os Qutai Credits, Anthropic, OpenAI e Google (a IA). Não ' +
+            'login), RevenueCat (compras) e, com os Qutai Credits, Anthropic (a IA). Não ' +
             'compartilhamos seus dados com mais ninguém, exceto quando a lei exige (por exemplo, uma ordem judicial) ' +
             'ou para proteger o Qutai e seus usuários contra fraudes e abusos.',
         },

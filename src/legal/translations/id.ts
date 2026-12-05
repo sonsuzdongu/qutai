@@ -292,7 +292,7 @@ export const id: LegalTranslation = {
             '• Situs web yang Anda kunjungi menerima apa yang dikirim browser mana pun kepada situs tersebut, serta ' +
             'detail yang Anda minta untuk diketikkan asisten ke dalamnya (seperti nama atau alamat Anda dalam ' +
             'formulir).\n• Dengan kunci API Anda sendiri, pesan Anda dan konten yang dibutuhkan asisten (teks ' +
-            'halaman, screenshot saat asisten melihat halaman, file dan gambar yang Anda lampirkan, hasil skrip yang ' +
+            'halaman, screenshot saat asisten melihat halaman, file dan gambar yang Anda lampirkan (misalnya foto dari kamera atau galeri foto Anda), hasil skrip yang ' +
             'Anda setujui di halaman, saat Anda bertanya tentang cookie nama, situs, dan setelannya tetapi tidak ' +
             'pernah nilainya, serta memori dan petunjuk khusus Anda) dikirim langsung ke penyedia AI yang Anda pilih ' +
             '(Anthropic, OpenAI, Google, OpenRouter, atau server Anda sendiri). Server Qutai tidak terlibat. Acara kalender dan lokasi Anda hanya dikirim jika Anda mengonfirmasinya, setiap kali, ' +
@@ -300,7 +300,7 @@ export const id: LegalTranslation = {
             'Setelan › Asisten › “Diizinkan tanpa bertanya”); dalam percakapan dengan tab Samaran, ' +
             'keduanya tidak pernah digunakan.\n• Dengan Qutai ' +
             'Credits, konten yang sama dikirim terlebih dahulu ke server Qutai, yang meneruskannya ke penyedia AI ' +
-            '(Anthropic, OpenAI, atau Google) menggunakan akun milik Qutai sendiri dan mengirimkan jawabannya ' +
+            '(Anthropic) menggunakan akun milik Qutai sendiri dan mengirimkan jawabannya ' +
             'kembali. Server Qutai tidak menyimpan atau mencatat konten ini. Aplikasi bertanya kepada Anda sebelum ' +
             'Anda menggunakan Qutai Credits untuk pertama kalinya.\n• Jika penelusuran web aktif, penyedia AI dapat ' +
             'menjalankan penelusuran untuk Anda. Kebijakan privasi dan ketentuan para penyedia berlaku untuk apa ' +
@@ -368,7 +368,7 @@ export const id: LegalTranslation = {
             'yang diminta, berapa lama prosesnya, dan, untuk permintaan asisten, model, token, dan biaya). ' +
             'Perusahaan yang memproses data untuk Qutai, masing-masing berdasarkan ' +
             'kebijakan privasinya sendiri, adalah: Cloudflare (server), {{ios:Apple (masuk dan App Store), Google (masuk)|android:Google (masuk dan Google Play), Apple (masuk)}}, ' +
-            'Mailjet (email masuk), RevenueCat (pembelian), dan, dengan Qutai Credits, Anthropic, OpenAI, dan Google ' +
+            'Mailjet (email masuk), RevenueCat (pembelian), dan, dengan Qutai Credits, Anthropic ' +
             '(AI). Kami tidak membagikan data Anda kepada pihak lain mana pun, kecuali jika diwajibkan oleh hukum ' +
             '(misalnya perintah pengadilan) atau untuk melindungi Qutai dan penggunanya dari penipuan dan ' +
             'penyalahgunaan.',

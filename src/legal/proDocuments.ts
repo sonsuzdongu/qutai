@@ -6,7 +6,7 @@ import type { LegalDocument, LegalKind, LegalLanguage } from './documents';
  * (README.md › Accounts, › Qutai Credits; backend/README.md › Purchases); have them checked by a lawyer before the
  * store release (TODO.md › Legal).
  */
-export const PRO_LEGAL_UPDATED = '2026-11-30';
+export const PRO_LEGAL_UPDATED = '2026-12-06';
 
 export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocument>> = {
   en: {
@@ -40,12 +40,12 @@ export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocumen
             '• Websites you visit receive what any browser sends them, and the details you ask the assistant to type ' +
             'into them (such as your name or address in a form).\n• With your own API key, your message and the ' +
             'content the assistant needs (the page text, screenshots when it looks at a page, files and images you ' +
-            'attach, the result of a script you approved on a page, when you ask about cookies their names, sites and settings but never their values, your memory ' +
+            'attach (such as photos from your camera or photo library), the result of a script you approved on a page, when you ask about cookies their names, sites and settings but never their values, your memory ' +
             'and custom instructions) go directly to the AI provider you chose (Anthropic, ' +
             'OpenAI, Google, OpenRouter or your own server). Qutai’s server is not involved. Your calendar events and your location are sent only after you confirm, each time, unless ' +
             'you chose “Don’t ask again” for them (you can undo this in Settings › Assistant › ' +
             '“Allowed without asking”); in conversations with incognito tabs they are never used.\n• With Qutai Credits, the same content goes to ' +
-            'Qutai’s server first, which passes it to the AI provider (Anthropic, OpenAI or Google) under Qutai’s own ' +
+            'Qutai’s server first, which passes it to the AI provider (Anthropic) under Qutai’s own ' +
             'account and sends the answer back. Qutai’s server does not store or log this content. The app asks ' +
             'before you use Qutai Credits for the first time.\n• If web search is on, the AI provider may run searches ' +
             'for you. The providers’ privacy policies and terms apply to what they receive.\n• If search suggestions ' +
@@ -107,7 +107,7 @@ export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocumen
             'account number, what was asked for, how long it took and, for assistant requests, the model, tokens and ' +
             'cost). The companies that process data for Qutai, each under its own privacy policy, are: Cloudflare ' +
             '(the server), {{ios:Apple (sign-in and the App Store), Google (sign-in)|android:Google (sign-in and Google Play), Apple (sign-in)|web:Apple and Google (sign-in and the stores)}}, Mailjet (sign-in emails), RevenueCat ' +
-            '(purchases) and, with Qutai Credits, Anthropic, OpenAI and Google (the AI). We share your data with no ' +
+            '(purchases) and, with Qutai Credits, Anthropic (the AI). We share your data with no ' +
             'one else, except when the law requires it (for example a court order) or to protect Qutai and its users ' +
             'against fraud and abuse.',
         },
@@ -394,7 +394,7 @@ export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocumen
             '• Ziyaret ettiğiniz siteler, her tarayıcının gönderdiği bilgileri ve asistandan o siteye yazmasını ' +
             'istediğiniz bilgileri (örneğin bir formdaki adınızı veya adresinizi) alır.\n• Kendi API anahtarınızla, ' +
             'mesajınız ve asistanın ihtiyaç duyduğu içerik (sayfa metni, sayfaya baktığında ekran görüntüleri, ' +
-            'eklediğiniz dosya ve görseller, bir sayfada onayladığınız bir betiğin sonucu, çerezleri sorduğunuzda adları, siteleri ve ayarları ama hiçbir zaman ' +
+            'eklediğiniz dosya ve görseller (kameranızla çektiğiniz ya da fotoğraf arşivinizden seçtiğiniz fotoğraflar gibi), bir sayfada onayladığınız bir betiğin sonucu, çerezleri sorduğunuzda adları, siteleri ve ayarları ama hiçbir zaman ' +
             'değerleri, hafızanız ve özel talimatlarınız) doğrudan seçtiğiniz yapay zekâ ' +
             'sağlayıcısına (Anthropic, OpenAI, Google, OpenRouter veya kendi sunucunuz) gider. Qutai’ın sunucusu ' +
             'araya girmez. Takvim etkinlikleriniz ve konumunuz, bunlar için “Bir daha sorma”yı seçmediyseniz ' +
@@ -402,7 +402,7 @@ export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocumen
             'izin verilenler”den geri alabilirsiniz); gizli sekmelerin yer aldığı sohbetlerde hiç ' +
             'kullanılmaz.\n• ' +
             'Qutai Kredileriyle aynı içerik önce Qutai’ın sunucusuna gider; sunucu onu Qutai’ın kendi hesabıyla ' +
-            'yapay zekâ sağlayıcısına (Anthropic, OpenAI veya Google) iletir ve yanıtı geri gönderir. Qutai’ın ' +
+            'yapay zekâ sağlayıcısına (Anthropic) iletir ve yanıtı geri gönderir. Qutai’ın ' +
             'sunucusu bu içeriği saklamaz ve kayda geçirmez. Uygulama, Qutai Kredilerini ilk kez kullanmadan önce ' +
             'size sorar.\n• Web araması açıksa yapay zekâ sağlayıcısı sizin için arama yapabilir. Sağlayıcıların ' +
             'aldıkları için kendi gizlilik politikaları ve koşulları geçerlidir.\n• Arama önerileri açıksa adres ' +
@@ -461,7 +461,7 @@ export const PRO_DOCUMENTS: Record<LegalLanguage, Record<LegalKind, LegalDocumen
             'bulunmaz (kayıtlarda bir istek numarası, hesap numaranız, istenen işlem, ne kadar sürdüğü ve asistan ' +
             'isteklerinde model, token ve maliyet bulunur). Qutai için veri işleyen şirketler, her biri kendi ' +
             'gizlilik politikasına göre: Cloudflare (sunucu), {{ios:Apple (oturum açma ve App Store), Google (oturum açma)|android:Google (oturum açma ve Google Play), Apple (oturum açma)|web:Apple ve Google (oturum açma ve mağazalar)}}, Mailjet ' +
-            '(oturum açma e-postaları), RevenueCat (satın almalar) ve Qutai Kredileriyle Anthropic, OpenAI ve Google ' +
+            '(oturum açma e-postaları), RevenueCat (satın almalar) ve Qutai Kredileriyle Anthropic ' +
             '(yapay zekâ). Verilerinizi başka kimseyle paylaşmayız; yasanın gerektirdiği durumlar (örneğin bir ' +
             'mahkeme kararı) ve Qutai’ı ve kullanıcılarını dolandırıcılık ve kötüye kullanıma karşı korumak dışında.',
         },

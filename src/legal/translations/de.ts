@@ -296,7 +296,7 @@ export const de: LegalTranslation = {
             '• Websites, die Sie besuchen, erhalten, was jeder Browser ihnen sendet, sowie die Angaben, die der ' +
             'Assistent auf Ihren Wunsch dort eingibt (etwa Ihren Namen oder Ihre Adresse in einem Formular).\n• ' +
             'Mit Ihrem eigenen API-Schlüssel gehen Ihre Nachricht und die Inhalte, die der Assistent benötigt (der ' +
-            'Seitentext, Screenshots, wenn er sich eine Seite ansieht, Dateien und Bilder, die Sie anhängen, das ' +
+            'Seitentext, Screenshots, wenn er sich eine Seite ansieht, Dateien und Bilder, die Sie anhängen (etwa Fotos von Ihrer Kamera oder aus Ihrer Fotomediathek), das ' +
             'Ergebnis eines Skripts, das Sie auf einer Seite zugelassen haben, wenn Sie nach Cookies fragen, deren ' +
             'Namen, Websites und Einstellungen, aber nie ihre Werte, Ihr Gedächtnis und Ihre eigenen Anweisungen), ' +
             'direkt an den von Ihnen gewählten KI-Anbieter (Anthropic, OpenAI, Google, OpenRouter oder Ihren ' +
@@ -304,7 +304,7 @@ export const de: LegalTranslation = {
             'bestätigen, es sei denn, Sie haben dafür „Nicht mehr fragen“ gewählt (das können Sie ' +
             'unter Einstellungen › Assistent › „Ohne Nachfrage erlaubt“ rückgängig machen); in ' +
             'Unterhaltungen mit Inkognito-Tabs werden sie nie verwendet.\n• Mit Qutai Credits gehen dieselben Inhalte zuerst an ' +
-            'Qutais Server, der sie unter Qutais eigenem Konto an den KI-Anbieter (Anthropic, OpenAI oder Google) ' +
+            'Qutais Server, der sie unter Qutais eigenem Konto an den KI-Anbieter (Anthropic) ' +
             'weiterleitet und die Antwort zurücksendet. Qutais Server speichert oder protokolliert diese Inhalte ' +
             'nicht. Die App fragt nach, bevor Sie Qutai Credits zum ersten Mal verwenden.\n• Wenn die Websuche ' +
             'eingeschaltet ist, kann der KI-Anbieter für Sie Suchen durchführen. Für das, was die Anbieter ' +
@@ -375,7 +375,7 @@ export const de: LegalTranslation = {
             'angefordert wurde, wie lange es gedauert hat und, bei Anfragen an den Assistenten, das Modell, die ' +
             'Tokens und die Kosten). Die Unternehmen, die Daten für Qutai verarbeiten, ' +
             'jeweils nach ihrer eigenen Datenschutzerklärung, sind: Cloudflare (der Server), {{ios:Apple (Anmeldung und der App Store), Google (Anmeldung)|android:Google (Anmeldung und Google Play), Apple (Anmeldung)}}, Mailjet (Anmelde-E-Mails), RevenueCat (Käufe) und, bei Qutai Credits, ' +
-            'Anthropic, OpenAI und Google (die KI). Wir geben Ihre Daten an niemanden sonst weiter, außer wenn das ' +
+            'Anthropic (die KI). Wir geben Ihre Daten an niemanden sonst weiter, außer wenn das ' +
             'Gesetz es verlangt (zum Beispiel ein Gerichtsbeschluss) oder um Qutai und seine Nutzer vor Betrug und ' +
             'Missbrauch zu schützen.',
         },

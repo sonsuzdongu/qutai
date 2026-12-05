@@ -305,7 +305,7 @@ export const fr: LegalTranslation = {
             'informations que vous demandez à l’assistant d’y saisir (comme votre nom ou votre adresse dans un ' +
             'formulaire).\n' +
             '• Avec votre propre clé API, votre message et le contenu dont l’assistant a besoin (le texte de la ' +
-            'page, des captures d’écran lorsqu’il regarde une page, les fichiers et images que vous joignez, le ' +
+            'page, des captures d’écran lorsqu’il regarde une page, les fichiers et images que vous joignez (par exemple des photos prises avec votre appareil ou choisies dans votre photothèque), le ' +
             'résultat d’un script que vous avez approuvé sur une page, lorsque vous posez une question sur les ' +
             'cookies leurs noms, sites et paramètres mais jamais leurs valeurs, votre mémoire et vos instructions ' +
             'personnalisées) sont envoyés directement au fournisseur d’IA que vous avez choisi (Anthropic, OpenAI, ' +
@@ -314,7 +314,7 @@ export const fr: LegalTranslation = {
             'l’annuler dans Paramètres › Assistant › « Autorisé sans demander ») ; dans les ' +
             'conversations avec des onglets privés, ils ne sont jamais utilisés.\n' +
             '• Avec les Qutai Credits, le même contenu est d’abord envoyé au serveur de Qutai, qui le transmet au ' +
-            'fournisseur d’IA (Anthropic, OpenAI ou Google) sous le propre compte de Qutai et vous renvoie la ' +
+            'fournisseur d’IA (Anthropic) sous le propre compte de Qutai et vous renvoie la ' +
             'réponse. Le serveur de Qutai ne stocke ni ne journalise ce contenu. L’application vous pose la question ' +
             'avant que vous n’utilisiez les Qutai Credits pour la première fois.\n' +
             '• Si la recherche web est activée, le fournisseur d’IA peut effectuer des recherches pour vous. Les ' +
@@ -388,7 +388,7 @@ export const fr: LegalTranslation = {
             'les requêtes à l’assistant, le modèle, les tokens et le coût). Les sociétés qui traitent des données ' +
             'pour le compte de Qutai, chacune selon sa propre politique de confidentialité, sont : ' +
             'Cloudflare (le serveur), {{ios:Apple (la connexion et l’App Store), Google (la connexion)|android:Google (la connexion et Google Play), Apple (la connexion)}}, Mailjet (les e-mails de ' +
-            'connexion), RevenueCat (les achats) et, avec les Qutai Credits, Anthropic, OpenAI et Google (l’IA). ' +
+            'connexion), RevenueCat (les achats) et, avec les Qutai Credits, Anthropic (l’IA). ' +
             'Nous ne partageons vos données avec personne d’autre, sauf lorsque la loi l’exige (par exemple une ' +
             'décision de justice) ou pour protéger Qutai et ses utilisateurs contre la fraude et les abus.',
         },

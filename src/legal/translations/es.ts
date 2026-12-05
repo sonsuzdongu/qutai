@@ -323,7 +323,7 @@ export const es: LegalTranslation = {
           body:
             BULLET_WEBSITES +
             '• Con su propia clave de API, su mensaje y el contenido que necesita el asistente (el texto de la ' +
-            'página, capturas de pantalla cuando mira una página, los archivos e imágenes que usted adjunta, el ' +
+            'página, capturas de pantalla cuando mira una página, los archivos e imágenes que usted adjunta (como fotos de su cámara o de su fototeca), el ' +
             'resultado de un script que aprobó en una página, cuando pregunta por las cookies sus nombres, sitios y ' +
             'ajustes pero nunca sus valores, su memoria y sus instrucciones personalizadas) van directamente al ' +
             'proveedor de IA que eligió (Anthropic, OpenAI, Google, OpenRouter o su propio servidor). El servidor de ' +
@@ -332,7 +332,7 @@ export const es: LegalTranslation = {
             'Configuración › Asistente › «Permitido sin preguntar»); en las conversaciones con ' +
             'pestañas de incógnito nunca se usan.\n' +
             '• Con Qutai Credits, el mismo contenido va primero al servidor de Qutai, que lo transmite al proveedor ' +
-            'de IA (Anthropic, OpenAI o Google) con la propia cuenta de Qutai y le devuelve la respuesta. El ' +
+            'de IA (Anthropic) con la propia cuenta de Qutai y le devuelve la respuesta. El ' +
             'servidor de Qutai no almacena ni registra este contenido. La app le pregunta antes de que use Qutai ' +
             'Credits por primera vez.\n' +
             '• Si la búsqueda web está activada, el proveedor de IA puede hacer búsquedas por usted. Las políticas ' +
@@ -393,7 +393,7 @@ export const es: LegalTranslation = {
             'el modelo, los tokens y el costo). Las empresas que tratan datos por cuenta de Qutai, ' +
             'cada una conforme a su propia política de privacidad, son: Cloudflare (el servidor), ' +
             '{{ios:Apple (el inicio de sesión y App Store), Google (el inicio de sesión)|android:Google (el inicio de sesión y Google Play), Apple (el inicio de sesión)}}, Mailjet (los correos de inicio de sesión), ' +
-            'RevenueCat (las compras) y, con Qutai Credits, Anthropic, OpenAI y Google (la IA). No compartimos sus ' +
+            'RevenueCat (las compras) y, con Qutai Credits, Anthropic (la IA). No compartimos sus ' +
             'datos con nadie más, salvo cuando la ley lo exige (por ejemplo, una orden judicial) o para proteger a ' +
             'Qutai y a sus usuarios contra el fraude y el abuso.',
         },

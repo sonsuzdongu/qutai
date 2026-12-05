@@ -19,6 +19,7 @@ Last updated: 2026-12-03
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-06:** The pro privacy policy and the website's copy name only Anthropic as the AI provider for Qutai Credits (the server has used only Anthropic since 20 Nov), and the list of what the assistant sends names attached photos from the camera or photo library; ten languages, no new legal version (`LEGAL-34`; owner, App Store review audit). App users see it in the next app version.
 - **2026-12-03:** Android crash fixed: the blur over setup is never given a strength of 0, which Android 12, 13 and 14 cannot build ("nativePtr is null" while drawing); it rests at strength 1 and opacity 0, so nothing looks different (`INTRO-44`; crash report from the field).
 - **2026-12-02:** Website: the films are served by the Worker with byte ranges (206), since the static assets sent the whole file to every Range request and Safari on iPhone, iPad and Mac won't play video without them (`WEB-21`).
 - **2026-12-02:** Website: the home page shows the new promo film under the opening, Turkish or English by page, with a note that its sites and people are made-up examples; the site serves small web copies that load only when played (`WEB-21`; owner: "bu 16x9 videoları … ana sayfada güzel bir yere koysun").

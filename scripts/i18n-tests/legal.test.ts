@@ -202,7 +202,9 @@ test('the platforms differ where the stores are named, and Sign in with Apple an
   assert.match(ios, /bought through the App Store; your payment details stay with Apple and/);
   assert.match(android, /bought through Google Play; your payment details stay with Google and/);
   for (const text of [ios, android]) assert.match(text, /You sign in with Apple, with Google or with your email address/);
-  assert.match(ios, /Anthropic, OpenAI and Google \(the AI\)/);
+  // Qutai Credits go to Anthropic only (CRED-47); Google stays named for sign-in.
+  assert.match(ios, /with Qutai Credits, Anthropic \(the AI\)/);
+  assert.match(ios, /passes it to the AI provider \(Anthropic\) under Qutai’s own account/);
   const iosTerms = parts(legalDocumentFor('openSource', 'terms', 'tr', 'ios')).map((p) => p.text).join('\n');
   assert.match(iosTerms, /Qutai hiçbir şeyi kendisi yüklemez\. İndirilen dosyalar/);
 });

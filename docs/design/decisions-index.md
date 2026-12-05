@@ -1422,6 +1422,7 @@ Moved to Details (ids retired, not reused): `BUILD-1`, `BUILD-3`, `BUILD-6`, `BU
 | `LEGAL-31` | The pro privacy policy (ten languages) says the server keeps the last connection's country and what the IP address is used for; pro legal version 8 → 9. | Owner | 2026-11-28 |
 | `LEGAL-32` | The pro privacy policy (ten languages) says the server keeps the kind of device last connected from, no model or system version; pro legal version 9 → 10. | Owner | 2026-11-28 |
 | `LEGAL-33` | The pro policy's country sentence says "when you sign in and when the app renews your sign-in" (ten languages); pro legal version stays 10, nobody is asked again. | Owner | 2026-11-30 |
+| `LEGAL-34` | The pro privacy policy names only Anthropic for Qutai Credits (was Anthropic, OpenAI or Google; `CRED-47`) and names attached photos among what the assistant sends; ten languages, site copy regenerated; version stays 10. | Owner | 2026-12-06 |
 | `LEGAL-18` | Qutai's code is Apache-2.0. The licence does not cover the Qutai name, logo or icons, and trademark… | Default |  |
 
 Moved to Details (ids retired, not reused): `LEGAL-16`, `LEGAL-17`
