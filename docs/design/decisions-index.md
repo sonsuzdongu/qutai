@@ -1358,6 +1358,7 @@ Moved to Details (ids retired, not reused): `SRV-14`, `SRV-19`
 | `OSPERM-24` | Store notes: page content, chats and screenshots go from the phone to the AI provider the user chose with… | Default |  |
 | `OSPERM-25` | Export compliance: `ITSAppUsesNonExemptEncryption` left out, App Store Connect asks for each build (standard algorithms); France out of availability until its declaration. | Owner | 2026-11-21 |
 | `OSPERM-26` | A pro build's iOS privacy manifest lists six collected data types (app functionality, linked) and product interaction (analytics, not linked); open source: none. | Owner | 2026-11-21, changed 2026-11-22 |
+| `OSPERM-27` | A pro build's iOS privacy manifest also lists precise and coarse location, contacts and photos or videos (app functionality, not linked); eleven types, same as App Privacy. | Owner | 2026-12-06 |
 
 Moved to Details (ids retired, not reused): `OSPERM-15`, `OSPERM-21`, `OSPERM-22`
 
@@ -1392,6 +1393,7 @@ Moved to Details (ids retired, not reused): `VER-5`, `VER-6`, `VER-7`, `VER-4`, 
 | `BUILD-21` | Builds from the repository are the same code with pro mode off. Forks use their own name, logo, bundle id… | Default |  |
 | `BUILD-22` | Today Android declares REQUEST_INSTALL_PACKAGES, so that "Open" on a downloaded APK reaches the system… | **Waiting** |  |
 | `BUILD-23` | Pro store packages (AAB, IPA, release APK) use the production server since 19 Nov; the tunnel only for local testing. | Owner | 2026-11-19 |
+| `BUILD-24` | An iOS store package drops the development client's `exp+qutai` URL scheme (`QUTAI_STORE_PACKAGE=1`); development builds keep it. | Owner | 2026-12-06 |
 
 Moved to Details (ids retired, not reused): `BUILD-1`, `BUILD-3`, `BUILD-6`, `BUILD-8`, `BUILD-20`, `BUILD-17`, `BUILD-18`, `BUILD-19`
 

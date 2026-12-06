@@ -134,6 +134,7 @@
       "./plugins/withProPurchases",
       "./plugins/withProDeviceCheck",
       "./plugins/withReleaseSigning",
+      "./plugins/withStoreUrlSchemes",
       [
         "expo-localization",
         {

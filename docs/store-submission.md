@@ -133,6 +133,7 @@ Eklemeden önce:
 - ✅ Analitik (22 Kasım 2026, yayımlandı): App Privacy'de Product Interaction · Analytics · kimliğe bağlı değil · izleme yok. Sürüm sayfasında açıklamanın "No analytics" satırı "Optional anonymous usage statistics, only if you allow them; no tracking or advertising" oldu, inceleme notlarına izinli istatistik ve App Attest cümlesi eklendi. Not: sunucuda `analytics` ayarı **kapalı** olsa bile beyan kalmalı; uygulama sürümünde kod var ve açıldığında
   veri toplanır. Pro derlemenin gizlilik manifestosu da bunu listeliyor (`plugins/withProAccounts.js`: Product Interaction,
   hesaba bağlı değil, amaç Analytics).
+- ✅ **6 Aralık 2026:** App Privacy'ye Precise Location, Coarse Location, Contacts ve Photos or Videos eklendi (App Functionality, kimliğe bağlı değil, izleme yok) ve aynı dört tür pro gizlilik manifestosuna yazıldı (`OSPERM-27`); toplam 11 tür.
 - ✅ Pro derlemenin gizlilik manifestosu toplanan veri türlerini listeliyor (`plugins/withProAccounts.js`, `OSPERM-26`): e-posta, kullanıcı kimliği, cihaz kimliği, satın alma geçmişi, diğer kullanıcı içeriği, diğer kullanım verisi. App Store Connect › App Privacy'de bugün "Other User Content" **yok**; ekleyip yayımlayın, yoksa manifest ile etiket uyuşmaz.
 
 ### 3.4 Uygulama içi satın almalar

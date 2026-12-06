@@ -80,6 +80,8 @@ if (String(build) !== String(app.ios.buildNumber)) {
 const env = { ...process.env, EXPO_PUBLIC_PRO_MODE: pro ? 'on' : 'off' };
 // Set, not deleted: Expo fills only variables that are missing from the environment from .env files.
 env.EXPO_PUBLIC_DEV_LOGIN = 'off';
+// A store package: plugins/withStoreUrlSchemes.js leaves the development client's URL scheme out of the IPA.
+env.QUTAI_STORE_PACKAGE = '1';
 env.EXPO_PUBLIC_DEV_LOGIN_SECRET = '';
 let apiHost = null;
 if (pro) {

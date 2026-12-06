@@ -59,6 +59,15 @@ module.exports = function withProAccounts(config) {
     'NSPrivacyCollectedDataTypeOtherUserContent',
     'NSPrivacyCollectedDataTypeOtherUsageData',
   ];
+  // What the assistant sends to the AI provider only when the user uses that feature (OSPERM-27): the position after
+  // the user allows it, the names of contacts the user asked about, and photos the user attached. Not linked to the
+  // account, never tracking. Kept the same as App Store Connect › App Privacy (added there on 6 Dec 2026).
+  const notLinked = [
+    'NSPrivacyCollectedDataTypePreciseLocation',
+    'NSPrivacyCollectedDataTypeCoarseLocation',
+    'NSPrivacyCollectedDataTypeContacts',
+    'NSPrivacyCollectedDataTypePhotosorVideos',
+  ];
   config.ios = config.ios ?? {};
   config.ios.privacyManifests = {
     ...(config.ios.privacyManifests ?? {}),
@@ -67,6 +76,12 @@ module.exports = function withProAccounts(config) {
       ...collected.map((type) => ({
         NSPrivacyCollectedDataType: type,
         NSPrivacyCollectedDataTypeLinked: true,
+        NSPrivacyCollectedDataTypeTracking: false,
+        NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+      })),
+      ...notLinked.map((type) => ({
+        NSPrivacyCollectedDataType: type,
+        NSPrivacyCollectedDataTypeLinked: false,
         NSPrivacyCollectedDataTypeTracking: false,
         NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
       })),
