@@ -964,7 +964,7 @@ Moved to Details (ids retired, not reused): `LANG-4`, `LANG-11`, `LANG-12`, `LAN
 | `UI-88` | Mac and iPad keyboard: ↑/↓ move through the address bar's suggestions the way they point (list above a bottom bar), the field shows the row, Return opens it, Esc clears the highlight then ends editing; no lookup while arrowing, the list holds still. | Owner | 2026-11-26 |
 | `UI-89` | Mac and iPad keyboard: ⌘E opens or closes the assistant panel like a tap on the Qutai button, also with the button hidden; not behind the app lock or a full screen. | Owner | 2026-11-26 |
 | `UI-90` | Mac only: the address bar and the tab strip are taller with larger text (field 44 pt and 17 pt text, tabs 42 pt and 15 pt), because macOS draws the app at 77%. | Owner | 2026-12-01 |
-| `UI-91` | Address bar inline completion (iPhone, iPad, Mac, Android): the rest of the first history or bookmark address starting with the typed text is filled in as a selection; typing continues, Return goes there, Backspace removes it; never for searches, pasted text or while a keyboard composes. | Owner | 2026-12-01 |
+| `UI-91` | Address bar inline completion (iPhone, iPad, Mac, Android): the rest of the first history or bookmark address starting with the typed text is filled in as a selection; typing continues, Return goes there, Backspace removes it; never for searches, pasted text or while a keyboard composes; an address that would not fit the field whole is not completed (6 Dec 2026). | Owner | 2026-12-01 |
 | `UI-92` | Tab strip: a tab in a group shows its site icon alone (40 pt, no title, no ×), like a pinned tab; other tabs unchanged. | Owner | 2026-12-01 |
 | `UI-93` | Tab groups by hand: drag tabs into, within and out of groups in the strip; a group label's menu (long press or secondary click) renames or dissolves it; closing the last loose tab opens a new tab, not a group's tab; in the tab screen two loose tabs dropped together start a group, a drag hint, clearer group header. | Owner | 2026-12-01 |
 | `UI-94` | The tab screen, Settings and the ⋮ menu open without delay: the page preview is taken after load, not on the tap; no open animation on a Mac; the menu waits 150 ms, not 700, for the reader check. | Owner | 2026-12-01 |
@@ -981,6 +981,11 @@ Moved to Details (ids retired, not reused): `LANG-4`, `LANG-11`, `LANG-12`, `LAN
 | `UI-105` | A screen keeps its content until it has gone (it used to close empty: a white sheet flashed on a Mac); with that, every screen, sheet and menu appears and goes at once on a Mac. | Owner | 2026-12-01 |
 | `UI-106` | Editing the address dims the page only once something is typed; an empty field leaves the page as it is. | Owner | 2026-12-01 |
 | `UI-107` | The aurora no longer jumps up when the keyboard opens: laid out against the tallest its view has been at that width. | Owner | 2026-12-01 |
+| `UI-108` | Mac: the mouse selects text in the panel (user messages, answer blocks without a link are read-only text views; ⌘C copies); "Select text" leaves the menu there. Not yet seen on a Mac. | Owner | 2026-12-06 |
+| `UI-109` | Mac: the assistant panel is up to 560 pt wide, 40 % of a wide window, never under 320. | Owner | 2026-12-06 |
+| `UI-110` | Mac: Return sends the message and the field keeps focus; ⇧Return and ⌥Return add a line. Elsewhere Return is a new line. | Owner | 2026-12-06 |
+| `UI-111` | The message box is one rounded box: the field on top, growing with its text up to 168 pt, the buttons in a row under it (attach left; language tag, microphone, Send right). | Owner | 2026-12-06 |
+| `UI-112` | A sent message no longer stays in the field: each send gives the field a new native view, and a late change with the sent text is ignored; cause likely, not reproduced. | Owner | 2026-12-06 |
 
 Moved to Details (ids retired, not reused): `UI-2`, `UI-3`, `UI-5`, `UI-6`, `UI-7`, `UI-8`, `UI-11`, `UI-13`, `UI-20`
 

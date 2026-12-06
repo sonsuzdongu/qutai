@@ -1,6 +1,6 @@
 import { Lexer, Token, Tokens } from 'marked';
 import { memo, ReactNode, useMemo } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, TextStyle, View } from 'react-native';
+import { Platform, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextStyle, View } from 'react-native';
 import { normalizePhone } from '../device/phone';
 import { makeStyles } from '../ui/theme';
 
@@ -17,7 +17,46 @@ type Props = {
   dark?: boolean;
   /** Text can be selected (the default); the chat turns it on per answer from its long-press menu. */
   selectable?: boolean;
+  /**
+   * On a Mac (UI-108): blocks of text are read-only text views, so the mouse selects any part of them and ⌘C copies
+   * it. React Native's own selectable Text only offers "Copy" for the whole block. A block with a link stays a Text:
+   * a link inside a text view could not be clicked.
+   */
+  mouseSelect?: boolean;
 };
+
+/** A link (or a phone number) somewhere inside: the block has something to click. */
+function hasLink(token: Token): boolean {
+  if (token.type === 'link' || token.type === 'image') return true;
+  const inner = (token as { tokens?: Token[] }).tokens;
+  return !!inner && inner.some(hasLink);
+}
+
+/** One block of text: a Text, or on a Mac a read-only text view the mouse can select from. */
+function Block({
+  mouse,
+  style,
+  selectable,
+  children,
+}: {
+  mouse: boolean;
+  style: StyleProp<TextStyle>;
+  selectable: boolean;
+  children: ReactNode;
+}) {
+  if (mouse)
+    return (
+      <TextInput editable={false} multiline scrollEnabled={false} style={[style, MOUSE_TEXT]}>
+        {children}
+      </TextInput>
+    );
+  return (
+    <Text style={style} selectable={selectable}>
+      {children}
+    </Text>
+  );
+}
+const MOUSE_TEXT = { padding: 0 } as const;
 
 const MONO = Platform.select({ ios: 'Menlo', default: 'monospace' });
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
@@ -70,6 +109,7 @@ export const MarkdownText = memo(function MarkdownText({
   onCall,
   dark,
   selectable = true,
+  mouseSelect = false,
 }: Props) {
   const styles = useStyles();
   const d = dark ? darkStyles : null;
@@ -153,17 +193,22 @@ export const MarkdownText = memo(function MarkdownText({
       case 'text': {
         const t = token as Tokens.Paragraph | Tokens.Text;
         return (
-          <Text key={key} style={style} selectable={selectable}>
+          <Block key={key} mouse={mouseSelect && !hasLink(t)} style={style} selectable={selectable}>
             {t.tokens ? inline(t.tokens, key) : decodeEntities(t.text)}
-          </Text>
+          </Block>
         );
       }
       case 'heading': {
         const h = token as Tokens.Heading;
         return (
-          <Text key={key} style={[style, styles.heading, h.depth <= 2 && styles.headingLarge]} selectable={selectable}>
+          <Block
+            key={key}
+            mouse={mouseSelect && !hasLink(h)}
+            style={[style, styles.heading, h.depth <= 2 && styles.headingLarge]}
+            selectable={selectable}
+          >
             {inline(h.tokens, key)}
-          </Text>
+          </Block>
         );
       }
       case 'list': {
@@ -190,9 +235,9 @@ export const MarkdownText = memo(function MarkdownText({
             style={[styles.codeBlock, d?.code]}
             contentContainerStyle={styles.codeContent}
           >
-            <Text style={[styles.codeText, d?.codeText]} selectable={selectable}>
+            <Block mouse={mouseSelect} style={[styles.codeText, d?.codeText]} selectable={selectable}>
               {(token as Tokens.Code).text}
-            </Text>
+            </Block>
           </ScrollView>
         );
       case 'blockquote':

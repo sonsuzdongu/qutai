@@ -47,7 +47,7 @@ const BASELINE: Record<string, number> = {
   'src/components/QrScanner.tsx': 8,
   'src/components/TabSwitcher.tsx': 44,
   'src/components/VoiceLanguageSheet.tsx': 5,
-  'src/components/chatStyles.ts': 26,
+  'src/components/chatStyles.ts': 23,
   'src/components/pageCustomisation.tsx': 2,
   'src/components/pageScripts.tsx': 2,
   'src/ui/Aurora.tsx': 1,

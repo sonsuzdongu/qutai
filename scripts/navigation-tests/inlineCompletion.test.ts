@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   completionSelection,
   dropCompletion,
+  fieldRoom,
   fieldState,
   inlineCompletion,
   offer,
@@ -59,12 +60,12 @@ test('never for a search or for text being composed: spaces and letters outside 
 });
 
 /** Types letters one at a time into a field whose cursor is at the end, the way the field reports them on iOS. */
-function type(state: FieldState, letters: string, urls = URLS): FieldState {
+function type(state: FieldState, letters: string, urls = URLS, room = Infinity): FieldState {
   let s = state;
   for (const letter of letters) {
     const typed = s.typed + letter;
-    s = textChanged(s, typed, urls);
-    if (wantsOffer(s, urls)) s = offer(s, typed, urls);
+    s = textChanged(s, typed, urls, room);
+    if (wantsOffer(s, urls, room)) s = offer(s, typed, urls, room);
     s = selectionChanged(s, { start: typed.length, end: typed.length });
   }
   return s;
@@ -215,4 +216,19 @@ test('Android: the field reports "cursor at the end" while a completion is put i
   s = textChanged(s, 'ex', urls);
   assert.equal(shownText(s), 'example.com');
   assert.equal(s.typed, 'ex');
+});
+
+test('an address that does not fit the field whole is not completed; a shorter one behind it is', () => {
+  const urls = ['https://example.com/a/very/long/path/that/goes/on', 'https://example.com/a/b'];
+  assert.equal(inlineCompletion('example.com/a/', urls)?.url, urls[0]);
+  assert.equal(inlineCompletion('example.com/a/', urls, 20)?.url, urls[1]);
+  assert.equal(inlineCompletion('example.com/a/', urls, 14), null);
+  assert.equal(inlineCompletion('ex', ['https://example.com/'], 10), null);
+  assert.equal(inlineCompletion('ex', ['https://example.com/'], 11)?.rest, 'ample.com');
+  assert.equal(type(empty(), 'ex', ['https://example.com/'], 10).completion, null);
+});
+
+test('room in the field: characters at 0.6 of the font size; unlimited until measured', () => {
+  assert.equal(fieldRoom(null, 17), Infinity);
+  assert.equal(fieldRoom(306, 17), 30);
 });

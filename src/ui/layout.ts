@@ -8,6 +8,8 @@ export type WindowSize = { width: number; height: number };
 
 /** The assistant panel's widest, on any screen. */
 export const PANEL_MAX_WIDTH = 420;
+/** The assistant panel's widest on a Mac, where windows are wide and answers hold tables and long lines (UI-109). */
+export const PANEL_MAX_WIDTH_MAC = 560;
 /** The panel's narrowest in a wide window (a phone on its side): room for the conversation and its input. */
 export const PANEL_MIN_SIDE_WIDTH = 320;
 /** Below this height the window is short (a phone on its side): headers get compact. */
@@ -27,13 +29,14 @@ export function isShort({ height }: WindowSize) {
  * The assistant panel's width. It always comes in from the trailing edge over the page. Upright: 88 % of the width
  * (the page's edge shows beside it, tap there to close), up to 420. Wide: about half the width, at least 320 and at
  * most 420, so the page stays in view beside it and the conversation keeps the full height (a sheet from the bottom
- * would leave ~330 pt for both on a phone on its side).
+ * would leave ~330 pt for both on a phone on its side). On a Mac: up to 560, and 40 % of a wide window (UI-109).
  */
-export function panelWidth(window: WindowSize) {
+export function panelWidth(window: WindowSize, mac = false) {
   const { width } = window;
-  const upright = Math.min(Math.round(width * 0.88), PANEL_MAX_WIDTH);
+  const upright = Math.min(Math.round(width * 0.88), mac ? PANEL_MAX_WIDTH_MAC : PANEL_MAX_WIDTH);
   if (!isWide(window)) return upright;
-  return Math.min(upright, Math.max(PANEL_MIN_SIDE_WIDTH, Math.round(width * 0.5)));
+  // On a Mac 40 % of the window, so a 1400 pt window gets the full 560 and the page keeps more than half.
+  return Math.min(upright, Math.max(PANEL_MIN_SIDE_WIDTH, Math.round(width * (mac ? 0.4 : 0.5))));
 }
 
 /** The panel's header height: 56 normally, 44 (still a full touch target) in a short window. */

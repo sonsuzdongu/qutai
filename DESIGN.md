@@ -19,6 +19,7 @@ Last updated: 2026-12-06
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-06:** Assistant panel and address bar: the message box is one rounded box with the field on top, growing with its text (`UI-111`); a sent message no longer stays in the field (`UI-112`); on a Mac Return sends (`UI-110`), the mouse selects text in the panel (`UI-108`) and the panel is wider (`UI-109`); inline completion skips an address that would not fit the field, so the view stays where the user types (`UI-91`) (owner).
 - **2026-12-06:** The pro privacy policy and the website's copy name only Anthropic as the AI provider for Qutai Credits (the server has used only Anthropic since 20 Nov), and the list of what the assistant sends names attached photos from the camera or photo library; ten languages, no new legal version (`LEGAL-34`; owner, App Store review audit). App users see it in the next app version.
 - **2026-12-06:** Two Settings texts tidied for App Store review: on iOS the developer tools hint names only Safari (new text `settings.devToolsHintIos`, ten languages; `WPERM-20`), and "Stream Gemini responses" no longer says "(experimental)" (`AI-13`); no behaviour changes (owner: "Evet, düzelt").
 - **2026-12-06:** The Picture-in-picture hint in Settings no longer says "YouTube allows it only with Premium; otherwise its sound goes on" (ten languages); nothing about playback changes (`MEDIA-32`; App Store review audit, owner: "tamam bunu çıkar").

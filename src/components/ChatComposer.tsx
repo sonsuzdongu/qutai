@@ -2,6 +2,8 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Pressable, ScrollView, Text, TextInput, TextInputInstance, View } from 'react-native';
 import type { AttachmentInfo } from '../chat/attachments';
 import { signal, tick, toggle } from '../device/haptics';
+import { useNewLineKeys } from '../device/keyShortcuts';
+import { isIosAppOnMac } from '../device/macDevice';
 import {
   abortVoiceInput,
   startVoiceInput,
@@ -23,6 +25,9 @@ import { PanelTheme, useChatStyles } from './chatStyles';
 import { FINAL_WAIT_MS } from './PushToTalk';
 import { useHoldGesture, useScreenReader } from './useHoldGesture';
 import { VoiceLanguageSheet } from './VoiceLanguageSheet';
+
+/** A change the field reports this soon after a send, with the sent text, is the old text arriving late. */
+const SENT_ECHO_MS = 1500;
 
 /**
  * The bottom of the chat panel (design record UI-29): the research switch and one-tap tasks, the files about to be
@@ -171,11 +176,32 @@ export function ChatComposer({
     startListening(text);
   };
 
+  // The message just sent, as the field held it, and a number that gives the field a new native view with each send.
+  // The field's text is the conversation's draft, set from JavaScript; the native field drops such a change when it
+  // has reported a key press JavaScript has not answered yet (typing right up to Send or Return), and then went on
+  // showing the sent message over an empty draft. A new view always starts from the draft, and a change the old view
+  // still reports with the sent text is not typing (UI-112).
+  const sent = useRef<{ text: string; at: number } | null>(null);
+  const [fieldKey, setFieldKey] = useState(0);
+
   /** Typing while listening takes over: the microphone stops and the field is the user's again. */
   const changeText = (value: string) => {
+    const last = sent.current;
+    if (last && value === last.text && Date.now() - last.at < SENT_ECHO_MS) return;
     if (listening) abortVoiceInput();
     setText(value);
   };
+
+  // On a Mac Return sends (UI-110); ⇧Return and ⌥Return add a line at the cursor.
+  const [focused, setFocused] = useState(false);
+  const selection = useRef({ start: 0, end: 0 });
+  useNewLineKeys(isIosAppOnMac && focused && !busy, () => {
+    const start = Math.min(selection.current.start, text.length);
+    const end = Math.min(Math.max(selection.current.end, start), text.length);
+    changeText(`${text.slice(0, start)}\n${text.slice(end)}`);
+    selection.current = { start: start + 1, end: start + 1 };
+    requestAnimationFrame(() => inputRef.current?.setSelection(start + 1, start + 1));
+  });
 
 
   useEffect(() => {
@@ -185,9 +211,19 @@ export function ChatComposer({
     return () => clearTimeout(timer);
   }, [focusRequest]);
 
+  // On a Mac the field takes focus back after a send (its new view) and when the task ends, so the next message can
+  // be typed without reaching for the mouse.
+  useEffect(() => {
+    if (!isIosAppOnMac || !fieldKey || busy || !open) return;
+    const timer = setTimeout(() => inputRef.current?.focus(), 50);
+    return () => clearTimeout(timer);
+  }, [fieldKey, busy, open]);
+
   const send = () => {
     const t = text.trim();
     if ((!t && !pending.length) || running || busyElsewhere) return;
+    sent.current = { text, at: Date.now() };
+    setFieldKey((key) => key + 1);
     setText('');
     onSend(t);
   };
@@ -267,20 +303,19 @@ export function ChatComposer({
                 </ScrollView>
               )}
               <View style={[styles.inputRow, d?.inputRow]}>
-                <Pressable
-                  onPress={onAttach}
-                  disabled={running}
-                  style={[styles.attachButton, running && styles.sendDisabled]}
-                  hitSlop={6}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('attach.button')}
-                  accessibilityState={{ disabled: running }}
-                >
-                  <Icon name="attach" size={20} color={palette.textSecondary} />
-                </Pressable>
+                {/* The field on top, as tall as its text (up to a limit, then it scrolls); the buttons in a row under it. */}
                 <TextInput
+                  key={fieldKey}
                   ref={inputRef}
                   style={[styles.input, d?.input, busy && styles.inputBusy]}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setFocused(false)}
+                  onSelectionChange={(e) => {
+                    selection.current = e.nativeEvent.selection;
+                  }}
+                  // On a Mac Return sends and the field keeps focus; elsewhere Return is a new line.
+                  submitBehavior={isIosAppOnMac ? 'submit' : 'newline'}
+                  onSubmitEditing={isIosAppOnMac ? send : undefined}
                   placeholderTextColor={dark ? '#a9a8b3' : '#6b6862'}
                   value={text}
                   onChangeText={changeText}
@@ -305,6 +340,19 @@ export function ChatComposer({
                   // With text kept in the field the placeholder doesn't show, so a screen reader hears why it is closed.
                   accessibilityHint={busy && text ? t('chat.inputBusy') : undefined}
                 />
+                <View style={styles.inputTools}>
+                  <Pressable
+                    onPress={onAttach}
+                    disabled={running}
+                    style={[styles.attachButton, running && styles.sendDisabled]}
+                    hitSlop={6}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('attach.button')}
+                    accessibilityState={{ disabled: running }}
+                  >
+                    <Icon name="attach" size={20} color={palette.textSecondary} />
+                  </Pressable>
+                  <View style={styles.inputToolsGap} />
                 {listening && voiceInfo.lang ? (
                   <Pressable
                     onPress={() => setLanguageSheet(true)}
@@ -351,6 +399,7 @@ export function ChatComposer({
                     <Icon name="send" size={20} color="#ffffff" />
                   </Pressable>
                 )}
+                </View>
               </View>
       <VoiceLanguageSheet
         visible={languageSheet}

@@ -112,3 +112,10 @@ test('no Modal from react-native outside AppModal (iOS would force portrait)', (
   });
   assert.deepEqual(offenders, []);
 });
+
+test('panel on a Mac: 40 % of a wide window, up to 560 (UI-109)', () => {
+  assert.equal(panelWidth({ width: 1440, height: 900 }, true), 560);
+  assert.equal(panelWidth({ width: 1100, height: 800 }, true), 440);
+  assert.equal(panelWidth({ width: 700, height: 600 }, true), 320);
+  assert.equal(panelWidth({ width: 600, height: 900 }, true), 528);
+});

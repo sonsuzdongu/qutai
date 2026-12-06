@@ -4,6 +4,7 @@ import {
   Easing,
   Keyboard,
   PanResponder,
+  PixelRatio,
   Platform,
   Pressable,
   StyleSheet,
@@ -32,6 +33,7 @@ import { fieldText, moveHighlight } from '../browser/omniboxSelection';
 import {
   completionSelection,
   dropCompletion,
+  fieldRoom,
   fieldState,
   offer,
   selectionChanged,
@@ -177,6 +179,10 @@ export function AddressBar({
     const next = rows.flatMap((row) => (row.address ? [row.address] : []));
     setAddresses((prev) => (prev.length === next.length && prev.every((a, i) => a === next[i]) ? prev : next));
   }, []);
+  // The field's width while editing: an address that would not fit whole is not completed (the field would scroll to
+  // the end of the selection, away from what is being typed).
+  const [fieldWidth, setFieldWidth] = useState<number | null>(null);
+  const room = fieldRoom(fieldWidth, SIZES.fieldFont * Math.min(PixelRatio.getFontScale(), MAX_FONT_SCALE));
   const changeText = (next: string) => {
     setCleared(null);
     if (highlighted || !INLINE_COMPLETION) {
@@ -184,7 +190,7 @@ export function AddressBar({
       setText(next);
       return;
     }
-    setField((prev) => textChanged(prev, next, addresses));
+    setField((prev) => textChanged(prev, next, addresses, room));
   };
   const [editing, setEditing] = useState(false);
   const inputRef = useRef<TextInputInstance>(null);
@@ -264,16 +270,16 @@ export function AddressBar({
   // address is filled in, unless the keyboard is composing text (asked first: changing the text would break it).
   if (!editing && addresses.length > 0) setAddresses([]);
   useEffect(() => {
-    if (!editing || !wantsOffer(field, addresses)) return;
+    if (!editing || !wantsOffer(field, addresses, room)) return;
     let cancelled = false;
     const typed = field.typed;
     void isComposingText().then((composing) => {
-      if (!cancelled && !composing) setField((prev) => offer(prev, typed, addresses));
+      if (!cancelled && !composing) setField((prev) => offer(prev, typed, addresses, room));
     });
     return () => {
       cancelled = true;
     };
-  }, [editing, field, addresses]);
+  }, [editing, field, addresses, room]);
 
   // Mac and iPad keyboards (UI-88): ↑ / ↓ move through the suggestions the way they point on screen (the list opens
   // above a bottom bar), Return opens the highlighted row, Esc takes the highlight away and then ends editing.
@@ -318,6 +324,7 @@ export function AddressBar({
             placeholderTextColor={darkUI ? '#a9a8b3' : '#6b6862'}
             value={shownText}
             onChangeText={changeText}
+            onLayout={(e) => setFieldWidth(e.nativeEvent.layout.width)}
             selection={completed ?? undefined}
             onSelectionChange={
               INLINE_COMPLETION && !highlighted

@@ -31,11 +31,18 @@ export type SuggestionKey = 'up' | 'down' | 'escape';
 const SUGGESTION_KEYS: SuggestionKey[] = ['up', 'down', 'escape'];
 const suggestionId = (key: SuggestionKey) => `suggestion:${key}`;
 
+/** ⇧Return and ⌥Return while the assistant's message field has focus on a Mac: a new line (Return alone sends, UI-110). */
+const NEW_LINE_ID = 'composer:newLine';
+let newLineKeysOn = false;
+
 function register() {
   if (typeof native?.setKeyShortcuts !== 'function') return;
   const keys: NativeItem[] = suggestionKeysOn
     ? SUGGESTION_KEYS.map((key) => ({ id: suggestionId(key), input: key, modifiers: [], title: '', hidden: true }))
     : [];
+  if (newLineKeysOn)
+    for (const modifier of ['shift', 'alternate'])
+      keys.push({ id: NEW_LINE_ID, input: '\r', modifiers: [modifier], title: '', hidden: true });
   try {
     native.setKeyShortcuts([...appItems, ...keys]);
   } catch {
@@ -68,6 +75,34 @@ export function useSuggestionKeys(active: boolean, onKey: (key: SuggestionKey) =
     return () => {
       sub?.remove();
       suggestionKeysOn = false;
+      register();
+    };
+  }, [on]);
+}
+
+/**
+ * ⇧Return and ⌥Return in the assistant's message field, only while `active` (the field has focus on a Mac, where
+ * Return alone sends): `onNewLine` adds the line. Given back as soon as the field loses focus.
+ */
+export function useNewLineKeys(active: boolean, onNewLine: () => void) {
+  const handler = useRef(onNewLine);
+  useEffect(() => {
+    handler.current = onNewLine;
+  });
+  const on = active && native !== null;
+  useEffect(() => {
+    if (!on) return;
+    newLineKeysOn = true;
+    register();
+    const sub =
+      typeof native?.addListener === 'function'
+        ? native.addListener('onShortcut', (event) => {
+            if (event?.id === NEW_LINE_ID) handler.current();
+          })
+        : null;
+    return () => {
+      sub?.remove();
+      newLineKeysOn = false;
       register();
     };
   }, [on]);

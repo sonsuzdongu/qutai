@@ -31,6 +31,7 @@ import { t } from '../i18n';
 import type { SavedTask } from '../storage/savedTasks';
 import { GradientText } from '../ui/BrandGradient';
 import { Icon, type IconName } from '../ui/Icon';
+import { isIosAppOnMac } from '../device/macDevice';
 import { panelHeaderHeight, panelWidth } from '../ui/layout';
 import { QutaiMark } from '../ui/QutaiMark';
 import { usePalette } from '../ui/theme';
@@ -242,7 +243,7 @@ function AssistantPanelView({
   const speaking = useIsSpeaking();
   const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions();
   // About half the screen when it is wider than tall, so the page stays beside it (docs/landscape.md).
-  const width = panelWidth({ width: screenWidth, height: screenHeight });
+  const width = panelWidth({ width: screenWidth, height: screenHeight }, isIosAppOnMac);
   const headerHeight = panelHeaderHeight({ width: screenWidth, height: screenHeight });
   const insets = useSafeAreaInsets();
   const keyboardVisible = useKeyboardVisible();
@@ -414,7 +415,8 @@ function AssistantPanelView({
             { icon: 'share' as const, label: t('chat.actionShare'), onPress: () => messageAction('share', item) },
           ]
         : []),
-      ...(selectableId === item.id
+      // On a Mac the mouse selects text as it is (UI-108).
+      ...(selectableId === item.id || isIosAppOnMac
         ? []
         : [{ icon: 'selectText' as const, label: t('chat.actionSelect'), onPress: () => setSelectableId(item.id) }]),
       { icon: 'pdf', label: t('chat.actionPdf'), onPress: () => messageAction('pdf', item) },
@@ -625,7 +627,7 @@ function AssistantPanelView({
                       key={item.id}
                       item={item}
                       reading={speaking && readingId === item.id}
-                      selectable={selectableId === item.id}
+                      selectable={selectableId === item.id || isIosAppOnMac}
                       canChoose={item.kind === 'choices' && canChoose(index)}
                       answered={item.kind === 'choices' && (!!item.chosen || index < lastUserIndex)}
                       showCost={showCost}

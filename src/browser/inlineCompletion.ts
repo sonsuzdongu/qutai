@@ -20,8 +20,10 @@ const MAX_REST = 120;
  * front page; once the typed text goes past the host ("site.com/pa"), the whole address is. "https://" and "www." may
  * be typed or left out. Nothing for text with a space or a letter outside ASCII (a search, or text being composed),
  * and never from search suggestions (they are not in `urls`).
+ * `room`: how many characters the field shows at once. An address that would not fit whole is not completed: the
+ * field would scroll to the end of the selection and what the user is typing would leave the view.
  */
-export function inlineCompletion(typed: string, urls: string[]): Completion | null {
+export function inlineCompletion(typed: string, urls: string[], room = Infinity): Completion | null {
   if (!/^[\x21-\x7e]+$/.test(typed)) return null;
   const typedScheme = /^(https?):\/\//i.exec(typed);
   const body = typedScheme ? typed.slice(typedScheme[0].length) : typed;
@@ -41,17 +43,29 @@ export function inlineCompletion(typed: string, urls: string[]): Completion | nu
       const rest = lowerHost.slice(lower.length);
       // The whole host is typed already: nothing to add, and no later address may take over.
       if (rest === '') return null;
+      if (typed.length + rest.length > room) continue;
       return { rest, url: `${scheme.toLowerCase()}://${host.toLowerCase()}/` };
     }
     if (lower.startsWith(lowerHost) && /^[/?#]/.test(body.slice(shownHost.length))) {
       // Past the host the address is matched as written (paths tell capitals apart).
       const tail = body.slice(shownHost.length);
-      if (path.startsWith(tail) && path.length > tail.length && path.length - tail.length <= MAX_REST) {
+      const fits = typed.length + path.length - tail.length <= room;
+      if (fits && path.startsWith(tail) && path.length > tail.length && path.length - tail.length <= MAX_REST) {
         return { rest: path.slice(tail.length), url };
       }
     }
   }
   return null;
+}
+
+/**
+ * How many characters a field `width` wide shows at once at `fontSize` (already scaled): 0.6 of the size for each,
+ * on the wide side for the letters of an address, so a completion that is let through does fit. Infinity until the
+ * field is measured.
+ */
+export function fieldRoom(width: number | null, fontSize: number): number {
+  if (width === null || width <= 0 || fontSize <= 0) return Infinity;
+  return Math.floor(width / (fontSize * 0.6));
 }
 
 export type Selection = { start: number; end: number };
@@ -129,7 +143,7 @@ function withCompletion(state: FieldState, typed: string, completion: Completion
  *   whole address selected when editing starts) allows completing; the completion itself comes with `offer`.
  * - Anything else (paste, deleting, editing in the middle): the text as it is, no completion.
  */
-export function textChanged(state: FieldState, next: string, urls: string[]): FieldState {
+export function textChanged(state: FieldState, next: string, urls: string[], room = Infinity): FieldState {
   if (next === shownText(state)) return state;
   const plain = (mayComplete: boolean): FieldState => ({
     typed: next,
@@ -141,14 +155,14 @@ export function textChanged(state: FieldState, next: string, urls: string[]): Fi
     collapsed: null,
   });
   if (state.completion) {
-    if (oneMore(state.typed, next)) return withCompletion(state, next, inlineCompletion(next, urls));
+    if (oneMore(state.typed, next)) return withCompletion(state, next, inlineCompletion(next, urls, room));
     return plain(false);
   }
   const { selection, typed, collapsed } = state;
   // A letter typed over a selection that reached the end, reported as "cursor to the end" first (Android).
   if (collapsed && collapsed.from.end === typed.length && oneMore(typed.slice(0, collapsed.from.start), next)) {
     // Over a completion: typing continues, completed again at once, as when the change is reported first.
-    if (collapsed.completion) return withCompletion({ ...state, selection: null }, next, inlineCompletion(next, urls));
+    if (collapsed.completion) return withCompletion({ ...state, selection: null }, next, inlineCompletion(next, urls, room));
     return plain(true);
   }
   const typing =
@@ -159,19 +173,19 @@ export function textChanged(state: FieldState, next: string, urls: string[]): Fi
 }
 
 /** Whether `offer` could show a completion now (asked before the slower "is text being composed" check). */
-export function wantsOffer(state: FieldState, urls: string[]): boolean {
+export function wantsOffer(state: FieldState, urls: string[], room = Infinity): boolean {
   if (!state.mayComplete || state.completion) return false;
   if (state.selection !== null && !cursorAt(state.selection, state.typed.length)) return false;
-  return inlineCompletion(state.typed, urls) !== null;
+  return inlineCompletion(state.typed, urls, room) !== null;
 }
 
 /**
  * Shows the completion for the text typed so far, if completing is still allowed and the text is still `typed`:
  * called after a typed letter and when the suggestion list's answer lands (it comes after a pause in typing, UI-82).
  */
-export function offer(state: FieldState, typed: string, urls: string[]): FieldState {
-  if (state.typed !== typed || !wantsOffer(state, urls)) return state;
-  return withCompletion(state, typed, inlineCompletion(typed, urls));
+export function offer(state: FieldState, typed: string, urls: string[], room = Infinity): FieldState {
+  if (state.typed !== typed || !wantsOffer(state, urls, room)) return state;
+  return withCompletion(state, typed, inlineCompletion(typed, urls, room));
 }
 
 /**

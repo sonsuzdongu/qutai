@@ -1,5 +1,5 @@
 import { createContext, memo, useContext, useMemo } from 'react';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import type { Source } from '../agent/types';
 import type { Suggestion } from '../agent/pageSuggestions';
 import { shownLabel } from '../agent/contactTool';
@@ -12,6 +12,7 @@ import { stepSummaryText, summarizeSteps } from '../chat/stepSummary';
 import { composedFileAvailable, type FileOffer } from '../device/composedFile';
 import { attachmentAvailable } from '../device/attachments';
 import { bump, tick } from '../device/haptics';
+import { isIosAppOnMac } from '../device/macDevice';
 import type { ContactSource } from '../device/phone';
 import type { SmsOffer } from '../device/sms';
 import type { WhatsAppOffer } from '../device/whatsapp';
@@ -286,7 +287,14 @@ function ChatRow({
               accessibilityActions={[{ name: 'longpress', label: t('chat.moreActions') }]}
               onAccessibilityAction={() => onMenu(item, true)}
             >
-              <Text style={styles.userText}>{item.text}</Text>
+              {isIosAppOnMac ? (
+                // On a Mac the mouse selects any part of it (UI-108).
+                <TextInput editable={false} multiline scrollEnabled={false} style={[styles.userText, styles.mouseText]}>
+                  {item.text}
+                </TextInput>
+              ) : (
+                <Text style={styles.userText}>{item.text}</Text>
+              )}
             </Pressable>
           ) : null}
         </View>
@@ -302,6 +310,7 @@ function ChatRow({
           onCall={onCall}
           dark={!!d}
           selectable={selectable}
+          mouseSelect={isIosAppOnMac}
         />
       );
       return (
