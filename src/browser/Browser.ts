@@ -9,6 +9,7 @@ import { endIncognitoProfile, newIncognitoProfile } from '../device/webviewProfi
 import type { Session } from '../storage/session';
 import { NEW_TAB_URL, Tab } from './Tab';
 import { clearCertificateExceptions, removeTabCertificateExceptions } from './certificateExceptions';
+import { tabPreviewStore } from './tabPreviewStore';
 import { t } from '../i18n';
 import { randomBase36 } from '../utils/ids';
 import { popupOpenerToKeep } from './popups';
@@ -130,6 +131,8 @@ export class Browser {
       this.groups = (session.groups ?? []).filter((g) => session.tabs.some((t) => t.groupId === g.id));
       // Group ids are saved with the session, so a restored group finds its saved conversation.
       this.groups.forEach((g) => this.groupChats.set(g.id, new Conversation(this.emit, groupChatKey(g.id))));
+      // The previews taken before the app was closed (TABS-40); those of tabs that are gone are removed.
+      const previews = tabPreviewStore()?.load() ?? new Map();
       session.tabs.forEach((saved, i) => {
         const tab = this.openTab(saved.url, {
           activate: i === session.activeIndex,
@@ -137,11 +140,18 @@ export class Browser {
           uid: saved.uid,
         });
         tab.title = saved.title;
+        const preview = previews.get(tab.uid);
+        if (preview) {
+          tab.thumbnail = preview.uri;
+          tab.thumbnailAspect = preview.aspect;
+          tab.thumbnailVersion += 1;
+        }
         if (saved.groupId && this.groups.some((g) => g.id === saved.groupId)) tab.groupId = saved.groupId;
       });
     } else {
       this.openTab(HOME_URL);
     }
+    tabPreviewStore()?.prune(new Set(this.tabs.map((t) => t.uid)));
   }
 
   subscribe = (listener: () => void) => {
@@ -365,6 +375,8 @@ export class Browser {
       chats.set(groupId, { chat, uid: heir.uid });
     }
     closing.forEach((t) => {
+      // Its preview goes from the disk with it (TABS-40).
+      if (!t.incognito) tabPreviewStore()?.remove(t.uid);
       t.dispose();
       // An incognito tab's "Continue anyway" exceptions go with it.
       if (t.incognito) removeTabCertificateExceptions(t.id);

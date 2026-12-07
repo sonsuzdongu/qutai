@@ -24,6 +24,7 @@ import { type PageSignals, parsePageSignals, samePageSignals } from './pageKind'
 import { pageKey, READER_MIN_CHARS, READER_MIN_PARAGRAPHS, type ReaderArticle } from './reader';
 import { startsLoading } from './loadState';
 import { derivedKey } from './pageKeys';
+import { tabPreviewStore } from './tabPreviewStore';
 import { NavigationTracker, shownAddress } from './pendingNavigation';
 import { crashPage, PAGE_GONE_ERROR, type ProcessEnd, processGoneAction } from './crashPolicy';
 import { newId, newNonce } from '../utils/ids';
@@ -415,6 +416,8 @@ export class Tab {
       });
       this.thumbnailUrl = this.url;
       this.thumbnailVersion += 1;
+      // Kept for the next start of the app (TABS-40); an incognito tab's never reaches the disk.
+      if (!this.incognito) tabPreviewStore()?.save(this.uid, this.thumbnail, this.thumbnailAspect);
       this.onChange();
     } catch {
       // A failed thumbnail just falls back to the placeholder card.

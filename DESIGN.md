@@ -14,11 +14,12 @@ for the map, then only the area files you need; never load all of them at once.
 
 ## Changelog
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 Newest first, one line per change to the design. What happened before 19 Nov 2026 is in
 [docs/design/history.md](docs/design/history.md).
 
+- **2026-12-07:** A failed step ("This step didn't work") is shown in the panel only, no longer on the strip over the page (`WORK-18`); tab previews are kept on the phone between starts of the app and removed when the tab closes (`TABS-40`) (owner).
 - **2026-12-06:** Assistant panel and address bar: the message box is one rounded box with the field on top, growing with its text (`UI-111`); a sent message no longer stays in the field (`UI-112`); on a Mac Return sends (`UI-110`), the mouse selects text in the panel (`UI-108`) and the panel is wider (`UI-109`); inline completion skips an address that would not fit the field, so the view stays where the user types (`UI-91`) (owner).
 - **2026-12-06:** A pro build's iOS privacy manifest also lists precise and coarse location, contacts and photos or videos (not linked), matching the App Privacy answers added the same day (`OSPERM-27`); an iOS store package no longer registers the development client's `exp+qutai` URL scheme (`BUILD-24`; owner, App Store review audit).
 - **2026-12-06:** The pro privacy policy and the website's copy name only Anthropic as the AI provider for Qutai Credits (the server has used only Anthropic since 20 Nov), and the list of what the assistant sends names attached photos from the camera or photo library; ten languages, no new legal version (`LEGAL-34`; owner, App Store review audit). App users see it in the next app version.

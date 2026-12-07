@@ -39,15 +39,17 @@ export function tickLine(state: StripLineState, now: number): StripLineStep {
 export type StripSource = { kind: string; text: string; streaming?: boolean };
 
 /**
- * The strip's line from the running conversation's items since the user's message: the latest step line (an action,
- * a status or a failed step), or 'answering' while the answer is being written, or 'thinking' before anything.
+ * The strip's line from the running conversation's items since the user's message: the latest step line (an action
+ * or a status), or 'answering' while the answer is being written, or 'thinking' before anything. A failed step is not
+ * a line here (WORK-18): the assistant goes on another way, so over the page the step before it stays; the panel
+ * shows the failure.
  */
 export function currentStripLine(items: readonly StripSource[]): { text: string } | 'thinking' | 'answering' {
   for (let i = items.length - 1; i >= 0; i--) {
     const item = items[i];
     if (item.kind === 'user') return 'thinking';
     if (item.kind === 'assistant' && (item.streaming || item.text)) return 'answering';
-    if ((item.kind === 'action' || item.kind === 'info' || item.kind === 'error') && item.text.trim()) {
+    if ((item.kind === 'action' || item.kind === 'info') && item.text.trim()) {
       return { text: item.text.trim() };
     }
   }

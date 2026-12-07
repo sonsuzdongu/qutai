@@ -205,6 +205,8 @@ import { QrCodeSheet } from './src/components/QrCodeSheet';
 import { captureRef } from 'react-native-view-shot';
 import { clearInsecureExceptions, upgradeToHttps } from './src/browser/httpsOnly';
 import { usesCertificateException } from './src/browser/certificateExceptions';
+import { setTabPreviewStore } from './src/browser/tabPreviewStore';
+import { tabPreviews } from './src/storage/tabPreviews';
 import { ClearOptions, rangeStart } from './src/storage/clearData';
 import { deleteActionsSince } from './src/storage/actionLog';
 import { deleteSentSince, moveSentConversation, pruneSent } from './src/storage/sentLog';
@@ -437,6 +439,8 @@ function BrowserApp({
   onUnlocked: () => void;
 }) {
   const [browserInstance] = useState(() => {
+    // Tab previews are kept on disk between starts (TABS-40): installed before the tabs are restored.
+    setTabPreviewStore(tabPreviews);
     const created = new Browser(initialSession, recentlyClosed);
     // A Mac keeps more tabs' pages than a phone (TABS-36).
     created.maxAwake = AWAKE.normal;

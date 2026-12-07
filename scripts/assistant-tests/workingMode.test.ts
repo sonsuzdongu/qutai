@@ -126,7 +126,8 @@ test('the strip line comes from the latest step line since the user’s message'
       { kind: 'action', text: 'Clicking' },
       { kind: 'error', text: "This step didn't work" },
     ]),
-    { text: "This step didn't work" },
+    // A failed step is shown in the panel only: the strip keeps the step before it (WORK-18).
+    { text: 'Clicking' },
   );
   assert.equal(
     currentStripLine([

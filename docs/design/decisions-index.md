@@ -523,6 +523,7 @@ Moved to Details (ids retired, not reused): `LOG-7`
 | `TABS-37` | A new tab group gets a random colour that no open group has (eight colours; any once all are taken). | Owner | 2026-12-01 |
 | `TABS-38` | Tab groups always stand before the loose tabs, in the strip, the tab screen and the tab order itself; a loose tab dragged in front of a group goes back behind them. | Owner | 2026-12-01 |
 | `TABS-39` | The last normal tab outside a group cannot be closed when it is an empty new tab (no ×, no menu item, ⌘W does nothing); close-all keeps it. | Owner | 2026-12-01 |
+| `TABS-40` | Tab previews are kept between starts: a small JPEG per open normal tab in the cache folder, removed when the tab closes or is no longer open at the next start; never incognito, never in a backup. | Owner | 2026-12-07 |
 
 Moved to Details (ids retired, not reused): `TABS-3`, `TABS-4`, `TABS-5`, `TABS-8`
 
@@ -1033,6 +1034,7 @@ Moved to Details (ids retired, not reused): `LAND-4`, `LAND-6`, `LAND-8`, `LAND-
 | `WORK-15` | When Qutai leaves the screen during a task, a "paused" notification is scheduled 8 s later and cancelled… | Default |  |
 | `WORK-16` | Today the scroll step's line shows the English direction word ("Scrolling: down"). | **Waiting** |  |
 | `WORK-17` | A task ending with a short question (≤ 140 characters, 2–4 short options) asks it in a bubble over the page instead of opening the panel | Owner (bubble); Default (limits) | 2026-11-20 |
+| `WORK-18` | A failed step shows in the panel only; the strip over the page keeps the step before it. | Owner | 2026-12-07 |
 
 Moved to Details (ids retired, not reused): `WORK-4`, `WORK-8`, `WORK-11`, `WORK-13`, `WORK-14`
 
